@@ -3,6 +3,19 @@
 Merkliste für die nächsten Sessions. Stand: 25.11.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
+## 📊 Wochenrückblick KW 48 (23.–29.11.2026, Sonntag 29.11., Claude, nur gelesen)
+
+- **Offene Events (pending):** keine. Alles freigegeben.
+- **Mo-Sammelpost 30.11. (13:30):** schon am 27.11. an Postiz übergeben, enthält 1 Event: Rat Pack / Frank Sinatra, La Sala Banús, Di 1.12. Mo–Do gibt es kein weiteres freigegebenes Event → **vollständig**, nichts nachzutragen.
+- **„Nicht im Wochenplan“:** für die nächsten 2 Wochen keins. Nur „Música Latina, Salsa y Bachata“ (Lömbok, ab 27.12.) hat noch keinen Post, kommt in Woche 52 automatisch dran.
+- **⚠️ Doppelter Eintrag:** Event 136 „Live Music en Vivo – El Rincón de Cuba“ (neu 25.11., vom Lokal eingetragen) und Event 116 „Yoel Barz“ sind beide jeden Freitag 21:30 im Rincón de Cuba. Im Do-Sammelpost 3.12. steht Yoel Barz deshalb **zweimal**. → Frank: vor Freigabe des Do-Posts klären (eins archivieren oder 136 als anderes Programm benennen). Veranstalter „Rincón de Cuba“ steht auch doppelt in der Liste.
+- **Zahlen KW 48:** 5 neue Events (alle freigegeben: Banda En 3 minutos, Moonshiners, KOJAKS, Café Teatro Show, Rincón de Cuba), 15 freigegebene aktive Events gesamt, 1 neuer Veranstalter (Rincón de Cuba, 2 Einträge).
+- **Klicks:** 15 Event-Aufrufe (Vorwoche 38), **0 mit `?source=`**, also kein messbarer Klick aus Instagram, Facebook-Gruppen oder WhatsApp-Teil-Paketen.
+- **Instagram (Frank trägt ein):** Follower ___ (Vorwoche 291) · Reichweite Posts ___
+- **Gut:** Lokal (Rincón de Cuba) trägt selbst Events ein. Café Teatro Fuengirola neu mit 2 Events. Sammelposts laufen pünktlich.
+- **Schlecht:** Aufrufe halbiert. Social bringt weiter keine Besucher. Mo–Do fast leer (1 Event).
+- **Akquise Di/Do (Vorschlag):** (1) Lokale mit Livemusik **unter der Woche** (größte Lücke). (2) Café Teatro by Ocean Drive (Fuengirola) + La Sala Banús: Instagram-Namen erfragen, zum Teilen einladen. (3) Bands ohne Instagram-Eintrag: KOJAKS, Moonshiners, Banda En 3 minutos, Alain Guerra, Yailo & Chepe, Guillermo Olvera. (4) Teil-Pakete per WhatsApp an alle Bands von Do–So, dann messen, ob `wa_band` Klicks bringt.
+
 ## ▶ MORGEN ZUERST (Stand 25.11.2026 abends)
 
 1. **Sicherheit (Frank):** Instagram-Mails vom 25.11. waren echt (DKIM ok), betrafen aber **fremde** Konten „hawk.18119254“ (Passwort geändert) und „bacalao.tranquilo.en.el.mar“ (Login Mac/Safari, Mijas), bei denen Franks GMX-Adresse eingetragen ist. @go.marcha nicht betroffen.
