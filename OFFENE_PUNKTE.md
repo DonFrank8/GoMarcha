@@ -3,6 +3,10 @@
 Merkliste für die nächsten Sessions. Stand: 25.11.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
+## ▶ NÄCHSTE SESSION (Frank, 29.11.2026)
+
+Weiter mit der Merkliste + **Bands und Lokale anschreiben** (Entwürfe im Admin → Social → „📤 Bands & Lokale – Teil-Pakete“; Kandidaten siehe Wochenrückblick unten, Punkt „Akquise“).
+
 ## 📊 Wochenrückblick KW 48 (23.–29.11.2026, Sonntag 29.11., Claude, nur gelesen)
 
 - **Offene Events (pending):** keine. Alles freigegeben.
