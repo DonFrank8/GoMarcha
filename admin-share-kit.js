@@ -131,18 +131,26 @@
     const { ev, ymd } = o;
     const name = who(ev);
     const venue = String(ev.location_name || "").trim() || "la Costa";
+    // Gemeinschaftspost (30.11.2026): Hinweis nur, wenn der Instagram-Name eingetragen ist –
+    // nur dann lädt der Versender sie als Mitautor ein.
+    const hasBandIg = Boolean(String(ev.artist_instagram || "").trim());
+    const hasVenueIg = Boolean(String(ev.venue_instagram || "").trim());
+    const collabTu = hasBandIg ? `\n\nSi te llega una invitación de colaboración de ${IG} en Instagram, acéptala: así el post sale también en tu perfil y lo ven tus seguidores 🙌` : "";
+    const collabVos = hasBandIg ? `\n\nSi os llega una invitación de colaboración de ${IG} en Instagram, aceptadla: así el post sale también en vuestro perfil y lo ven vuestros seguidores 🙌` : "";
+    const collabEn = hasBandIg ? `\n\nIf you get a collaboration invite from ${IG} on Instagram, please accept it – then the post also shows on your profile for your followers 🙌` : "";
+    const collabVenue = hasVenueIg ? `\n\nSi os llega una invitación de colaboración de ${IG} en Instagram, aceptadla: así el post sale también en vuestro perfil y lo ven vuestros seguidores 🙌` : "";
     const bandEs = isGroup(name)
-      ? `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Vuestro concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente. ¡Mucha suerte!\n\nVuestras próximas fechas las podéis subir gratis aquí: ${orgLink("wa_band")}`
-      : `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Tu concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nTe he preparado una imagen para tu story. Si la compartes y nos etiquetas ${IG}, llega a más gente. ¡Mucha suerte!\n\nTus próximas fechas las puedes subir gratis aquí: ${orgLink("wa_band")}`;
+      ? `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Vuestro concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente. ¡Mucha suerte!${collabVos}\n\nVuestras próximas fechas las podéis subir gratis aquí: ${orgLink("wa_band")}`
+      : `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Tu concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nTe he preparado una imagen para tu story. Si la compartes y nos etiquetas ${IG}, llega a más gente. ¡Mucha suerte!${collabTu}\n\nTus próximas fechas las puedes subir gratis aquí: ${orgLink("wa_band")}`;
     return [
       { key: "band_es", label: "Band (Spanisch)", text: bandEs },
       {
         key: "band_en", label: "Band (Englisch)",
-        text: `Hi ${name}! I'm Frank from Marcha (gomarcha.com) 🎶 Your gig ${whenEn(ymd)} at ${venue} is already in our guide:\n${eventLink(ev, "wa_band")}\n\nI've made a story image for you. If you share it and tag us ${IG}, more people will see it. Have a great gig!\n\nYou can add your upcoming dates for free here: ${orgLink("wa_band")}`
+        text: `Hi ${name}! I'm Frank from Marcha (gomarcha.com) 🎶 Your gig ${whenEn(ymd)} at ${venue} is already in our guide:\n${eventLink(ev, "wa_band")}\n\nI've made a story image for you. If you share it and tag us ${IG}, more people will see it. Have a great gig!${collabEn}\n\nYou can add your upcoming dates for free here: ${orgLink("wa_band")}`
       },
       {
         key: "venue_es", label: "Lokal (Spanisch)",
-        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 El concierto de ${name} ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_venue")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente.\n\nVuestra agenda la podéis subir gratis aquí: ${orgLink("wa_venue")}`
+        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 El concierto de ${name} ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_venue")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente.${collabVenue}\n\nVuestra agenda la podéis subir gratis aquí: ${orgLink("wa_venue")}`
       }
     ];
   }
