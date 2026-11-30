@@ -33,6 +33,55 @@
 
   let client = null;
   let loaded = false;
+
+  // ── „Gesendet“ abhaken + Klicks (30.11.2026, Tabelle share_kit_sent, SQL #33) ──
+  const SENT_TABLE = "share_kit_sent";
+  /** Schlüssel pro Termin: Einzel-Event = ID, Serie = "<master_id>::<YYYY-MM-DD>". */
+  const occKey = (o) => (o.ev.is_recurring ? `${o.ev.id}::${o.ymd}` : String(o.ev.id));
+  let sentMap = new Map(); // `${occKey}|band|venue` → sent_at
+  let clickMap = new Map(); // Event-ID (Master) → { band, venue }
+  let sentAvailable = true;
+
+  async function loadStatus(occs) {
+    const c = getClient();
+    sentMap = new Map();
+    clickMap = new Map();
+    const keys = [...new Set(occs.map(occKey))];
+    if (keys.length) {
+      const { data, error } = await c.from(SENT_TABLE).select("occurrence_key,target,sent_at").in("occurrence_key", keys);
+      sentAvailable = !error;
+      if (error) console.warn("[Teil-Pakete] gesendet-Status nicht verfügbar (SQL #33 schon ausgeführt?)", error.message);
+      for (const r of data || []) sentMap.set(`${r.occurrence_key}|${r.target}`, r.sent_at);
+    }
+    const since = new Date(Date.now() - 60 * 86400000).toISOString();
+    const { data: clicks, error: clickErr } = await c.from("event_analytics").select("event_id,source")
+      .eq("action", "event_view").in("source", ["wa_band", "wa_venue"]).gte("created_at", since).limit(5000);
+    if (clickErr) console.warn("[Teil-Pakete] Klicks nicht lesbar", clickErr.message);
+    for (const r of clicks || []) {
+      const id = String(r.event_id || "").split("::")[0];
+      const cur = clickMap.get(id) || { band: 0, venue: 0 };
+      if (r.source === "wa_band") cur.band += 1; else cur.venue += 1;
+      clickMap.set(id, cur);
+    }
+  }
+
+  const deDate = (iso) => { const d = new Date(iso); return `${d.getDate()}.${d.getMonth() + 1}.`; };
+
+  async function setSent(o, target, sent) {
+    const c = getClient();
+    const key = occKey(o);
+    const res = sent
+      ? await c.from(SENT_TABLE).upsert({ occurrence_key: key, event_id: Number(o.ev.id), target }, { onConflict: "occurrence_key,target", ignoreDuplicates: true })
+      : await c.from(SENT_TABLE).delete().eq("occurrence_key", key).eq("target", target);
+    if (res.error) {
+      feedback(`Konnte „gesendet“ nicht speichern: ${res.error.message}`, "error");
+      return false;
+    }
+    if (sent) sentMap.set(`${key}|${target}`, new Date().toISOString()); else sentMap.delete(`${key}|${target}`);
+    document.dispatchEvent(new CustomEvent("marcha-sk-sent-changed"));
+    void load();
+    return true;
+  }
   const $ = (id) => document.getElementById(id);
   function getClient() {
     if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -451,6 +500,7 @@
       }
       const from = todayYmd();
       const occs = await loadEvents(from, addDays(from, DAYS_AHEAD - 1));
+      try { await loadStatus(occs); } catch (e) { sentAvailable = false; console.warn("[Teil-Pakete] Status", e); }
       list.innerHTML = "";
       if (!occs.length) {
         list.append(el("p", { class: "card__intro", text: "Keine Events in den nächsten Tagen." }));
@@ -463,6 +513,14 @@
           ev.artist_instagram ? `🎤 @${ev.artist_instagram}` : "🎤 Insta fehlt",
           ev.venue_instagram ? `📍 @${ev.venue_instagram}` : "📍 Insta fehlt"
         ];
+        if (sentAvailable) {
+          const sb = sentMap.get(`${occKey(o)}|band`);
+          const sv = sentMap.get(`${occKey(o)}|venue`);
+          tags.push(sb ? `✅ Band gesendet ${deDate(sb)}` : "⬜ Band offen");
+          tags.push(sv ? `✅ Lokal gesendet ${deDate(sv)}` : "⬜ Lokal offen");
+        }
+        const cl = clickMap.get(String(ev.id));
+        if (cl && cl.band + cl.venue > 0) tags.push(`👆 ${cl.band + cl.venue} Klick${cl.band + cl.venue === 1 ? "" : "s"} aus WhatsApp`);
         const b = el("button", { type: "button", class: "btn-pill btn-pill--hero", text: "📤 Teil-Paket" });
         b.addEventListener("click", () => void openKit(o));
         list.append(el("div", { class: "sk-row" }, [
@@ -507,7 +565,8 @@
     setTimeout(() => { btn.textContent = old; }, 1500);
   }
 
-  function textBlock(label, text) {
+  /** opts.kit = { o, target: "band" | "venue" } → „✅ Gesendet“-Knopf; WhatsApp-Klick hakt automatisch ab. */
+  function textBlock(label, text, opts = {}) {
     const ta = el("textarea");
     ta.value = text;
     const cp = el("button", { type: "button", class: "btn-pill btn-pill--soft", text: "📋 Kopieren" });
@@ -516,7 +575,27 @@
     const updateWa = () => wa.setAttribute("href", `https://wa.me/?text=${encodeURIComponent(ta.value)}`);
     ta.addEventListener("input", updateWa);
     updateWa();
-    return el("div", { class: "sk-text" }, [el("strong", { text: label }), ta, el("div", { class: "sk-actions" }, [cp, wa])]);
+    const actions = [cp, wa];
+    const kit = opts.kit;
+    if (kit && sentAvailable) {
+      const isSent = () => sentMap.has(`${occKey(kit.o)}|${kit.target}`);
+      const whoLbl = kit.target === "band" ? "Band" : "Lokal";
+      const btn = el("button", { type: "button", class: "btn-pill btn-pill--soft" });
+      const paint = () => { btn.textContent = isSent() ? `✅ ${whoLbl}: gesendet (rückgängig)` : `⬜ ${whoLbl} als gesendet abhaken`; };
+      paint();
+      const onChange = () => { if (btn.isConnected) paint(); else document.removeEventListener("marcha-sk-sent-changed", onChange); };
+      document.addEventListener("marcha-sk-sent-changed", onChange);
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        await setSent(kit.o, kit.target, !isSent());
+        btn.disabled = false;
+        paint();
+      });
+      // WhatsApp-Knopf geöffnet → automatisch als gesendet merken
+      wa.addEventListener("click", () => { if (!isSent()) void setSent(kit.o, kit.target, true).then(paint); });
+      actions.push(btn);
+    }
+    return el("div", { class: "sk-text" }, [el("strong", { text: label }), ta, el("div", { class: "sk-actions" }, actions)]);
   }
 
   async function openKit(o) {
@@ -527,7 +606,7 @@
     modal.append(el("div", { class: "sk-grid" }, [left, right]));
     left.append(el("p", { class: "card__intro", text: "Bild wird gebaut …" }));
     const all = texts(o);
-    all.forEach((t) => right.append(textBlock(t.label, t.text)));
+    all.forEach((t) => right.append(textBlock(t.label, t.text, { kit: { o, target: String(t.key).startsWith("venue") ? "venue" : "band" } })));
     const handles = [ev.artist_instagram && `Band: @${ev.artist_instagram}`, ev.venue_instagram && `Lokal: @${ev.venue_instagram}`].filter(Boolean);
     right.append(el("p", { class: "card__intro", text: handles.length ? `Instagram: ${handles.join(" · ")} (Nachricht dort möglich, falls keine WhatsApp-Nummer)` : "Kein Instagram-Name hinterlegt – im Event-Editor eintragen." }));
 
