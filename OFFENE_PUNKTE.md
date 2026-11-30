@@ -3,9 +3,12 @@
 Merkliste für die nächsten Sessions. Stand: 25.11.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
-## ▶ NÄCHSTE SESSION (Frank, 29.11.2026)
+## ▶ NÄCHSTE SESSION (Stand 30.11.2026 abends)
 
-Weiter mit der Merkliste + **Bands und Lokale anschreiben** (Entwürfe im Admin → Social → „📤 Bands & Lokale – Teil-Pakete“; Kandidaten siehe Wochenrückblick unten, Punkt „Akquise“).
+1. **Gemeinschaftspost-Test auswerten:** Ging der erste Instagram-Post mit Mitautoren (Rincón de Cuba / Yoel Barz) in Postiz ohne Fehler raus? Hat der Rincón die Einladung angenommen? Bei Fehler: Secret `MARCHA_IG_COLLABORATORS=off` und Claude Bescheid geben.
+2. **Bild Event 136** (Facebook-Screenshot) durch Original-Plakat ersetzen.
+3. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
+4. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
 ## ✅ 30.11.2026 abends: Instagram-Reichweite – Gemeinschaftsposts + Weiterschicken (live, Freigabe Frank)
 
