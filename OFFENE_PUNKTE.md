@@ -21,6 +21,7 @@ Aus dem Flyer 6 Events angelegt (freigegeben, Bild von den alten Joolz-Events): 
 - Offen: Instagram-Name der Blue Stompers fehlt.
 - 146 „Zambomba Navideña – Enrique Heredia & Miguel Rojas“, Fr 18.12. 20:00, Plaza de Toros Fuengirola, 12 € inkl. Getränk, Genre Flamenco.
 - 147 „Souled Survivor – Soul & Reggae Live at Bella Luna“: **jeden Freitag** 20:30 ab 4.12., Ristorante Bella Luna, Elviria (IG `bellalunamarbella`). Laut Instagram gibt es dort auch mittwochs Flamenco-Abende → evtl. eigenes Event (Frank fragen).
+- 148 „New Year's Eve at La Scala – Mr Maph Live“, Do 31.12. 20:00, La Scala Marbella (Urb. Real de Zaragoza). Preis 200 € p. P. laut Instagram-Post von La Scala (nicht auf dem Flyer) – Frank prüfen. Flyer war Instagram-Screenshot, Pfeil + Galerie-Punkte entfernt.
 - Angus Marbella / Peet Rothwell (Bublé-Tribut): Flyer-Datum 28.11. schon vorbei → nicht angelegt. Peet spielt laut Web am Di 8.12. in La Sala Banús (eigener Termin, Frank fragen).
 
 ## 📊 Wochenrückblick KW 48 (23.–29.11.2026, Sonntag 29.11., Claude, nur gelesen)
