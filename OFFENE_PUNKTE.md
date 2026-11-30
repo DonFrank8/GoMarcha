@@ -14,6 +14,8 @@ Analyse mit Skill `instagram-growth`: Problem ist die **Reichweite** (94 % Follo
 - **Frank prüfen:** nächster Instagram-Post mit Band/Lokal-Namen → in Postiz „veröffentlicht“ ohne Fehler? Bands/Lokale bitten, die Mitautor-Einladung anzunehmen (in die WhatsApp-Teil-Pakete aufnehmen).
 - **Messen nach 3–4 Wochen:** Instagram-Statistik: Anteil Nicht-Follower, „Geteilt“/Sends je Post (nicht Follower-Zahl).
 - **Als Nächstes (Plan):** (3) Wochenend-Sammelpost als Bilderstrecke (Karussell, Postiz kann mehrere Bilder) · (4) automatische Kurz-Reels aus Event-Bildern als „Test-Reel“ (Video-Baukasten nötig).
+- **Teil-Pakete (live):** WhatsApp-Texte bitten Band/Lokal, die Mitautor-Einladung anzunehmen (nur wenn Insta-Name eingetragen). Neuer Knopf „✉️ Einladung an neue Veranstalter“ (ES Lokal, ES Band, EN; `?source=wa_invite`). Enthält das Angebot „Plakat schicken, ich trage es ein“ – Frank: drin lassen? · Frank testet zuerst mit El Rincón de Cuba.
+- **Idee:** Instagram-Name aus dem Veranstalterkonto automatisch in deren Events übernehmen (heute nur im Profil gespeichert, nicht am Event).
 - Skills `find-skills`, `social`, `instagram-growth` werden per Startskript der Umgebung „Default“ installiert. Umgebung „GoMarcha“ hat das Startskript noch nicht.
 
 ## ✅ 30.11.2026: Joolz-Termine Dezember angelegt (Claude, Freigabe Frank)
