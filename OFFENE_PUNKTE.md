@@ -20,6 +20,7 @@ Aus dem Flyer 6 Events angelegt (freigegeben, Bild von den alten Joolz-Events): 
 - Bilder liegen im Speicher unter `pending/2026-11-30-*` (hochgeladen über den öffentlichen Zugang, wie eine Einreichung).
 - Offen: Instagram-Name der Blue Stompers fehlt.
 - 146 „Zambomba Navideña – Enrique Heredia & Miguel Rojas“, Fr 18.12. 20:00, Plaza de Toros Fuengirola, 12 € inkl. Getränk, Genre Flamenco.
+- 147 „Souled Survivor – Soul & Reggae Live at Bella Luna“: **jeden Freitag** 20:30 ab 4.12., Ristorante Bella Luna, Elviria (IG `bellalunamarbella`). Laut Instagram gibt es dort auch mittwochs Flamenco-Abende → evtl. eigenes Event (Frank fragen).
 - Angus Marbella / Peet Rothwell (Bublé-Tribut): Flyer-Datum 28.11. schon vorbei → nicht angelegt. Peet spielt laut Web am Di 8.12. in La Sala Banús (eigener Termin, Frank fragen).
 
 ## 📊 Wochenrückblick KW 48 (23.–29.11.2026, Sonntag 29.11., Claude, nur gelesen)
