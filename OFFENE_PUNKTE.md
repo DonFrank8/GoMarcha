@@ -7,6 +7,11 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 Weiter mit der Merkliste + **Bands und Lokale anschreiben** (Entwürfe im Admin → Social → „📤 Bands & Lokale – Teil-Pakete“; Kandidaten siehe Wochenrückblick unten, Punkt „Akquise“).
 
+## ✅ 30.11.2026: Joolz-Termine Dezember angelegt (Claude, Freigabe Frank)
+
+Aus dem Flyer 6 Events angelegt (freigegeben, Bild von den alten Joolz-Events): IDs 138 (Mi 2.12. Biddy Mulligan's 17:00), 139 (Do 10.12. La Placita 16:30), 142 (Fr 11.12. Cabo Pizza 21:00), 141 (Do 17.12. Mario's Bistro Bar, Camping Cabopino 20:00, neues Lokal), 140 (So 20.12. Cabo Pizza Xmas Party, **ohne Uhrzeit**, steht nicht auf dem Flyer), 137 (Mi 30.12. Biddy Mulligan's 17:00). Private Partys 14.12./27.12. bewusst weggelassen. Cabo Pizza heißt jetzt Ort „Cabopino“ (wie Flyer).
+- Offen: Uhrzeit Xmas Party nachtragen, sobald bekannt · Instagram-Namen Joolz/Lokale fehlen noch.
+
 ## 📊 Wochenrückblick KW 48 (23.–29.11.2026, Sonntag 29.11., Claude, nur gelesen)
 
 - **Offene Events (pending):** keine. Alles freigegeben.
