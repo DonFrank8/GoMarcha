@@ -1023,9 +1023,20 @@ function integrationTargetsForRow(
   return targets;
 }
 
-function postizSettings(platform: SocialPlatform, _eventId?: string | null): Record<string, unknown> {
+function postizSettings(
+  platform: SocialPlatform,
+  _eventId?: string | null,
+  collaborators: string[] = []
+): Record<string, unknown> {
   if (platform === "instagram") {
-    return { __type: "instagram", post_type: "post", is_trial_reel: false, collaborators: [] };
+    // Reichweite (30.11.2026): Band/Lokal als Mitautor einladen (Instagram-Gemeinschaftsbeitrag).
+    // Nehmen sie an, erscheint der Post auch auf ihrem Profil. Postiz-Format: [{ label: "username" }].
+    return {
+      __type: "instagram",
+      post_type: "post",
+      is_trial_reel: false,
+      collaborators: collaborators.map((label) => ({ label }))
+    };
   }
   // No `url` field — omitting it forces a pure image post on Facebook.
   // Including a URL causes Facebook to crawl the page's OG tags and replace
@@ -1138,6 +1149,7 @@ async function createPostizPost(args: {
   queueId: string;
   postType: PostizRootType;
   eventId?: string | null;
+  collaborators?: string[];
 }): Promise<{ ok: boolean; status: number; body: unknown; requestPayload: Record<string, unknown> }> {
   const url = `${args.base.replace(/\/$/, "")}/posts`;
   const group = crypto.randomUUID();
@@ -1152,7 +1164,7 @@ async function createPostizPost(args: {
         group,
         integration: { id: args.integrationId },
         value: [{ content: args.caption, image: [args.image] }],
-        settings: postizSettings(args.platform, args.eventId)
+        settings: postizSettings(args.platform, args.eventId, args.collaborators)
       }
     ]
   };
@@ -1191,6 +1203,7 @@ async function createPostizPostMulti(args: {
   queueId: string;
   postType: PostizRootType;
   eventId?: string | null;
+  collaborators?: string[];
 }): Promise<{ ok: boolean; status: number; body: unknown; requestPayload: Record<string, unknown> }> {
   const url = `${args.base.replace(/\/$/, "")}/posts`;
   const group = crypto.randomUUID();
@@ -1204,7 +1217,7 @@ async function createPostizPostMulti(args: {
       group,
       integration: { id: target.integrationId },
       value: [{ content: args.caption, image: [args.image] }],
-      settings: postizSettings(target.platform, args.eventId)
+      settings: postizSettings(target.platform, args.eventId, args.collaborators)
     }))
   };
 
@@ -1477,6 +1490,15 @@ async function buildAiCaptionFacts(
 // ── @-Markierung von Künstler und Lokal (24.11.2026, SQL #32) ────────────────────
 const IG_HANDLE_RE = /^[A-Za-z0-9._]{1,30}$/;
 const MAX_MENTIONS = 20; // Instagram erlaubt höchstens 20 @-Markierungen pro Post
+const MAX_COLLABORATORS = 3; // Instagram erlaubt höchstens 3 Mitautoren pro Beitrag
+
+type MentionResult = { line: string; collaborators: string[] };
+
+/** Mitautoren an/aus: Secret MARCHA_IG_COLLABORATORS=off schaltet sie ohne neues Deploy ab. */
+function igCollaboratorsEnabled(): boolean {
+  const v = (Deno.env.get("MARCHA_IG_COLLABORATORS") || "on").trim().toLowerCase();
+  return !["off", "0", "false", "nein", "no"].includes(v);
+}
 
 type MentionEventRow = {
   id: number | string;
@@ -1500,13 +1522,14 @@ function nameKey(v: unknown): string {
  * Fehlt beim Event ein Name, wird er von einem anderen Event mit gleichem Künstler- bzw. Lokalnamen
  * übernommen. Ohne Spalten (SQL #32 noch nicht ausgeführt) oder bei Fehlern: leere Zeile.
  */
-async function buildMentionLine(supabase: SupabaseClient, refs: string[]): Promise<string> {
+async function buildMentionLine(supabase: SupabaseClient, refs: string[]): Promise<MentionResult> {
+  const empty: MentionResult = { line: "", collaborators: [] };
   try {
     const ids = [...new Set(refs.map((r) => String(r).split("::")[0]).filter((x) => /^\d+$/.test(x)))].map(Number);
-    if (!ids.length) return "";
+    if (!ids.length) return empty;
     const cols = "id,artist_name,location_name,artist_instagram,venue_instagram";
     const { data, error } = await supabase.from("events").select(cols).in("id", ids);
-    if (error || !data?.length) return "";
+    if (error || !data?.length) return empty;
     const rows = data as MentionEventRow[];
     const byId = new Map(rows.map((r) => [String(r.id), r]));
     const ordered = ids.map((id) => byId.get(String(id))).filter(Boolean) as MentionEventRow[];
@@ -1536,21 +1559,23 @@ async function buildMentionLine(supabase: SupabaseClient, refs: string[]): Promi
     const seen = new Set<string>();
     const artists: string[] = [];
     const venues: string[] = [];
+    const collaborators: string[] = [];
     const add = (list: string[], h: string) => {
       const k = h.toLowerCase();
       if (!h || seen.has(k) || seen.size >= MAX_MENTIONS) return;
       seen.add(k);
       list.push(`@${h}`);
+      if (collaborators.length < MAX_COLLABORATORS) collaborators.push(h);
     };
     for (const r of ordered) {
       add(artists, cleanHandle(r.artist_instagram) || artistMap.get(nameKey(r.artist_name)) || "");
       add(venues, cleanHandle(r.venue_instagram) || venueMap.get(nameKey(r.location_name)) || "");
     }
     const parts = [artists.length ? `🎤 ${artists.join(" ")}` : "", venues.length ? `📍 ${venues.join(" ")}` : ""].filter(Boolean);
-    return parts.join(" · ");
+    return { line: parts.join(" · "), collaborators };
   } catch (err) {
     slog("mention_line_failed", { error: String((err as Error)?.message || err) });
-    return "";
+    return empty;
   }
 }
 
@@ -2297,8 +2322,9 @@ Deno.serve(async (req) => {
         });
     const { template_id } = captionBuilt;
     // Reichweite (24.11.2026): Band und Lokal per @ markieren (events.artist_instagram / venue_instagram).
-    const mentionLine = await buildMentionLine(supabase, [String(ev.id), ...collectionEventIds.map(String)]);
-    const caption = appendMentionLine(captionBuilt.caption, mentionLine);
+    const mentions = await buildMentionLine(supabase, [String(ev.id), ...collectionEventIds.map(String)]);
+    const caption = appendMentionLine(captionBuilt.caption, mentions.line);
+    const igCollaborators = igCollaboratorsEnabled() ? mentions.collaborators : [];
 
     slog("post_prepare", {
       queue_id: claimed.id,
@@ -2326,7 +2352,8 @@ Deno.serve(async (req) => {
       caption_template_id: template_id,
       caption_source: captionBuilt.source,
       admin_confirmed: isAdminConfirmed,
-      postiz_integration_ids: integrationTargets.map((t) => t.integrationId)
+      postiz_integration_ids: integrationTargets.map((t) => t.integrationId),
+      ig_collaborators: igCollaborators
     });
 
     const postizRes =
@@ -2341,7 +2368,8 @@ Deno.serve(async (req) => {
             caption,
             image: publishMedia,
             queueId: claimed.id,
-            eventId: ev.id
+            eventId: ev.id,
+            collaborators: igCollaborators
           })
         : await createPostizPostMulti({
             base: postizBase,
@@ -2352,7 +2380,8 @@ Deno.serve(async (req) => {
             caption,
             image: publishMedia,
             queueId: claimed.id,
-            eventId: ev.id
+            eventId: ev.id,
+            collaborators: igCollaborators
           });
 
     slog("postiz_create_response_body", {
