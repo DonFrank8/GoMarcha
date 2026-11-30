@@ -10,7 +10,7 @@
 import Anthropic from "npm:@anthropic-ai/sdk";
 
 export const CAPTION_MODEL = "claude-sonnet-5-5";
-export const CAPTION_PROMPT_VERSION = "2026-11-15.1";
+export const CAPTION_PROMPT_VERSION = "2026-11-30.1";
 
 export type Stage = "week" | "three_days" | "one_day" | "today";
 
@@ -113,8 +113,8 @@ const SYSTEM = `Eres la persona que escribe los posts de Instagram de Marcha, un
 
 Escribe SOLO estas partes (el resto — fecha, hora, precio, lugar y menciones — lo añade el sistema):
 - hook: primera línea, máx. 60 caracteres, concreta (estilo de música, ambiente o el día relativo que te doy). Puede llevar 1 emoji al final.
-- body: 1–2 frases (máx. 240 caracteres) sobre qué se encuentra la gente, usando SOLO los datos del paquete (géneros, artistas, descripción). Si la descripción menciona un detalle real (pista, puesta de sol, cócteles…), puedes usarlo.
-- cta: una frase corta que varíe: invitar a etiquetar a alguien, a guardarlo, o "Más planes en la app Marcha (link en bio)".
+- body: 1–2 frases (máx. 240 caracteres) sobre qué se encuentra la gente, usando SOLO los datos del paquete (géneros, artistas, descripción). Si la descripción menciona un detalle real (pista, puesta de sol, cócteles…), puedes usarlo. Di una vez, de forma natural, el estilo con "en directo" (p. ej. "salsa en directo", "jazz en directo"): así Instagram encuentra el post en búsquedas.
+- cta: una frase corta que invite a MANDAR el post por mensaje a alguien concreto (p. ej. "Mándaselo a quien se viene contigo 📲", "Pásaselo a tu amiga salsera"). Varía la forma y adapta a quién se lo mandarías al estilo de música. De vez en cuando (no siempre) puede ser "guárdalo" o "Más planes en la app Marcha (link en bio)".
 - en_line: una línea en inglés británico, máx. 90 caracteres, solo hechos (estilo + cuándo de forma relativa + si es gratis). Sin hora ni precio en cifras.
 - hashtags: 2–3 etiquetas sin "#", solo de estilo (salsa, tardeo, afrohouse…); la ciudad, gomarcha y costadelsol los añade el código. No uses "directo" ni "musicaenvivo".
 

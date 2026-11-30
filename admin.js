@@ -4504,7 +4504,7 @@ function buildCollectionPostCaption(events, scope, isoWeek, platform = "instagra
       : `This week on the Costa del Sol: ${genreText} live in ${citiesEn}. ${n} plans – details and map on gomarcha.com.`;
     return [title, intro, lines.join("\n"), en, "Más planes / more plans: gomarcha.com"].join("\n\n");
   }
-  const cta = isWeekend ? "¿Con quién vas? Etiquétalo 👇" : "Guárdalo para tener el plan a mano 📌";
+  const cta = isWeekend ? "¿Con quién vas? Mándaselo 📲" : "Mándaselo a quien se apunte, o guárdalo 📌";
   const enLine = isWeekend
     ? `EN: Live ${genreText} this weekend in ${citiesEn}.`
     : `EN: Live ${genreText} this week in ${citiesEn}.`;

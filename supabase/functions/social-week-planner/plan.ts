@@ -279,7 +279,7 @@ export function collectionCaption(occs: Occ[], scope: "weekdays" | "weekend", pl
       : `This week on the Costa del Sol: ${genreText} live in ${citiesEn}. ${plans} – details and map on gomarcha.com.`;
     return [title, intro, lines.join("\n"), en, "Más planes / more plans: gomarcha.com"].join("\n\n");
   }
-  const cta = weekend ? "¿Con quién vas? Etiquétalo 👇" : "Guárdalo para tener el plan a mano 📌";
+  const cta = weekend ? "¿Con quién vas? Mándaselo 📲" : "Mándaselo a quien se apunte, o guárdalo 📌";
   const enLine = weekend ? `EN: Live ${genreText} this weekend in ${citiesEn}.` : `EN: Live ${genreText} this week in ${citiesEn}.`;
   return [title, intro, lines.join("\n"), cta, enLine].join("\n\n");
 }
