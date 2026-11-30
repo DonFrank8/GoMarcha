@@ -12,6 +12,14 @@ Weiter mit der Merkliste + **Bands und Lokale anschreiben** (Entwürfe im Admin 
 Aus dem Flyer 6 Events angelegt (freigegeben, Bild von den alten Joolz-Events): IDs 138 (Mi 2.12. Biddy Mulligan's 17:00), 139 (Do 10.12. La Placita 16:30), 142 (Fr 11.12. Cabo Pizza 21:00), 141 (Do 17.12. Mario's Bistro Bar, Camping Cabopino 20:00, neues Lokal), 140 (So 20.12. Cabo Pizza Xmas Party, **ohne Uhrzeit**, steht nicht auf dem Flyer), 137 (Mi 30.12. Biddy Mulligan's 17:00). Private Partys 14.12./27.12. bewusst weggelassen. Cabo Pizza heißt jetzt Ort „Cabopino“ (wie Flyer).
 - Offen: Uhrzeit Xmas Party nachtragen, sobald bekannt · Instagram-Namen Joolz/Lokale fehlen noch.
 
+## ✅ 30.11.2026: Blues-Events angelegt (Claude, Auftrag Frank)
+
+- 143 „The Blues Club at Bonnet – Blues Jam“: **jeden Mittwoch** 21:30 ab 2.12., Bonnet Bar Café, Puerto Deportivo Fuengirola, Eintritt frei (Flyer ES + EN als Bilder). IG Lokal `bonnetfuengirola`.
+- 144 Blue Stompers Jump Review, Fr 4.12. 17:30, Caipirinha Club Torrox Costa (IG `caipirinha.club`).
+- 145 Blue Stompers Jump Review Acoustic Trio, Fr 4.12. 21:30, Bon Bon Jazz & Bistro Málaga (IG `bonbonjazzbarmalaga`).
+- Bilder liegen im Speicher unter `pending/2026-11-30-*` (hochgeladen über den öffentlichen Zugang, wie eine Einreichung).
+- Offen: Instagram-Name der Blue Stompers fehlt.
+
 ## 📊 Wochenrückblick KW 48 (23.–29.11.2026, Sonntag 29.11., Claude, nur gelesen)
 
 - **Offene Events (pending):** keine. Alles freigegeben.
