@@ -10,6 +10,12 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 3. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 4. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
+## ✅ 30.11.2026 spät: Queen of Magic (Tributo a Queen) – Dezember-Termine angelegt (Auftrag Frank)
+
+8 Events aus dem Flyer (freigegeben, Bild = linke Flyer-Hälfte, `pending/2026-11-30-queen-of-magic-7368.webp`, Genre „Rock Tribute“): 149 Fr 11.12. The Monaghan's Pub Alhaurín de la Torre 23:00 · 150 Mi 16.12. Da Bruno Sul Mare Marbella 21:00 · 151 Fr 18.12. Restaurant Kukko Fuengirola 20:00 · 152 Sa 19.12. Premiere Club Marbella 19:30 · 153 Sa 26.12. Tardeo 80/90 Plaza de la Alameda Coín 19:00 · 154 Sa 26.12. El Bar de las Motos Arroyo de la Miel 22:00 (IG `bardelasmotos`) · 155 So 27.12. Tardeo Fiesta Prenochevieja Plaza del Calvario Benamocarra 18:00 · 156 Do 31.12. Nochevieja Rose & Thistle La Duquesa 22:00.
+- Weggelassen (außerhalb Provinz Málaga): Linares 5.12., Roquetas de Mar 6.12., Lucena 12.12.
+- Offen: Preise unbekannt · Instagram der Band unsicher (evtl. `queenofmagictributo`, Frank prüfen) · Karte ohne Punkt bei 149 (Monaghan's) und 153 (Coín).
+
 ## ✅ 30.11.2026 abends: Instagram-Reichweite – Gemeinschaftsposts + Weiterschicken (live, Freigabe Frank)
 
 Analyse mit Skill `instagram-growth`: Problem ist die **Reichweite** (94 % Follower, 6 % neue Leute; nur Einzelbilder). Instagram verteilt über Reels und „Senden“ (DM-Teilen, zählt 3–5× mehr als Likes).
