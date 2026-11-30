@@ -155,6 +155,31 @@
     ];
   }
 
+  /** Einladung an neue Veranstalter (30.11.2026): Marcha selbst nutzen – Ablauf wie auf veranstalter.html. */
+  function inviteTexts() {
+    const link = orgLink("wa_invite");
+    return [
+      {
+        label: "Lokal (Spanisch)",
+        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 Somos la agenda gratuita de música en directo de la Costa del Sol.\n\nAhora podéis subir vuestros conciertos vosotros mismos, gratis y en un par de minutos:\n1️⃣ Entráis aquí con vuestro e-mail (sin contraseña): ${link}\n2️⃣ Rellenáis vuestros datos una sola vez\n3️⃣ «+ Añadir evento»: foto, fecha, hora y estilo. Listo.\n\nCada evento tiene su propia página para compartir, y lo publicamos en nuestro Instagram y Facebook ${IG}. Si nos dais vuestro Instagram, os invitamos como colaboradores y el post sale también en vuestro perfil.\n\nSi preferís, mandadme el cartel por aquí y lo subo yo 😉`
+      },
+      {
+        label: "Band (Spanisch)",
+        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 Somos la agenda gratuita de música en directo de la Costa del Sol.\n\nAhora puedes subir tus conciertos tú mismo, gratis y en un par de minutos:\n1️⃣ Entras aquí con tu e-mail (sin contraseña): ${link}\n2️⃣ Rellenas tus datos una sola vez\n3️⃣ «+ Añadir evento»: foto, fecha, hora y local. Listo.\n\nCada concierto tiene su propia página para compartir con tus fans, y lo publicamos en nuestro Instagram y Facebook ${IG}. Si nos das tu Instagram, te invitamos como colaborador y el post sale también en tu perfil.\n\nSi lo prefieres, mándame el cartel por aquí y lo subo yo 😉`
+      },
+      {
+        label: "Band / Lokal (Englisch)",
+        text: `Hi! I'm Frank from Marcha (gomarcha.com) 🎶 We're the free live music guide for the Costa del Sol.\n\nYou can now add your gigs yourself, free and in a couple of minutes:\n1️⃣ Sign in here with your email (no password): ${link}\n2️⃣ Fill in your details once\n3️⃣ Tap "+ Add event": photo, date, time, venue. Done.\n\nEvery gig gets its own page to share with your fans, and we post it on our Instagram and Facebook ${IG}. Send us your Instagram name and we'll invite you as a collaborator, so the post also shows on your profile.\n\nOr just send me your flyer here and I'll add it for you 😉`
+      }
+    ];
+  }
+
+  function openInvite() {
+    const modal = overlay("✉️ Einladung an neue Veranstalter");
+    modal.append(el("p", { class: "card__intro", text: "Für Bands und Lokale, die Marcha noch nicht nutzen. Klicks werden gemessen (?source=wa_invite). Text vor dem Senden gern anpassen." }));
+    inviteTexts().forEach((t) => modal.append(textBlock(t.label, t.text)));
+  }
+
   function fbGroupText(occs, from, to) {
     const range = `${EN_DAY[dow(from)].slice(0, 3)} ${dayNum(from)} – ${EN_DAY[dow(to)].slice(0, 3)} ${dayNum(to)} ${EN_MON[monIdx(to)]}`;
     const lines = [`🎶 Live music this weekend on the Costa del Sol (${range})`, ""];
@@ -365,12 +390,13 @@
     box.innerHTML = `
       <h2 class="admin-view__h">📤 Bands &amp; Lokale – Teil-Pakete</h2>
       <p class="card__intro">Pro Event ein fertiges Story-Bild + WhatsApp-Text. Du schickst es persönlich an Band bzw. Lokal – sie teilen es mit ihren Fans und markieren ${IG}. Klicks werden gemessen (?source=wa_band / wa_venue / fbgroup).</p>
-      <div class="sk-actions"><button type="button" class="btn-pill btn-pill--soft" id="adminShareKitFb">📋 Facebook-Gruppen-Text (Wochenende, Englisch)</button></div>
+      <div class="sk-actions"><button type="button" class="btn-pill btn-pill--soft" id="adminShareKitFb">📋 Facebook-Gruppen-Text (Wochenende, Englisch)</button><button type="button" class="btn-pill btn-pill--soft" id="adminShareKitInvite">✉️ Einladung an neue Veranstalter</button></div>
       <p id="adminShareKitFeedback" class="feedback" role="status" hidden></p>
       <div id="adminShareKitList"><p class="card__intro">Lade …</p></div>`;
     const week = $("adminSocialWeek");
     if (week && week.parentNode === view) week.after(box); else view.prepend(box);
     $("adminShareKitFb").addEventListener("click", () => void openFbGroup());
+    $("adminShareKitInvite").addEventListener("click", () => openInvite());
     return box;
   }
 
