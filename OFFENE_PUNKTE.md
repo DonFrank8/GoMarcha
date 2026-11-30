@@ -14,7 +14,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 8 Events aus dem Flyer (freigegeben, Bild = linke Flyer-Hälfte, `pending/2026-11-30-queen-of-magic-7368.webp`, Genre „Rock Tribute“): 149 Fr 11.12. The Monaghan's Pub Alhaurín de la Torre 23:00 · 150 Mi 16.12. Da Bruno Sul Mare Marbella 21:00 · 151 Fr 18.12. Restaurant Kukko Fuengirola 20:00 · 152 Sa 19.12. Premiere Club Marbella 19:30 · 153 Sa 26.12. Tardeo 80/90 Plaza de la Alameda Coín 19:00 · 154 Sa 26.12. El Bar de las Motos Arroyo de la Miel 22:00 (IG `bardelasmotos`) · 155 So 27.12. Tardeo Fiesta Prenochevieja Plaza del Calvario Benamocarra 18:00 · 156 Do 31.12. Nochevieja Rose & Thistle La Duquesa 22:00.
 - Auf Franks Wunsch auch außerhalb der Provinz Málaga angelegt: 157 Sa 5.12. Déjà Vu Music Bar Linares (Jaén) 19:30 (IG `dejavumusicbar_linares`) · 158 So 6.12. Festival Mundial de Foodtrucks Roquetas de Mar (Almería) 14:15 (genauer Ort unklar: Plaza de Toros oder Parque de Los Bajos → ohne Adresse/Kartenpunkt) · 159 Sa 12.12. Saoko Lucena (Córdoba) 19:00 (IG `saoko.lucena`).
-- Offen: Preise unbekannt · Instagram der Band unsicher (evtl. `queenofmagictributo`, Frank prüfen) · Karte ohne Punkt bei 149 (Monaghan's) und 153 (Coín).
+- Offen: Preise unbekannt · Instagram der Band `queenofmagictributo` (von Frank bestätigt, bei allen 11 eingetragen) · Karte ohne Punkt bei 149 (Monaghan's) und 153 (Coín).
 
 ## ✅ 30.11.2026 abends: Instagram-Reichweite – Gemeinschaftsposts + Weiterschicken (live, Freigabe Frank)
 
