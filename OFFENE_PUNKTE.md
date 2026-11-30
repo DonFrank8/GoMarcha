@@ -19,6 +19,8 @@ Aus dem Flyer 6 Events angelegt (freigegeben, Bild von den alten Joolz-Events): 
 - 145 Blue Stompers Jump Review Acoustic Trio, Fr 4.12. 21:30, Bon Bon Jazz & Bistro Málaga (IG `bonbonjazzbarmalaga`).
 - Bilder liegen im Speicher unter `pending/2026-11-30-*` (hochgeladen über den öffentlichen Zugang, wie eine Einreichung).
 - Offen: Instagram-Name der Blue Stompers fehlt.
+- 146 „Zambomba Navideña – Enrique Heredia & Miguel Rojas“, Fr 18.12. 20:00, Plaza de Toros Fuengirola, 12 € inkl. Getränk, Genre Flamenco.
+- Angus Marbella / Peet Rothwell (Bublé-Tribut): Flyer-Datum 28.11. schon vorbei → nicht angelegt. Peet spielt laut Web am Di 8.12. in La Sala Banús (eigener Termin, Frank fragen).
 
 ## 📊 Wochenrückblick KW 48 (23.–29.11.2026, Sonntag 29.11., Claude, nur gelesen)
 
