@@ -5,10 +5,11 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## ▶ NÄCHSTE SESSION (Stand 30.11.2026 abends)
 
-1. **Gemeinschaftspost-Test auswerten:** Ging der erste Instagram-Post mit Mitautoren (Rincón de Cuba / Yoel Barz) in Postiz ohne Fehler raus? Hat der Rincón die Einladung angenommen? Bei Fehler: Secret `MARCHA_IG_COLLABORATORS=off` und Claude Bescheid geben.
-2. **Bild Event 136** (Facebook-Screenshot) durch Original-Plakat ersetzen.
-3. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
-4. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
+1. **Queen of Magic per Instagram anschreiben** (@queenofmagictributo, keine WhatsApp-Nummer): Admin → Social → Teil-Pakete → Queen of Magic → Story-Bild speichern + Text „Band (Spanisch) – Tribute-Show“ kopieren und als Instagram-Nachricht senden. Hinweis: sie bekommen Mitautor-Einladungen für die Posts – bitte annehmen.
+2. **Gemeinschaftspost-Test auswerten:** Ging der erste Instagram-Post mit Mitautoren (Rincón de Cuba / Yoel Barz) in Postiz ohne Fehler raus? Hat der Rincón die Einladung angenommen? Bei Fehler: Secret `MARCHA_IG_COLLABORATORS=off` und Claude Bescheid geben.
+3. **Bild Event 136** (Facebook-Screenshot) durch Original-Plakat ersetzen.
+4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
+5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
 ## ✅ 30.11.2026 spät: Queen of Magic (Tributo a Queen) – Dezember-Termine angelegt (Auftrag Frank)
 
