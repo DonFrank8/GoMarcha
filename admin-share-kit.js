@@ -127,9 +127,14 @@
   /** Mehrere Personen (Duo, Band, „A & B“) → im Spanischen „vosotros“ statt „tú“. */
   const isGroup = (name) => /(&|\+|\s(y|and)\s|\b(duo|dúo|trio|trío|band|banda|quartet|cuarteto|brothers|hermanos|orchestra|orquesta)\b|^the\s)/i.test(name);
 
+  /** Tribute-/Homenaje-Shows (z. B. „Frank Sinatra & Sammy Davis Jr ft. …“): Name ist das Vorbild, nicht die Band → ohne Namen grüßen. */
+  const isTribute = (ev) =>
+    /(tribut|homenaje|\bft\.|\bfeat\.|\bfeaturing\b|rat\s*pack|\blegends?\b|leyendas?)/i.test(`${who(ev)} ${ev?.name || ""}`);
+
   function texts(o) {
     const { ev, ymd } = o;
     const name = who(ev);
+    if (isTribute(ev)) return tributeTexts(o);
     const venue = String(ev.location_name || "").trim() || "la Costa";
     // Gemeinschaftspost (30.11.2026): Hinweis nur, wenn der Instagram-Name eingetragen ist –
     // nur dann lädt der Versender sie als Mitautor ein.
@@ -151,6 +156,32 @@
       {
         key: "venue_es", label: "Lokal (Spanisch)",
         text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 El concierto de ${name} ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_venue")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente.${collabVenue}\n\nVuestra agenda la podéis subir gratis aquí: ${orgLink("wa_venue")}`
+      }
+    ];
+  }
+
+  /** Wie texts(), aber für Tribute-Shows: Anrede ohne Namen, „vuestro show“ (Darsteller sind nicht das Vorbild). */
+  function tributeTexts(o) {
+    const { ev, ymd } = o;
+    const name = who(ev);
+    const venue = String(ev.location_name || "").trim() || "la Costa";
+    const hasBandIg = Boolean(String(ev.artist_instagram || "").trim());
+    const hasVenueIg = Boolean(String(ev.venue_instagram || "").trim());
+    const collabVos = hasBandIg ? `\n\nSi os llega una invitación de colaboración de ${IG} en Instagram, aceptadla: así el post sale también en vuestro perfil y lo ven vuestros seguidores 🙌` : "";
+    const collabEn = hasBandIg ? `\n\nIf you get a collaboration invite from ${IG} on Instagram, please accept it – then the post also shows on your profile for your followers 🙌` : "";
+    const collabVenue = hasVenueIg ? `\n\nSi os llega una invitación de colaboración de ${IG} en Instagram, aceptadla: así el post sale también en vuestro perfil y lo ven vuestros seguidores 🙌` : "";
+    return [
+      {
+        key: "band_es", label: "Band (Spanisch) – Tribute-Show",
+        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 Vuestro show «${name}» ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente. ¡Mucha suerte!${collabVos}\n\nVuestras próximas fechas las podéis subir gratis aquí: ${orgLink("wa_band")}`
+      },
+      {
+        key: "band_en", label: "Band (Englisch) – Tribute-Show",
+        text: `Hi! I'm Frank from Marcha (gomarcha.com) 🎶 Your show "${name}" ${whenEn(ymd)} at ${venue} is already in our guide:\n${eventLink(ev, "wa_band")}\n\nI've made a story image for you. If you share it and tag us ${IG}, more people will see it. Have a great show!${collabEn}\n\nYou can add your upcoming dates for free here: ${orgLink("wa_band")}`
+      },
+      {
+        key: "venue_es", label: "Lokal (Spanisch)",
+        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 El show «${name}» ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_venue")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente.${collabVenue}\n\nVuestra agenda la podéis subir gratis aquí: ${orgLink("wa_venue")}`
       }
     ];
   }
