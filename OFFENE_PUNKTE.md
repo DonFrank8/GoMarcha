@@ -7,6 +7,15 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 Weiter mit der Merkliste + **Bands und Lokale anschreiben** (Entwürfe im Admin → Social → „📤 Bands & Lokale – Teil-Pakete“; Kandidaten siehe Wochenrückblick unten, Punkt „Akquise“).
 
+## ✅ 30.11.2026 abends: Instagram-Reichweite – Gemeinschaftsposts + Weiterschicken (live, Freigabe Frank)
+
+Analyse mit Skill `instagram-growth`: Problem ist die **Reichweite** (94 % Follower, 6 % neue Leute; nur Einzelbilder). Instagram verteilt über Reels und „Senden“ (DM-Teilen, zählt 3–5× mehr als Likes).
+- **Live:** (1) Jeder Instagram-Post lädt bis zu 3 Bands/Lokale (Felder „Instagram Artist/Lokal“) als **Mitautor** ein → erscheint nach Annahme auch auf deren Profil. Aus-Schalter: Supabase-Secret `MARCHA_IG_COLLABORATORS=off`. (2) KI-Texte (Prompt 2026-11-30.1) und Sammelposts bitten ums Weiterschicken („Mándaselo 📲“) + Stil „en directo“ für die Instagram-Suche. Deployt: `social-queue-runner` v37, `social-caption-ai` v6, `social-week-planner` v4; Admin-Build `2026.11.30-weiterschicken-1`.
+- **Frank prüfen:** nächster Instagram-Post mit Band/Lokal-Namen → in Postiz „veröffentlicht“ ohne Fehler? Bands/Lokale bitten, die Mitautor-Einladung anzunehmen (in die WhatsApp-Teil-Pakete aufnehmen).
+- **Messen nach 3–4 Wochen:** Instagram-Statistik: Anteil Nicht-Follower, „Geteilt“/Sends je Post (nicht Follower-Zahl).
+- **Als Nächstes (Plan):** (3) Wochenend-Sammelpost als Bilderstrecke (Karussell, Postiz kann mehrere Bilder) · (4) automatische Kurz-Reels aus Event-Bildern als „Test-Reel“ (Video-Baukasten nötig).
+- Skills `find-skills`, `social`, `instagram-growth` werden per Startskript der Umgebung „Default“ installiert. Umgebung „GoMarcha“ hat das Startskript noch nicht.
+
 ## ✅ 30.11.2026: Joolz-Termine Dezember angelegt (Claude, Freigabe Frank)
 
 Aus dem Flyer 6 Events angelegt (freigegeben, Bild von den alten Joolz-Events): IDs 138 (Mi 2.12. Biddy Mulligan's 17:00), 139 (Do 10.12. La Placita 16:30), 142 (Fr 11.12. Cabo Pizza 21:00), 141 (Do 17.12. Mario's Bistro Bar, Camping Cabopino 20:00, neues Lokal), 140 (So 20.12. Cabo Pizza Xmas Party, **ohne Uhrzeit**, steht nicht auf dem Flyer), 137 (Mi 30.12. Biddy Mulligan's 17:00). Private Partys 14.12./27.12. bewusst weggelassen. Cabo Pizza heißt jetzt Ort „Cabopino“ (wie Flyer).
