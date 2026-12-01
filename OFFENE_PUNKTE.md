@@ -16,7 +16,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 26 Events (Nr. 160–185), Lokal **ZZ PUB**, C/ Tejón y Rodríguez 6, Málaga, IG `zzpub`. Serien: Mo Diva del Soul + Motown Band (160), Di The Children of Queen + Jam (161), Do El Trío del Saco (162, bis 17.12.; Nochebuena 25.12. 01:00 = 179). Silvester The Crooks 1.1. 02:00 (185). Preise 10 € / Fr+Sa 15 € inkl. 1 Copa oder 2 Bier. Uhrzeiten: Mo–Do/So 23:30, Fr 22:00 (Annahme), Sa Band 23:30, DJ-Tardeo Sa 18–22.
 - Bilder: echte Bandfotos bei Killer Rockets, Dime A Dozen, Tyler Faraday, Hard Candy, Mystery Machine (nur 150 px), Maika Lavera. Rest: ZZ-PUB-Stimmungsfotos (von zzpub.es) – zeigen **andere** Musiker, austauschen, sobald Bands Fotos schicken. Outsiders-Archivfoto (holländische 60er-Band) bewusst NICHT verwendet.
 - Instagram eingetragen: thekillerrockets, theoutsidersrnr, dimeadozenband, tylerfaraday, hardcandy.band, thehankmoodyband, mystery_machine_band, maika_lavera_music, putovizio, funkonautsband, thecrooksmusic. **Offen:** 15 Acts ohne IG (Serien!) → @zzpub fragen.
-- **Offen (Freigabe Frank):** Teil-Pakete bitten Bands um Live-Foto (Commit 664b13b auf Branch, nur diese Änderung auf main bringen – Branch enthält auch Logo-Entwürfe).
+- ✅ Live (1.12.): Teil-Pakete bitten Bands um ein Live-Foto für ihre Event-Seite (Admin-Build `admin-share-kit.js?v=2026.12.01-foto-1`).
 
 ## 🎨 Logo-Neugestaltung (Stand 1.12.2026, Frank + Claude) – IN ARBEIT
 
