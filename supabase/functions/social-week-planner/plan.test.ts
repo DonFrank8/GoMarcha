@@ -1,5 +1,5 @@
 // Test der Planungslogik ohne Datenbank: node --experimental-strip-types supabase/functions/social-week-planner/plan.test.ts
-import { planWeek, wallToUtcMs, isoWeekKey, mondayOf, occurrencesForWeek } from "./plan.ts";
+import { planWeek, wallToUtcMs, isoWeekKey, mondayOf, occurrencesForWeek, MAX_COLLECTION_EVENTS } from "./plan.ts";
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -39,7 +39,8 @@ const mon = slots[0];
 eq("Mo-Sammelpost mit nur 1 Event", [mon.main.id, mon.members.length], ["c", 0]);
 eq("Mo-Post 13:30 Ortszeit", mon.scheduled_at, "2026-11-23T12:30:00.000Z");
 const thu = slots[2];
-eq("Do-Sammelpost: alle 4 Fr–So-Events (auch ohne Bild + Serie)", [thu.main.id, ...thu.members.map((m) => m.ref)].sort(), ["a", "b", "d::2026-11-27", "f"].sort());
+eq("Do-Sammelpost: 3 Fr–So-Events (auch ohne Bild), DJ-Serie nicht im Text", [thu.main.id, ...thu.members.map((m) => m.ref)].sort(), ["a", "b", "f"].sort());
+eq("Do-Sammelpost: Intro nennt Gesamtzahl 4, „+ 1 plan más“", [thu.caption.includes("Aquí tienes 4 planes"), thu.caption.includes("+ 1 plan más en gomarcha.com"), thu.caption.includes("Weekly DJ")], [true, true, false]);
 eq("Do-Hauptevent = Featured mit Bild", thu.main.id, "f");
 eq("Text listet Rock Band (ohne Bild)", thu.caption.includes("Rock Band"), true);
 eq("Mi-Highlight = Featured", slots[1].main.id, "f");
@@ -60,6 +61,60 @@ const multi = planWeek([{ id: "m", name: "M", genre: "pop, rock, latin hits", ev
 eq("Hashtag nur erstes Genre", multi.slots[0].hashtags, "#gomarcha #Fuengirola #pop #CostaDelSol");
 const mixed = planWeek([{ ...events[3] }, { id: "x", name: "X", genre: "dj", event_date: "2026-11-27", event_time: "22:00", image_url: img, status: "approved" }], "2026-11-23", { tz: TZ, nowMs: now });
 eq("Sammelpost-Hauptevent lieber kein Serientermin", mixed.slots.find((s) => s.slot_id === "thu_collection")!.main.id, "x");
+
+// ── Sammelpost-Grenze (1.12.2026): 40 Events Fr–So ──────────────────────────────
+const GENRES = ["salsa", "rock", "jazz", "pop", "blues", "flamenco", "soul", "funk"];
+const big: Record<string, unknown>[] = [];
+for (let i = 0; i < 40; i++) {
+  const day = ["2026-11-27", "2026-11-28", "2026-11-29"][i % 3];
+  const kind = i % 10;
+  big.push({
+    id: `n${i}`, name: `Band Nummer ${i} mit einem etwas längeren Namen`, artist_name: `Band Nummer ${i} mit einem etwas längeren Namen`,
+    genre: kind === 0 ? "dj set" : GENRES[i % GENRES.length],
+    ...(kind === 1
+      ? { is_recurring: true, recurrence_type: "weekly", recurrence_weekday: 6, recurrence_start_date: "2026-10-01" }
+      : { event_date: day }),
+    event_time: `${String(18 + (i % 5)).padStart(2, "0")}:00`,
+    city: ["Marbella", "Fuengirola", "Málaga", "Benalmádena"][i % 4],
+    location_name: `Lokal ${i % 6}`, // nur 6 Lokale → viele Events pro Lokal
+    image_url: i % 4 === 3 ? "" : img, featured: i === 37, status: "approved",
+  });
+}
+const bigPlan = planWeek(big, "2026-11-23", { tz: TZ, nowMs: now });
+const bigThu = bigPlan.slots.find((s) => s.slot_id === "thu_collection")!;
+const listed = [bigThu.main, ...bigThu.members];
+const evLines = bigThu.caption.split("\n").filter((l) => l.includes(" — "));
+const total = bigPlan.occurrences.filter((o) => [5, 6, 0].includes(new Date(`${o.ymd}T12:00:00Z`).getUTCDay())).length;
+eq("40 Events: höchstens 10 Zeilen", evLines.length <= MAX_COLLECTION_EVENTS && evLines.length === listed.length, true);
+eq("40 Events: genau 10 genannt", listed.length, 10);
+const perVenue = new Map<string, number>();
+listed.forEach((o) => perVenue.set(o.ev.location_name, (perVenue.get(o.ev.location_name) || 0) + 1));
+eq("40 Events: max. 2 pro Lokal", Math.max(...perVenue.values()) <= 2, true);
+eq("40 Events: keine DJ-Sets/Serien", listed.some((o) => o.recurring || String(o.ev.genre).includes("dj")), false);
+eq("40 Events: Featured dabei und Hauptevent", bigThu.main.id, "n37");
+eq("40 Events: Instagram inkl. Hashtags < 2.000 Zeichen", `${bigThu.caption}\n\n${bigThu.hashtags}`.length < 2000, true);
+eq("40 Events: Intro nennt Gesamtzahl", bigThu.caption.includes(`Aquí tienes ${total} planes`), true);
+eq("40 Events: „+ N“ korrekt (IG)", bigThu.caption.includes(`+ ${total - 10} planes más en gomarcha.com`), true);
+eq("40 Events: „+ N“ korrekt (FB, auch englisch)", [bigThu.caption_fb.includes(`+ ${total - 10} planes más en gomarcha.com`), bigThu.caption_fb.includes(`+ ${total - 10} more on gomarcha.com`)], [true, true]);
+eq("40 Events: Genre-Vielfalt (max. 2 je Genre)", Math.max(...[...listed.reduce((m, o) => m.set(o.ev.genre, (m.get(o.ev.genre) || 0) + 1), new Map<string, number>()).values()]) <= 2, true);
+eq("40 Events: collection_event_ids = genannte Events", bigThu.members.every((m) => bigThu.caption.includes(m.ev.name)), true);
+eq("40 Events: Bild von einem genannten Event", bigThu.image_url === img, true);
+
+// Sicherheitsnetz: sehr lange Namen → so lange kürzen, bis < 2.000 Zeichen
+const longNames = big.map((e) => ({ ...e, artist_name: `${e.artist_name} `.repeat(4) }));
+const longThu = planWeek(longNames, "2026-11-23", { tz: TZ, nowMs: now }).slots.find((s) => s.slot_id === "thu_collection")!;
+eq("Lange Namen: Text gekürzt auf ≤ 2.000 Zeichen", `${longThu.caption}\n\n${longThu.hashtags}`.length <= 2000 && longThu.members.length < 9, true);
+eq("Lange Namen: „+ N“ passt zur Kürzung", longThu.caption.includes(`+ ${total - 1 - longThu.members.length} planes más`), true);
+
+// Nur DJ-Sets/Serien → dürfen auffüllen (bis 3)
+const onlyDj = planWeek([
+  { id: "x1", name: "DJ Uno", genre: "dj", event_date: "2026-11-27", event_time: "22:00", location_name: "A", image_url: img, status: "approved" },
+  { id: "x2", name: "DJ Dos", genre: "dj set", event_date: "2026-11-28", event_time: "22:00", location_name: "B", image_url: img, status: "approved" },
+  { ...events[3] },
+  { id: "x3", name: "DJ Tres", genre: "dj", event_date: "2026-11-29", event_time: "22:00", location_name: "C", image_url: img, status: "approved" },
+  { id: "x4", name: "Band", genre: "rock", event_date: "2026-11-29", event_time: "20:00", location_name: "D", image_url: img, status: "approved" },
+], "2026-11-23", { tz: TZ, nowMs: now }).slots.find((s) => s.slot_id === "thu_collection")!;
+eq("Wenig Events: DJ/Serie füllen auf 3 auf", [1 + onlyDj.members.length, onlyDj.caption.includes("Band"), onlyDj.caption.includes("+ 2 planes más")], [3, true, true]);
 
 console.log(`\n${failed ? `${failed} FEHLER` : "Alle Tests ok"}`);
 if (failed) process.exit(1);
