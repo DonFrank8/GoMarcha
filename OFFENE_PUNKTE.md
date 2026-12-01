@@ -11,6 +11,17 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
+## ⏳ 1.12.2026: Sammelposts auf 10 Events begrenzt – wartet auf Freigabe Deploy
+
+Problem: Mo/Do-Sammelposts listeten alle 38–41 Events (über 4.000 Zeichen, Instagram erlaubt 2.200).
+Neu in `social-week-planner/plan.ts` (Branch `claude/optimistic-hawking-84j5aq`, Commit `0c3da21`, Tests ok, **nicht deployt**):
+max. 10 Events (`MAX_COLLECTION_EVENTS`), Auswahl Featured → Bild → Genre-Vielfalt → Uhrzeit, max. 2 pro Lokal, DJ-Sets/Serien nur als Auffüller (< 3),
+Intro nennt Gesamtzahl, Zeile „+ N planes más en gomarcha.com“ (FB auch englisch), Instagram inkl. Hashtags max. 2.000 Zeichen,
+Hauptevent immer im Text, Bild nur von genannten Events. Highlights unverändert. Alter Browser-Planer in admin.js (abgeschaltet) bewusst nicht geändert.
+Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.608), W50 Do 10 von 41 (1.329 statt 4.092), W51 Mo 3 von 20 (17 davon Serien), W51 Do 10 von 41 (1.386 statt 4.182).
+- [ ] Frank: Deploy `social-week-planner` freigeben. Danach rechnet der nächste Lauf offene Entwürfe (pending/draft, nicht freigegeben, nicht von Hand bearbeitet) automatisch neu.
+- [ ] Frank: Sollen Serien-Termine auffüllen dürfen, wenn es sonst sehr wenige Events sind (z. B. bis 5 statt 3)? Betrifft Wochen wie W51 Mo.
+
 ## 🗂️ Privat (nicht Marcha): persönliches LLM-Wiki einrichten – wartet auf Franks Mac
 
 Idee nach Andrej Karpathy („LLM Wiki“): Claude pflegt ein Wiki aus Franks Quellen. Bereiche: privat, business, recht, finanzen. Vorlage ist fertig (CLAUDE.md mit Regeln + Abläufen Ingest/Query/Lint, index.md, log.md, raw/, wiki/ mit quellen/personen/organisationen/themen/projekte/antworten, Übersicht, Obsidian-Links `[[…]]`) – als **mein-wiki.zip im Chat vom 1.12.2026**. Nicht ins Marcha-Repo legen.
