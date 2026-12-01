@@ -11,6 +11,22 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
+## 🎨 Logo-Neugestaltung (Stand 1.12.2026, Frank + Claude) – IN ARBEIT
+
+Frank: aktuelles Logo (C3 Disco-Sonne) „nichtssagend“; Musik/Party/Tanz soll rüberkommen, einfach, Klasse, rhythmisch, auf dem Handy gut findbar.
+- Viele Runden verworfen (Equalizer-M, Sonne, ¡, tanzendes m, Neon, Mikro-m, Klangwelle …). Entwürfe nur im Scratchpad (nicht im Repo).
+- **Entscheidung:** zurück zum **ersten Logo-Konzept**: Standort-Nadel + Sonnenuntergang + Silhouette, **Motiv: Sänger** (Mikro am Mund, Arm hoch), **Farben: aktuelle Marcha-Farben** (Sonne Gelb #ffc145 → Orange #ff6b35 → Pink #ff2e88, Nadel-Rand bis Violett #8b3dff, Grund Nacht #0b0712, Schrift Creme #fff4ec), Schriftzug „MARCHA“ gesperrt + „MÚSICA · BAILE · FIESTA“.
+- **Offen:** echte Silhouette. Stock/Pixabay verbieten Logo-Nutzung. Weg 1: Foto eines Sängers (Gegenlicht, Mikro am Mund, Arm hoch; schriftliches OK der Person) → Claude macht Vektor-Silhouette. Weg 2: Illustrator (ca. 30–100 €, volle Rechte), Briefing von Claude.
+- Danach: komplettes Paket (Website-Icons, App-Icon Google Play, Social-Profilbild). Live nur nach Freigabe.
+- Skills dafür installiert (Startskript Default): `brand-identity`, `svg-logo-designer`, `app-icon`.
+
+## ⏳ Wartet auf Freigabe: Teil-Pakete „gesendet“ abhaken (Branch `claude/lucid-ptolemy-2bjc8x`, Commit e15dfb2)
+SQL #33 `supabase-share-kit-sent.sql` (Tabelle `share_kit_sent`, nur Admins) ausführen + Admin auf main bringen. Getestet mit Probedaten.
+
+## ✅ 1.12.2026: Rincón + Joolz gratis, Yailo & Chepe Bild
+- Rincón-Serien 117/118/136 und Joolz 137–142 auf `0 EUR` (gratis). Event 117 (Yailo & Chepe): neues Kombi-Bild + Einzelfotos in der Galerie. Instagram-Name Yailo & Chepe fehlt noch.
+- Lola's Bar: Mario (über Alain) angeschrieben (Frank, 1.12.).
+
 ## ✅ 30.11.2026 spät: Queen of Magic (Tributo a Queen) – Dezember-Termine angelegt (Auftrag Frank)
 
 8 Events aus dem Flyer (freigegeben, Bild = linke Flyer-Hälfte, `pending/2026-11-30-queen-of-magic-7368.webp`, Genre „Rock Tribute“): 149 Fr 11.12. The Monaghan's Pub Alhaurín de la Torre 23:00 · 150 Mi 16.12. Da Bruno Sul Mare Marbella 21:00 · 151 Fr 18.12. Restaurant Kukko Fuengirola 20:00 · 152 Sa 19.12. Premiere Club Marbella 19:30 · 153 Sa 26.12. Tardeo 80/90 Plaza de la Alameda Coín 19:00 · 154 Sa 26.12. El Bar de las Motos Arroyo de la Miel 22:00 (IG `bardelasmotos`) · 155 So 27.12. Tardeo Fiesta Prenochevieja Plaza del Calvario Benamocarra 18:00 · 156 Do 31.12. Nochevieja Rose & Thistle La Duquesa 22:00.
