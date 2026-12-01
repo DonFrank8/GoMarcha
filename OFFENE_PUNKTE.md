@@ -16,6 +16,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 Frank: aktuelles Logo (C3 Disco-Sonne) „nichtssagend“; Musik/Party/Tanz soll rüberkommen, einfach, Klasse, rhythmisch, auf dem Handy gut findbar.
 - Viele Runden verworfen (Equalizer-M, Sonne, ¡, tanzendes m, Neon, Mikro-m, Klangwelle …). Entwürfe nur im Scratchpad (nicht im Repo).
 - **Entscheidung:** zurück zum **ersten Logo-Konzept**: Standort-Nadel + Sonnenuntergang + Silhouette, **Motiv: Sänger** (Mikro am Mund, Arm hoch), **Farben: aktuelle Marcha-Farben** (Sonne Gelb #ffc145 → Orange #ff6b35 → Pink #ff2e88, Nadel-Rand bis Violett #8b3dff, Grund Nacht #0b0712, Schrift Creme #fff4ec), Schriftzug „MARCHA“ gesperrt + „MÚSICA · BAILE · FIESTA“.
+- **1.12.: Weg 1 getestet (Machbarkeitsprobe mit Chepe-Foto → automatische Silhouette in der Nadel, wirkt hochwertig).** Nächster Schritt **Frank**: 5–10 Fotos eines Sängers (Mikro am Mund, ein Arm hoch, leicht schräg, heller Hintergrund/Gegenlicht, Kopf bis Hüfte) + schriftliches OK des Musikers (z. B. Alain, Yoel, Chepe) → Claude macht Silhouette, Logo, Handy-Test, Paket.
 - **Offen:** echte Silhouette. Stock/Pixabay verbieten Logo-Nutzung. Weg 1: Foto eines Sängers (Gegenlicht, Mikro am Mund, Arm hoch; schriftliches OK der Person) → Claude macht Vektor-Silhouette. Weg 2: Illustrator (ca. 30–100 €, volle Rechte), Briefing von Claude.
 - Danach: komplettes Paket (Website-Icons, App-Icon Google Play, Social-Profilbild). Live nur nach Freigabe.
 - Skills dafür installiert (Startskript Default): `brand-identity`, `svg-logo-designer`, `app-icon`.
@@ -24,6 +25,7 @@ Frank: aktuelles Logo (C3 Disco-Sonne) „nichtssagend“; Musik/Party/Tanz soll
 SQL #33 ausgeführt (Tabelle `share_kit_sent`, nur Admins, anon gesperrt – geprüft). Admin: pro Termin Band/Lokal abhaken, WhatsApp-Knopf hakt automatisch ab, Liste zeigt Status + „👆 Klicks aus WhatsApp“ (60 Tage). Admin-Build `admin-share-kit.js?v=2026.11.30-gesendet-1`.
 
 ## ✅ 1.12.2026: Rincón + Joolz gratis, Yailo & Chepe Bild
+- Instagram Alain Guerra `alainguerra72` eingetragen (Event 118). Extra-Post „Miércoles en la Costa“ (Joolz + Blues Jam) für Mi 2.12. 11:30 angelegt (Slot `2026-W49:wed_extra`) – **Frank muss im Admin „Diese Woche“ freigeben** (Versender-Cron ist aus, Übergabe an Postiz nur per Freigabe-Knopf).
 - Rincón-Serien 117/118/136 und Joolz 137–142 auf `0 EUR` (gratis). Event 117 (Yailo & Chepe): neues Kombi-Bild + Einzelfotos in der Galerie. Instagram-Name Yailo & Chepe fehlt noch.
 - Lola's Bar: Mario (über Alain) angeschrieben (Frank, 1.12.).
 
