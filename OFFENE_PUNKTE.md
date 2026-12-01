@@ -29,7 +29,7 @@ Frank: aktuelles Logo (C3 Disco-Sonne) „nichtssagend“; Musik/Party/Tanz soll
 SQL #33 ausgeführt (Tabelle `share_kit_sent`, nur Admins, anon gesperrt – geprüft). Admin: pro Termin Band/Lokal abhaken, WhatsApp-Knopf hakt automatisch ab, Liste zeigt Status + „👆 Klicks aus WhatsApp“ (60 Tage). Admin-Build `admin-share-kit.js?v=2026.11.30-gesendet-1`.
 
 ## ✅ 1.12.2026: Rincón + Joolz gratis, Yailo & Chepe Bild
-- Instagram Alain Guerra `alainguerra72` eingetragen (Event 118). Extra-Post „Miércoles en la Costa“ (Joolz + Blues Jam) für Mi 2.12. 11:30 angelegt (Slot `2026-W49:wed_extra`) – **Frank muss im Admin „Diese Woche“ freigeben** (Versender-Cron ist aus, Übergabe an Postiz nur per Freigabe-Knopf).
+- Instagram Alain Guerra `alainguerra72` eingetragen (Event 118). Extra-Post „Miércoles en la Costa“ (Joolz + Blues Jam) für Mi 2.12. 11:30 angelegt (Slot `2026-W49:wed_extra`) – von Frank freigegeben (1.12. 18:12), in Postiz fest eingeplant. Hinweis: Versender-Cron ist aus, Übergabe an Postiz nur per Freigabe-Knopf.
 - Rincón-Serien 117/118/136 und Joolz 137–142 auf `0 EUR` (gratis). Event 117 (Yailo & Chepe): neues Kombi-Bild + Einzelfotos in der Galerie. Instagram-Name Yailo & Chepe fehlt noch.
 - Lola's Bar: Mario (über Alain) angeschrieben (Frank, 1.12.).
 
