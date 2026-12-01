@@ -11,6 +11,14 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
+## 🗂️ Privat (nicht Marcha): persönliches LLM-Wiki einrichten – wartet auf Franks Mac
+
+Idee nach Andrej Karpathy („LLM Wiki“): Claude pflegt ein Wiki aus Franks Quellen. Bereiche: privat, business, recht, finanzen. Vorlage ist fertig (CLAUDE.md mit Regeln + Abläufen Ingest/Query/Lint, index.md, log.md, raw/, wiki/ mit quellen/personen/organisationen/themen/projekte/antworten, Übersicht, Obsidian-Links `[[…]]`) – als **mein-wiki.zip im Chat vom 1.12.2026**. Nicht ins Marcha-Repo legen.
+- [ ] Frank: Mac wieder da → Claude-Desktop-App → Einstellungen → Claude Code → Remote Control → Ordner `~/Desktop/mein-wiki` freigeben **oder** ZIP entpacken und Inhalt in `~/Desktop/mein-wiki` ziehen.
+- [ ] Claude: Dateien anlegen (nur in `~/Desktop/mein-wiki`), `git init` + erster Commit.
+- [ ] Claude: Frank in wenigen Sätzen erklären: Start von Claude Code im Ordner · neue Quelle in `raw/` + „Lies die neue Quelle ein“ · Fragen stellen · „Prüfe das Wiki“.
+- [ ] Optional: Obsidian installieren und den Ordner als „Vault“ öffnen.
+
 ## ✅ 1.12.2026: ZZ PUB Málaga – Agenda Dezember angelegt (Auftrag Frank)
 
 26 Events (Nr. 160–185), Lokal **ZZ PUB**, C/ Tejón y Rodríguez 6, Málaga, IG `zzpub`. Serien: Mo Diva del Soul + Motown Band (160), Di The Children of Queen + Jam (161), Do El Trío del Saco (162, bis 17.12.; Nochebuena 25.12. 01:00 = 179). Silvester The Crooks 1.1. 02:00 (185). Preise 10 € / Fr+Sa 15 € inkl. 1 Copa oder 2 Bier. Uhrzeiten: Mo–Do/So 23:30, Fr 22:00 (Annahme), Sa Band 23:30, DJ-Tardeo Sa 18–22.
