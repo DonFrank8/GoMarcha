@@ -194,13 +194,13 @@
     const collabEn = hasBandIg ? `\n\nIf you get a collaboration invite from ${IG} on Instagram, please accept it – then the post also shows on your profile for your followers 🙌` : "";
     const collabVenue = hasVenueIg ? `\n\nSi os llega una invitación de colaboración de ${IG} en Instagram, aceptadla: así el post sale también en vuestro perfil y lo ven vuestros seguidores 🙌` : "";
     const bandEs = isGroup(name)
-      ? `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Vuestro concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente. ¡Mucha suerte!${collabVos}\n\nVuestras próximas fechas las podéis subir gratis aquí: ${orgLink("wa_band")}`
-      : `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Tu concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nTe he preparado una imagen para tu story. Si la compartes y nos etiquetas ${IG}, llega a más gente. ¡Mucha suerte!${collabTu}\n\nTus próximas fechas las puedes subir gratis aquí: ${orgLink("wa_band")}`;
+      ? `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Vuestro concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente. ¡Mucha suerte!${collabVos}\n\n📸 ¿Nos mandáis una foto vuestra en directo? La ponemos en la página del evento y en nuestros posts.\n\nVuestras próximas fechas las podéis subir gratis aquí: ${orgLink("wa_band")}`
+      : `¡Hola ${name}! Soy Frank, de Marcha (gomarcha.com) 🎶 Tu concierto ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nTe he preparado una imagen para tu story. Si la compartes y nos etiquetas ${IG}, llega a más gente. ¡Mucha suerte!${collabTu}\n\n📸 ¿Me mandas una foto tuya en directo? La pongo en la página del evento y en nuestros posts.\n\nTus próximas fechas las puedes subir gratis aquí: ${orgLink("wa_band")}`;
     return [
       { key: "band_es", label: "Band (Spanisch)", text: bandEs },
       {
         key: "band_en", label: "Band (Englisch)",
-        text: `Hi ${name}! I'm Frank from Marcha (gomarcha.com) 🎶 Your gig ${whenEn(ymd)} at ${venue} is already in our guide:\n${eventLink(ev, "wa_band")}\n\nI've made a story image for you. If you share it and tag us ${IG}, more people will see it. Have a great gig!${collabEn}\n\nYou can add your upcoming dates for free here: ${orgLink("wa_band")}`
+        text: `Hi ${name}! I'm Frank from Marcha (gomarcha.com) 🎶 Your gig ${whenEn(ymd)} at ${venue} is already in our guide:\n${eventLink(ev, "wa_band")}\n\nI've made a story image for you. If you share it and tag us ${IG}, more people will see it. Have a great gig!${collabEn}\n\n📸 Could you send me a live photo of you? I'll put it on your event page and in our posts.\n\nYou can add your upcoming dates for free here: ${orgLink("wa_band")}`
       },
       {
         key: "venue_es", label: "Lokal (Spanisch)",
@@ -222,11 +222,11 @@
     return [
       {
         key: "band_es", label: "Band (Spanisch) – Tribute-Show",
-        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 Vuestro show «${name}» ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente. ¡Mucha suerte!${collabVos}\n\nVuestras próximas fechas las podéis subir gratis aquí: ${orgLink("wa_band")}`
+        text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 Vuestro show «${name}» ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_band")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente. ¡Mucha suerte!${collabVos}\n\n📸 ¿Nos mandáis una foto vuestra en directo? La ponemos en la página del evento y en nuestros posts.\n\nVuestras próximas fechas las podéis subir gratis aquí: ${orgLink("wa_band")}`
       },
       {
         key: "band_en", label: "Band (Englisch) – Tribute-Show",
-        text: `Hi! I'm Frank from Marcha (gomarcha.com) 🎶 Your show "${name}" ${whenEn(ymd)} at ${venue} is already in our guide:\n${eventLink(ev, "wa_band")}\n\nI've made a story image for you. If you share it and tag us ${IG}, more people will see it. Have a great show!${collabEn}\n\nYou can add your upcoming dates for free here: ${orgLink("wa_band")}`
+        text: `Hi! I'm Frank from Marcha (gomarcha.com) 🎶 Your show "${name}" ${whenEn(ymd)} at ${venue} is already in our guide:\n${eventLink(ev, "wa_band")}\n\nI've made a story image for you. If you share it and tag us ${IG}, more people will see it. Have a great show!${collabEn}\n\n📸 Could you send me a live photo of you? I'll put it on your event page and in our posts.\n\nYou can add your upcoming dates for free here: ${orgLink("wa_band")}`
       },
       {
         key: "venue_es", label: "Lokal (Spanisch)",
