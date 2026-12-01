@@ -20,8 +20,8 @@ Frank: aktuelles Logo (C3 Disco-Sonne) „nichtssagend“; Musik/Party/Tanz soll
 - Danach: komplettes Paket (Website-Icons, App-Icon Google Play, Social-Profilbild). Live nur nach Freigabe.
 - Skills dafür installiert (Startskript Default): `brand-identity`, `svg-logo-designer`, `app-icon`.
 
-## ⏳ Wartet auf Freigabe: Teil-Pakete „gesendet“ abhaken (Branch `claude/lucid-ptolemy-2bjc8x`, Commit e15dfb2)
-SQL #33 `supabase-share-kit-sent.sql` (Tabelle `share_kit_sent`, nur Admins) ausführen + Admin auf main bringen. Getestet mit Probedaten.
+## ✅ 1.12.2026: Teil-Pakete „gesendet“ abhaken (live, Freigabe Frank)
+SQL #33 ausgeführt (Tabelle `share_kit_sent`, nur Admins, anon gesperrt – geprüft). Admin: pro Termin Band/Lokal abhaken, WhatsApp-Knopf hakt automatisch ab, Liste zeigt Status + „👆 Klicks aus WhatsApp“ (60 Tage). Admin-Build `admin-share-kit.js?v=2026.11.30-gesendet-1`.
 
 ## ✅ 1.12.2026: Rincón + Joolz gratis, Yailo & Chepe Bild
 - Rincón-Serien 117/118/136 und Joolz 137–142 auf `0 EUR` (gratis). Event 117 (Yailo & Chepe): neues Kombi-Bild + Einzelfotos in der Galerie. Instagram-Name Yailo & Chepe fehlt noch.
