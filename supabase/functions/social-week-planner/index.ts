@@ -111,7 +111,7 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
   const headers = { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" };
   const rest = (path: string, init: RequestInit = {}) =>
     fetch(`${base}/rest/v1/${path}`, { ...init, headers: { ...headers, ...(init.headers || {}) } });
-  const publicPrefix = `${base}/storage/v1/object/public/event-images/social-media/`;
+  const publicPrefixes = ["event-images", "social-media"].map((b) => `${base}/storage/v1/object/public/${b}/social-media/`);
   const queueId = String(body?.queue_id || "").replace(/[^0-9a-f-]/gi, "");
 
   if (body.action === "media_jobs") {
@@ -164,18 +164,20 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
   if (body.action === "media_upload_url") {
     const name = String(body?.name || "").replace(/[^a-z0-9._-]/gi, "").slice(0, 60);
     if (!/\.(jpg|mp4)$/i.test(name)) return json({ error: "name muss .jpg oder .mp4 sein" }, 400);
+    // Bilder in event-images (nur Bilder ≤ 10 MB erlaubt), Videos im eigenen Bucket social-media (SQL #35)
+    const bucket = /\.mp4$/i.test(name) ? "social-media" : "event-images";
     const path = `social-media/${queueId}/${Date.now()}-${name}`;
-    const res = await fetch(`${base}/storage/v1/object/upload/sign/event-images/${path}`, { method: "POST", headers, body: "{}" });
+    const res = await fetch(`${base}/storage/v1/object/upload/sign/${bucket}/${path}`, { method: "POST", headers, body: "{}" });
     const out = await res.json().catch(() => ({}));
     if (!res.ok || !out?.url) return json({ error: `storage ${res.status}`, detail: out }, 502);
-    return json({ upload_url: `${base}/storage/v1${out.url}`, public_url: `${base}/storage/v1/object/public/event-images/${path}` });
+    return json({ upload_url: `${base}/storage/v1${out.url}`, public_url: `${base}/storage/v1/object/public/${bucket}/${path}` });
   }
 
   if (body.action === "media_done") {
     const urls = Array.isArray(body?.media_urls) ? body.media_urls.map(String) : null;
     const video = body?.video_url ? String(body.video_url) : null;
-    if ([...(urls || []), ...(video ? [video] : [])].some((u) => !u.startsWith(publicPrefix))) {
-      return json({ error: "Nur Dateien aus event-images/social-media/ erlaubt" }, 400);
+    if ([...(urls || []), ...(video ? [video] : [])].some((u) => !publicPrefixes.some((p) => u.startsWith(p)))) {
+      return json({ error: "Nur Dateien aus event-images/ bzw. social-media/ (Ordner social-media/) erlaubt" }, 400);
     }
     const patch: Record<string, unknown> = {
       media_refs: String(body?.media_refs || ""),
