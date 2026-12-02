@@ -11,15 +11,17 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
-## ⏳ 1.12.2026: Sammelposts auf 10 Events begrenzt – wartet auf Freigabe Deploy
+## ✅ 2.12.2026: Sammelposts auf 10 Events begrenzt – LIVE (Freigabe Frank 2.12.)
 
 Problem: Mo/Do-Sammelposts listeten alle 38–41 Events (über 4.000 Zeichen, Instagram erlaubt 2.200).
-Neu in `social-week-planner/plan.ts` (Branch `claude/optimistic-hawking-84j5aq`, Commit `0c3da21`, Tests ok, **nicht deployt**):
+Neu in `social-week-planner/plan.ts` (Branch `claude/optimistic-hawking-84j5aq`, Commit `0c3da21`, Tests ok, **deployt 2.12. als `social-week-planner` v5**, Code noch NICHT in `main` gemergt):
 max. 10 Events (`MAX_COLLECTION_EVENTS`), Auswahl Featured → Bild → Genre-Vielfalt → Uhrzeit, max. 2 pro Lokal, DJ-Sets/Serien nur als Auffüller (< 3),
 Intro nennt Gesamtzahl, Zeile „+ N planes más en gomarcha.com“ (FB auch englisch), Instagram inkl. Hashtags max. 2.000 Zeichen,
 Hauptevent immer im Text, Bild nur von genannten Events. Highlights unverändert. Alter Browser-Planer in admin.js (abgeschaltet) bewusst nicht geändert.
 Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.608), W50 Do 10 von 41 (1.329 statt 4.092), W51 Mo 3 von 20 (17 davon Serien), W51 Do 10 von 41 (1.386 statt 4.182).
-- [ ] Frank: Deploy `social-week-planner` freigeben. Danach rechnet der nächste Lauf offene Entwürfe (pending/draft, nicht freigegeben, nicht von Hand bearbeitet) automatisch neu.
+- [x] Deploy freigegeben + ausgeführt (2.12., v5). Anlass: Do-Sammelpost W49 (3.12.) hatte 65 Events / 6.183 Zeichen.
+- [ ] Frank: Do-Sammelpost 3.12. im Admin → Social „🔄 Neu berechnen“ (oder Lauf xx:07 abwarten), prüfen (~10 Events + „+ N planes más“), dann freigeben.
+- [ ] Frank: Branch `claude/optimistic-hawking-84j5aq` (Commit `0c3da21`) in `main` übernehmen freigeben, damit Repo = Live-Stand.
 - [ ] Frank: Sollen Serien-Termine auffüllen dürfen, wenn es sonst sehr wenige Events sind (z. B. bis 5 statt 3)? Betrifft Wochen wie W51 Mo.
 
 ## 🗂️ Privat (nicht Marcha): persönliches LLM-Wiki einrichten – wartet auf Franks Mac
