@@ -11,6 +11,22 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
+## ⏳ 2.12.2026: 7 Posts/Woche + Bilderstrecke + Reel-Video – gebaut, wartet auf Freigaben (Frank)
+
+Entscheidung Frank (2.12.): Di 19:00 Highlight (Event Mi/Do), Do 13:30 „Planes de finde“ als **Bilderstrecke**, Fr 17:00 **Reel** „Este finde en la Costa“ (Video aus den Plakaten der 10 ausgewählten Events), So 11:00 Sammelpost „Domingo en la Costa“. Alles bleibt freigabepflichtig. Musik: automatisch nur „unter Vorbehalt“ – vorerst **ohne Musik** (Ordner `scripts/social-media/music/` leer); Frank kann Reels auch per Download von Hand mit Instagram-Musik posten.
+Code auf Branch `claude/vigilant-goldberg-vo0uw7` (enthält auch die 10er-Begrenzung `0c3da21`), Tests ok, **nicht live**:
+- `social-week-planner`: neue Plätze `tue_highlight`, `fri_reel` (post_stage `reel`), `sun_collection`; Aktionen `media_jobs`/`media_upload_url`/`media_done`.
+- `social-queue-runner`: schickt Bilderstrecke (mehrere Bilder) bzw. Video an Postiz; Reel ohne Video wird nicht verschickt.
+- `scripts/social-media/` (render.py: Pillow + ffmpeg; fetch-and-render.py) + GitHub Action `.github/workflows/social-media-render.yml` (stündlich Minute 41). Supabase kann keine Videos schneiden → GitHub erzeugt sie.
+- Admin (`admin-social-week.js?v=2026.12.02-reel-1`): neue Plätze, Bilderstrecke-Vorschau, Video ansehen/herunterladen.
+- Test für 4.–6.12. an Frank geschickt (Reel + Bilderstrecke, im Chat vom 2.12.).
+Reihenfolge zum Live-Gang (jeweils Freigabe Frank):
+- [ ] 1. SQL #34 `supabase-social-media-render.sql` ausführen (vor allem anderen – Admin liest die neuen Spalten).
+- [ ] 2. GitHub-Secret `MARCHA_SOCIAL_RUNNER_SECRET` anlegen (GitHub → Repo → Settings → Secrets and variables → Actions; Wert = Supabase-Secret gleichen Namens).
+- [ ] 3. Branch in `main` übernehmen (Admin + Workflow gehen damit live) und `social-week-planner` + `social-queue-runner` deployen.
+- [ ] 4. Danach testen: Admin → Social → Fr-Reel/Do-Bilderstrecke erscheinen, nach ≤ 1 h Medien sichtbar; GitHub → Actions → „Social media render“ manuell starten möglich.
+- Offen/Idee: Fr-Story zusätzlich (Titelbild `story.jpg` wird schon erzeugt, aber noch nicht eingeplant) · tardeo.ai-Bilder sind nur 320 px (unscharf in Bilderstrecke) · Musik-Entscheidung.
+
 ## ✅ 2.12.2026: Sammelposts auf 10 Events begrenzt – LIVE (Freigabe Frank 2.12.)
 
 Problem: Mo/Do-Sammelposts listeten alle 38–41 Events (über 4.000 Zeichen, Instagram erlaubt 2.200).
