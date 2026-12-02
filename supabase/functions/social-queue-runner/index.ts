@@ -30,12 +30,34 @@ type QueueRow = {
   admin_confirmed_at?: string | null;
   postiz_post_id?: string | null;
   postiz_synced_at?: string | null;
+  // Bilderstrecke / Reel (2.12.2026, SQL #34)
+  occurrence_date?: string | null;
+  collection_event_ids?: string[] | null;
+  media_urls?: string[] | null;
+  video_url?: string | null;
+  media_refs?: string | null;
 };
 
 /** Postiz posts API requires `image[].path` on uploads.postiz.com (and matching `id` from upload). */
 type PostizMedia = { id: string; path: string };
 
 const MAX_IMAGE_DOWNLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_VIDEO_DOWNLOAD_BYTES = 80 * 1024 * 1024;
+
+/**
+ * Bilderstrecke / Reel (2.12.2026): Kennung der Event-Auswahl – muss zu social-week-planner/index.ts
+ * mediaKey() passen. Medien (media_urls / video_url) gelten nur, wenn media_refs = aktuelle Auswahl.
+ */
+function mediaKeyForRow(row: QueueRow): string {
+  const members = Array.isArray(row.collection_event_ids) ? row.collection_event_ids.map(String).sort() : [];
+  return `v1|${row.event_id ?? ""}@${row.occurrence_date ?? ""}|${members.join(",")}`;
+}
+function mediaMatches(row: QueueRow): boolean {
+  return Boolean(row.media_refs) && String(row.media_refs) === mediaKeyForRow(row);
+}
+function isVideoUrl(url: string): boolean {
+  return /\.mp4(\?|$)/i.test(url);
+}
 
 type EventRow = {
   id: string;
@@ -833,6 +855,7 @@ function isPostizUploadsHost(url: string): boolean {
 
 function filenameForPostizUpload(sourceUrl: string, contentType: string): string {
   let ext = ".jpg";
+  if (/video\/mp4/i.test(contentType)) return "marcha-reel.mp4";
   if (/png/i.test(contentType)) ext = ".png";
   else if (/webp/i.test(contentType)) ext = ".webp";
   else if (/gif/i.test(contentType)) ext = ".gif";
@@ -853,21 +876,23 @@ function arrayBufferFromBytes(bytes: Uint8Array): ArrayBuffer {
 }
 
 async function downloadImageBytes(
-  url: string
+  url: string,
+  allowVideo = false
 ): Promise<{ ok: true; bytes: Uint8Array; contentType: string } | { ok: false; error: string }> {
+  const maxBytes = allowVideo ? MAX_VIDEO_DOWNLOAD_BYTES : MAX_IMAGE_DOWNLOAD_BYTES;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 45000);
   try {
     const res = await fetch(url, { method: "GET", redirect: "follow", signal: ctrl.signal });
     if (!res.ok) return { ok: false, error: `image_download_http_${res.status}` };
     const cl = res.headers.get("content-length");
-    if (cl && Number(cl) > MAX_IMAGE_DOWNLOAD_BYTES) {
+    if (cl && Number(cl) > maxBytes) {
       return { ok: false, error: "image_download_too_large" };
     }
     const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.byteLength > MAX_IMAGE_DOWNLOAD_BYTES) return { ok: false, error: "image_download_too_large" };
+    if (buf.byteLength > maxBytes) return { ok: false, error: "image_download_too_large" };
     const contentType = res.headers.get("content-type") || "application/octet-stream";
-    if (!/image\//i.test(contentType)) {
+    if (!/image\//i.test(contentType) && !(allowVideo && /video\/mp4/i.test(contentType))) {
       return { ok: false, error: `image_download_not_image:${contentType}` };
     }
     return { ok: true, bytes: buf, contentType };
@@ -901,7 +926,7 @@ async function ensurePostizHostedMedia(args: {
   }
 
   slog("postiz_upload_download_start", { queue_id: args.queueId, source_host: safeHost(args.sourceUrl) });
-  const dl = await downloadImageBytes(args.sourceUrl);
+  const dl = await downloadImageBytes(args.sourceUrl, isVideoUrl(args.sourceUrl));
   if (!dl.ok) {
     slog("postiz_upload_download_failed", { queue_id: args.queueId, error: dl.error });
     return { ok: false, error: dl.error };
@@ -1146,6 +1171,8 @@ async function createPostizPost(args: {
   scheduledIso: string;
   caption: string;
   image: PostizMedia;
+  /** Bilderstrecke (mehrere Bilder) oder Video – ersetzt `image`, wenn gesetzt. */
+  images?: PostizMedia[];
   queueId: string;
   postType: PostizRootType;
   eventId?: string | null;
@@ -1163,7 +1190,7 @@ async function createPostizPost(args: {
       {
         group,
         integration: { id: args.integrationId },
-        value: [{ content: args.caption, image: [args.image] }],
+        value: [{ content: args.caption, image: args.images?.length ? args.images : [args.image] }],
         settings: postizSettings(args.platform, args.eventId, args.collaborators)
       }
     ]
@@ -1200,6 +1227,8 @@ async function createPostizPostMulti(args: {
   scheduledIso: string;
   caption: string;
   image: PostizMedia;
+  /** Bilderstrecke (mehrere Bilder) oder Video – ersetzt `image`, wenn gesetzt. */
+  images?: PostizMedia[];
   queueId: string;
   postType: PostizRootType;
   eventId?: string | null;
@@ -1216,7 +1245,7 @@ async function createPostizPostMulti(args: {
     posts: args.targets.map((target) => ({
       group,
       integration: { id: target.integrationId },
-      value: [{ content: args.caption, image: [args.image] }],
+      value: [{ content: args.caption, image: args.images?.length ? args.images : [args.image] }],
       settings: postizSettings(target.platform, args.eventId, args.collaborators)
     }))
   };
@@ -1904,6 +1933,11 @@ Deno.serve(async (req) => {
       results.push({ queue_id: row.id, skipped: true, reason: "not_approved_in_admin" });
       continue;
     }
+    // Reel (2.12.2026): ohne passendes Video nicht anfassen – das Video erzeugt scripts/social-media.
+    if (String(row.post_stage || "").trim() === "reel" && !(row.video_url && mediaMatches(row))) {
+      results.push({ queue_id: row.id, skipped: true, reason: "reel_video_missing" });
+      continue;
+    }
     const claimed = await claimRow(supabase, row.id);
     if (!claimed) {
       results.push({ queue_id: row.id, skipped: true, reason: "claim_failed_or_race" });
@@ -1914,7 +1948,8 @@ Deno.serve(async (req) => {
       continue;
     }
     // Collection-post detection — used for logging and image fallback warning below.
-    const isCollectionPost = String(claimed.post_stage || "").trim() === "collection";
+    const isReel = String(claimed.post_stage || "").trim() === "reel";
+    const isCollectionPost = isReel || String(claimed.post_stage || "").trim() === "collection";
     const collectionEventIds = isCollectionPost ? readCollectionEventIds(claimed) : [];
 
     const integrationTargets = integrationTargetsForRow(claimed, intIg, intFb);
@@ -2261,6 +2296,31 @@ Deno.serve(async (req) => {
     const publishMedia = uploadResult.media;
     const resolvedPostizUrl = publishMedia.path;
 
+    // Bilderstrecke / Reel (2.12.2026): erzeugte Medien zu Postiz hochladen. Passen sie nicht zur aktuellen
+    // Event-Auswahl oder klappt ein Upload nicht: Bilderstrecke → normales Einzelbild, Reel → Fehler.
+    let extraMedia: PostizMedia[] = [];
+    const mediaSources = isReel
+      ? (claimed.video_url && mediaMatches(claimed) ? [String(claimed.video_url)] : [])
+      : (mediaMatches(claimed) && Array.isArray(claimed.media_urls) ? claimed.media_urls.map(String).slice(0, 10) : []);
+    for (const src of mediaSources) {
+      const up = await ensurePostizHostedMedia({ apiBase: postizBase, apiKey: postizKey, queueId: claimed.id, sourceUrl: src });
+      if (!up.ok) {
+        slog("extra_media_upload_failed", { queue_id: claimed.id, source: src.slice(0, 120), error: up.error });
+        extraMedia = [];
+        break;
+      }
+      extraMedia.push(up.media);
+    }
+    if (isReel && !extraMedia.length) {
+      await supabase
+        .from("social_queue")
+        .update({ status: "failed", last_error: "reel:video_upload_failed", retry_count: claimed.retry_count + 1, updated_at: new Date().toISOString() })
+        .eq("id", claimed.id);
+      results.push({ queue_id: claimed.id, ok: false, phase: "upload", error: "reel:video_upload_failed" });
+      continue;
+    }
+    slog("extra_media", { queue_id: claimed.id, kind: isReel ? "reel" : mediaSources.length ? "carousel" : "single", count: extraMedia.length });
+
     await persistUploadedImageUrl(supabase, claimed.id, resolvedPostizUrl);
 
     slog("event_image_postiz_uploaded", {
@@ -2367,6 +2427,7 @@ Deno.serve(async (req) => {
             postType: postizPlan.postType,
             caption,
             image: publishMedia,
+            images: extraMedia,
             queueId: claimed.id,
             eventId: ev.id,
             collaborators: igCollaborators
@@ -2379,6 +2440,7 @@ Deno.serve(async (req) => {
             postType: postizPlan.postType,
             caption,
             image: publishMedia,
+            images: extraMedia,
             queueId: claimed.id,
             eventId: ev.id,
             collaborators: igCollaborators
