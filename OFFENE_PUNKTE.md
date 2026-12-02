@@ -16,7 +16,9 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 Bericht mit Freigabeliste A1–E2 (Sicherheit, Ordnung, Design, SEO). Stellungnahme an Yuri als PDF erstellt (2.12.).
 - ERLEDIGT 2.12.: **A1** – alter Secret Key `sb_secret_RtZozN…` aus der Git-Historie ist in Supabase gelöscht (geprüft). Ganze Historie durchsucht: sonst nur der öffentliche Anon-Key.
 - ERLEDIGT 2.12.: private Konten-Notizen aus dieser Datei entfernt (Datei ist über gomarcha.com öffentlich, Punkt A4). **Bis A4 gelöst ist: nichts Privates in diese Datei.**
-- [ ] Frank: **A3** – Cloudflare „Always Use HTTPS“ + HSTS.
+- ERLEDIGT 2.12.: **A3 Teil 1** – Cloudflare „Always Use HTTPS“ (http → 301 auf https) + HSTS 6 Monate (ohne Subdomains, ohne Preload) + No-Sniff. Geprüft. SSL-Modus „Full“ unverändert.
+- [ ] **A3 Teil 2** – restliche Header (Content-Security-Policy erst im Meldemodus, Referrer-Policy, Schutz gegen Einbetten) per Cloudflare-Regel.
+- [ ] Entscheidung Frank: Repo privat – Weg 1: GitHub Pro (~4 $/Monat, Pages läuft weiter) + Cloudflare-Sperre für `.md`/`.sql`-Adressen; Weg 2: Umzug Cloudflare Pages (= A4). Achtung: privat im Gratis-Tarif = Website offline.
 - [ ] Als Nächstes vorgesehen (Freigabe einzeln): A2 (Schutz vor Schadcode in Eventtexten), A5, A9, B6.
 - [ ] Entscheidung Frank: **A4** – Umzug auf Cloudflare Pages + privates Repo (davon hängen B5, D, E2 ab).
 - Zurückgestellt: B1 (Adressen umbenennen, wegen Meta/Google Play). Fehlt noch: Datei `GoMarcha_CLAUDE-md_Vorschlag.md` von Yuri.
