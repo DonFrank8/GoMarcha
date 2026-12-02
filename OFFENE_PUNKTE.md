@@ -44,6 +44,8 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - **Für das Treffen gebaut (nur im Scratchpad, nicht im Repo):** Beispiel-Flyer DJ Cháves8 (Fr/Sa 23:00) + Lumbres – Zambomba Navideña (Do 11.12., 20:30), spanische Präsentation „Marcha × Lola's Bar“ (7 Folien, Preise offen: „Precio: lo hablamos“).
 - **Preise – Rat (3 Berater) empfiehlt (zzgl. IVA):** Flyer suelto 30 €, Mensual 169 €/Monat (bis 15 neue Designs, wiederkehrende Reihen = 1 Vorlage, weitere 15 €), erster Monat 99 €, „Plus/Featured“ noch NICHT anbieten. Listing in Marcha bleibt für alle gratis; max. 6–8 Collab-Posts/Monat.
 - **Franks Idee:** Early-Bird „todo incluido“ ca. 249 € (alle Flyer). Erst fragen, was er bisher zahlt (Flyer-Preis, Anzahl, wer macht Instagram, braucht er factura?).
+- **Hervorheben (Frank OK 2.12.):** max. 1 hervorgehobenes Lola's-Event pro Woche (Social-Highlight), zweites Highlight für andere Bars; Listing bleibt neutral/gratis. Extra-Collab-Post Miss Gin angelegt: `2026-W49:thu_extra`, Do 3.12. 18:00, wartet auf Franks Freigabe in „Diese Woche“. Nächste Woche: Lumbres (Do 11.12.) als Highlight – erst wenn Alejandro den Flyer ok gibt, dann Flyer als Bild + `featured`.
+- **Website „Destacado“ (noch NICHT gebaut):** „Destacados de hoy“ (`pickFeaturedEvents` in app.js) beachtet `featured` bisher nicht. Nach Zusage von Lola's: Plan vorlegen (featured zuerst + kleines Abzeichen „Destacado“), dann Freigabe.
 - **Offen:** Ergebnis Gespräch → Preise in Folie 6 eintragen + einseitiges Angebot (ES). **Vorher klären:** Autónomo/Rechnung/IVA (Gestor). Wunsch Bar: Monatsbericht Reichweite, Flyer 5 Tage vorher, evtl. EN-Version.
 
 ## 🗂️ Privat (nicht Marcha): persönliches LLM-Wiki einrichten – wartet auf Franks Mac
