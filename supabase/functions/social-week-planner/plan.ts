@@ -3,7 +3,9 @@
  *
  * Portiert aus admin.js (WEEKLY_SCHEDULE_PLAN, buildWeeklyScheduleRows, buildCollectionPostCaption …)
  * mit den Beschlüssen des Rats vom 16.11.2026:
- *   - Sammelposts entstehen schon ab 1 Event und listen ALLE Events im Text (auch ohne Bild).
+ *   - Sammelposts entstehen schon ab 1 Event (auch ohne Bild).
+ *   - Seit 1.12.2026 (Frank): höchstens MAX_COLLECTION_EVENTS Events im Text, max. 2 pro Lokal,
+ *     DJ-Sets/Serien nur als Auffüller, Rest als „+ N planes más en gomarcha.com“ (siehe selectCollection).
  *   - Highlights (Mi/Sa) sind redaktionell: nur Events mit Bild, Featured/Promoted zuerst.
  *   - Alle Zeiten werden in der Zeitzone der Events gerechnet (Standard Europe/Madrid), nie im Browser.
  * Testbar mit: node --experimental-strip-types supabase/functions/social-week-planner/plan.test.ts
@@ -249,16 +251,77 @@ function listCities(occs: Occ[]): string[] {
   return [...new Set(occs.map((o) => String(o.ev?.city || "").trim()).filter(Boolean))];
 }
 
-/** Sammelpost-Text (Instagram oder Facebook). Listet alle Events in zeitlicher Reihenfolge. */
-export function collectionCaption(occs: Occ[], scope: "weekdays" | "weekend", platform: "instagram" | "facebook"): string {
-  const sorted = [...occs].sort((a, b) => a.startMs - b.startMs);
+// ── Auswahl für Sammelposts (1.12.2026, Frank) ─────────────────────────────────────
+
+/** Höchstens so viele Events stehen im Sammelpost-Text (Rest: „+ N planes más“). */
+export const MAX_COLLECTION_EVENTS = 10;
+/** Höchstens so viele Events pro Lokal (location_name) im Text. */
+export const MAX_COLLECTION_PER_VENUE = 2;
+/** Weniger als so viele Events → DJ-Sets und Serien-Termine dürfen auffüllen. */
+export const MIN_COLLECTION_EVENTS = 3;
+/** Sicherheitsnetz: Instagram-Text inkl. Hashtags (Instagram-Grenze 2.200, Rest für die @-Zeile). */
+export const MAX_COLLECTION_IG_CHARS = 2000;
+
+/** DJ-Sets und Serien-Termine bleiben auf Website/App (nur Auffüller im Sammelpost). */
+export const isDjOrSeries = (o: Occ) => o.recurring || String(o.ev?.genre || "").toLowerCase().includes("dj");
+const venueKey = (o: Occ) => String(o.ev?.location_name || "").trim().toLowerCase();
+const genreKey = (o: Occ) => String(o.ev?.genre || "").split(/[,/&+]| y | and /i)[0].trim().toLowerCase();
+
+/**
+ * Wählt die Events für den Sammelpost-Text, in Auswahl-Reihenfolge (wichtigstes zuerst).
+ * Das Hauptevent steht immer an erster Stelle. Danach einzeln: Featured/Promoted zuerst, dann mit Bild,
+ * dann ein bisher seltenes Genre (Vielfalt), dann Genre-Rang, dann Uhrzeit.
+ * Max. MAX_COLLECTION_PER_VENUE pro Lokal; DJ-Sets/Serien nur, wenn sonst < MIN_COLLECTION_EVENTS.
+ */
+export function selectCollection(occs: Occ[], main: Occ, max = MAX_COLLECTION_EVENTS): Occ[] {
+  const picked: Occ[] = [main];
+  const venues = new Map<string, number>();
+  const genres = new Map<string, number>();
+  const note = (o: Occ) => {
+    const v = venueKey(o);
+    if (v) venues.set(v, (venues.get(v) || 0) + 1);
+    genres.set(genreKey(o), (genres.get(genreKey(o)) || 0) + 1);
+  };
+  note(main);
+  const fill = (pool: Occ[], limit: number) => {
+    while (picked.length < limit) {
+      const cands = pool.filter((o) => !picked.includes(o) && (!venueKey(o) || (venues.get(venueKey(o)) || 0) < MAX_COLLECTION_PER_VENUE));
+      if (!cands.length) return;
+      cands.sort((a, b) =>
+        Number(isHighlight(b)) - Number(isHighlight(a)) ||
+        Number(b.hasImage) - Number(a.hasImage) ||
+        (genres.get(genreKey(a)) || 0) - (genres.get(genreKey(b)) || 0) ||
+        genreRank(a.ev) - genreRank(b.ev) ||
+        a.startMs - b.startMs
+      );
+      picked.push(cands[0]);
+      note(cands[0]);
+    }
+  };
+  fill(occs.filter((o) => !isDjOrSeries(o)), max);
+  if (picked.length < MIN_COLLECTION_EVENTS) fill(occs.filter(isDjOrSeries), Math.min(max, MIN_COLLECTION_EVENTS));
+  return picked;
+}
+
+/**
+ * Sammelpost-Text (Instagram oder Facebook) in zeitlicher Reihenfolge.
+ * occs = alle Events des Platzes (Gesamtzahl im Intro); listed = die im Text genannten (Standard: alle).
+ */
+export function collectionCaption(
+  occs: Occ[],
+  scope: "weekdays" | "weekend",
+  platform: "instagram" | "facebook",
+  listed: Occ[] = occs,
+): string {
+  const sorted = [...listed].sort((a, b) => a.startMs - b.startMs);
   if (!sorted.length) return "";
   const weekend = scope === "weekend";
-  const range = rangeText(sorted);
+  const range = rangeText([...occs].sort((a, b) => a.startMs - b.startMs));
   const title = weekend ? `Planes de finde · ${range} 🎶` : `La semana en la Costa · ${range} 🎶`;
   const cities = listCities(sorted);
   const cityText = cities.length <= 1 ? cities[0] || "la Costa" : `${cities.slice(0, -1).join(", ")} y ${cities[cities.length - 1]}`;
-  const n = sorted.length;
+  const n = Math.max(occs.length, sorted.length);
+  const more = n - sorted.length;
   const intro = n === 1
     ? (weekend ? `Este finde hay música en directo en ${cityText}.` : `Esta semana hay música en directo en ${cityText}.`)
     : weekend
@@ -269,6 +332,10 @@ export function collectionCaption(occs: Occ[], scope: "weekdays" | "weekend", pl
     const where = placeOf(o.ev);
     return `${shortDateEs(o.ymd, o.time)} — ${whoOf(o.ev)}${genre ? ` (${genre})` : ""}${where ? ` · 📍 ${where}` : ""}`;
   });
+  if (more > 0) {
+    lines.push(`+ ${more} ${more === 1 ? "plan más" : "planes más"} en gomarcha.com`);
+    if (platform === "facebook") lines.push(`+ ${more} more on gomarcha.com`);
+  }
   const genres = [...new Set(sorted.map((o) => String(o.ev?.genre || "").trim().toLowerCase()).filter(Boolean))];
   const genreText = genres.length ? genres.slice(0, 3).join(", ") : "live music";
   const citiesEn = cities.length ? cities.join(", ") : "the Costa del Sol";
@@ -379,15 +446,20 @@ export function planWeek(
       const ordered = sortForSlot(inScope);
       // Hauptevent lieber ein Einzel-Event mit Bild (der Versender prüft den Beginn am Hauptevent)
       const main = ordered.find((o) => o.hasImage && !o.recurring) || ordered.find((o) => o.hasImage) || ordered[0];
-      const members = inScope.filter((o) => o !== main);
       const scope = def.id === "thu_collection" ? "weekend" : "weekdays";
+      const hashtags = hashtagsFor(inScope);
+      // Nur die genannten Events (max. 10); Sicherheitsnetz: unwichtigste zuerst raus, bis Instagram passt.
+      const picked = selectCollection(inScope, main);
+      const igLength = () => `${collectionCaption(inScope, scope, "instagram", picked)}\n\n${hashtags}`.length;
+      while (picked.length > 1 && igLength() > MAX_COLLECTION_IG_CHARS) picked.pop();
+      const members = inScope.filter((o) => o !== main && picked.includes(o));
       slots.push({
         slot_id: def.id, slot_key, type: "collection", scheduled_at, main, members,
         title: scope === "weekend" ? "Planes de finde" : "La semana en la Costa",
-        caption: collectionCaption(inScope, scope, "instagram"),
-        caption_fb: collectionCaption(inScope, scope, "facebook"),
-        hashtags: hashtagsFor(inScope),
-        image_url: collectionImage(inScope, opts.lastCollectionImage || "", weekNo, opts.fallbackImage || ""),
+        caption: collectionCaption(inScope, scope, "instagram", picked),
+        caption_fb: collectionCaption(inScope, scope, "facebook", picked),
+        hashtags,
+        image_url: collectionImage(picked, opts.lastCollectionImage || "", weekNo, opts.fallbackImage || ""),
       });
     } else {
       const eligible = inScope.filter((o) => !o.recurring && o.hasImage && !usedHighlights.has(o.id));
