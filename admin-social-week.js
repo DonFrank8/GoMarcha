@@ -21,9 +21,12 @@
   const TZ = "Europe/Madrid";
   const SLOT_LABEL = {
     mon_collection: "Sammelpost „La semana en la Costa“",
+    tue_highlight: "Highlight (Dienstag)",
     wed_highlight: "Highlight (Mittwoch)",
-    thu_collection: "Sammelpost „Planes de finde“",
+    thu_collection: "Bilderstrecke „Planes de finde“",
+    fri_reel: "🎬 Reel „Este finde en la Costa“",
     sat_highlight: "Highlight (Samstag)",
+    sun_collection: "Sammelpost „Domingo en la Costa“",
     story: "Story „Hoy en la Costa“"
   };
 
@@ -75,6 +78,9 @@
       .sw-missing { margin:6px 0; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,191,103,.6); background:rgba(255,191,103,.12); font-size:.88rem; }
       .sw-missing p { margin:0 0 6px; }
       .sw-uncovered { margin-top:12px; font-size:.9rem; }
+      .sw-media { display:flex; gap:4px; overflow-x:auto; margin:4px 0 6px; }
+      .sw-media img { width:48px; height:60px; object-fit:cover; border-radius:6px; flex:0 0 auto; }
+      .sw-media-note { font-size:.85rem; margin:0 0 6px; opacity:.9; }
       @media (max-width:560px){ .sw-card { grid-template-columns:72px 1fr; } .sw-card img { width:72px; height:90px; } }
     `;
     document.head.append(style);
@@ -151,6 +157,9 @@
   function statusOf(row) {
     const s = String(row.status || "");
     const mode = row.postiz_response?._marcha_postiz_mode;
+    if ((s === "pending" || s === "draft") && row.post_stage === "reel" && !(row.video_url && mediaOk(row))) {
+      return { text: "🎬 Video wird erstellt (stündlich) – danach freigeben", cls: "wait", canEdit: true };
+    }
     if (s === "pending" || s === "draft") return { text: "⏳ wartet auf deine Freigabe", cls: "wait", canApprove: true, canEdit: true };
     if (s === "ready_for_postiz" || s === "processing") return { text: "🚀 freigegeben – wird eingeplant", cls: "ok" };
     if (s === "sent_to_postiz" && mode === "schedule") return { text: "✅ freigegeben – in Postiz eingeplant", cls: "ok" };
@@ -158,6 +167,19 @@
     if (s === "posted") return { text: "✔️ veröffentlicht", cls: "ok" };
     if (s === "failed") return { text: `⚠️ Fehler: ${String(row.last_error || "").slice(0, 80)}`, cls: "err", canApprove: Boolean(row.admin_confirmed_at) };
     return { text: s, cls: "" };
+  }
+
+  // Bilderstrecke / Reel (2.12.2026): Medien gelten nur, wenn sie zur aktuellen Event-Auswahl passen
+  // (gleiche Formel wie social-week-planner mediaKey / social-queue-runner mediaKeyForRow).
+  function mediaKey(row) {
+    const members = Array.isArray(row.collection_event_ids) ? row.collection_event_ids.map(String).sort() : [];
+    return `v1|${row.event_id ?? ""}@${row.occurrence_date ?? ""}|${members.join(",")}`;
+  }
+  function mediaOk(row) {
+    return Boolean(row.media_refs) && row.media_refs === mediaKey(row);
+  }
+  function wantsMedia(row) {
+    return Boolean(row.postiz_response?._marcha_media);
   }
 
   function slotKind(row) {
@@ -193,7 +215,7 @@
         getClient().from("social_planner_settings").select("paused,require_approval").eq("id", 1).maybeSingle(),
         getClient()
           .from("social_queue")
-          .select("id,slot_key,status,post_stage,event_id,collection_event_ids,scheduled_at,title,caption,hashtags,image_url,resolved_image_url,caption_template_id,admin_confirmed_at,last_error,postiz_response")
+          .select("id,slot_key,status,post_stage,event_id,occurrence_date,collection_event_ids,scheduled_at,title,caption,hashtags,image_url,resolved_image_url,caption_template_id,admin_confirmed_at,last_error,postiz_response,media_urls,video_url,media_refs,media_error")
           .not("slot_key", "is", null)
           .neq("status", "skipped")
           .gte("scheduled_at", from.toISOString())
@@ -315,6 +337,7 @@
         ? el("p", { class: "sw-card__events", text: `${eventNames.length === 1 ? "Event" : `${eventNames.length} Events`}: ${eventNames.join(" · ")}` })
         : el("p", { class: "sw-card__events", text: kind === "story" ? "Story über Marcha (kein Event)" : "" })
     ]);
+    if (wantsMedia(row) && row.status !== "posted") body.append(renderMedia(row));
     if (kind !== "story" && row.caption) {
       const det = el("details", {}, [el("summary", { text: "Text ansehen" })]);
       det.append(el("pre", { style: "white-space:pre-wrap;font:inherit;margin:6px 0", text: `${row.caption}${row.hashtags ? `\n\n${row.hashtags}` : ""}` }));
@@ -337,6 +360,36 @@
     body.append(actions);
     const thumb = img ? el("img", { src: img, alt: "", loading: "lazy" }) : el("div");
     return el("div", { class: "sw-card", "data-queue-id": row.id, "data-scheduled-at": row.scheduled_at || "" }, [thumb, body]);
+  }
+
+  function renderMedia(row) {
+    const box = el("div");
+    const ok = mediaOk(row);
+    if (row.post_stage === "reel") {
+      if (row.video_url && ok) {
+        box.append(el("p", { class: "sw-media-note", text: "🎬 Video ist fertig (ohne Musik – Musik kannst du beim Posten in der Instagram-App wählen)." }));
+        const links = el("div", { class: "sw-actions" });
+        links.append(el("a", { class: "btn-pill btn-pill--soft", href: row.video_url, target: "_blank", rel: "noopener", text: "▶️ Video ansehen" }));
+        links.append(el("a", { class: "btn-pill btn-pill--soft", href: `${row.video_url}?download=marcha-reel.mp4`, text: "⬇️ Video herunterladen" }));
+        box.append(links);
+      } else {
+        box.append(el("p", { class: "sw-media-note", text: row.media_error ? `⚠️ Video-Fehler: ${String(row.media_error).slice(0, 120)}` : "⏳ Das Video wird automatisch erstellt (spätestens in einer Stunde)." }));
+      }
+      return box;
+    }
+    const urls = Array.isArray(row.media_urls) ? row.media_urls : [];
+    if (ok && urls.length) {
+      box.append(el("p", { class: "sw-media-note", text: `🖼️ Bilderstrecke mit ${urls.length} Bildern:` }));
+      const strip = el("div", { class: "sw-media" });
+      urls.forEach((u) => {
+        const a = el("a", { href: u, target: "_blank", rel: "noopener" }, [el("img", { src: u, alt: "", loading: "lazy" })]);
+        strip.append(a);
+      });
+      box.append(strip);
+    } else {
+      box.append(el("p", { class: "sw-media-note", text: row.media_error ? `⚠️ Bilderstrecke-Fehler: ${String(row.media_error).slice(0, 120)} – es geht dann ein Einzelbild raus.` : "⏳ Bilderstrecke wird erstellt (stündlich). Gibst du vorher frei, geht ein Einzelbild raus." }));
+    }
+    return box;
   }
 
   // ── Aktionen ────────────────────────────────────────────────────────────────
