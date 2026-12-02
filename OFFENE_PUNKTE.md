@@ -38,6 +38,14 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Branch `claude/optimistic-hawking-84j5aq` (Commit `0c3da21`) in `main` übernehmen freigeben, damit Repo = Live-Stand.
 - [ ] Frank: Sollen Serien-Termine auffüllen dürfen, wenn es sonst sehr wenige Events sind (z. B. bis 5 statt 3)? Betrifft Wochen wie W51 Mo.
 
+## 💶 2.12.2026: Lola's Bar (Fuengirola) – erster zahlender Kunde? (Frank trifft Alejandro, Besitzer)
+- **Erledigt:** Flyer Miss Gin (Do 3.12., 23:30) im Lola's-Stil mit neuem Leopard-Logo + Miss-Gin-Logo (vektorisiert). Event #213 aktualisiert (Flyer v3 als Bild, @missgincoverband, Genre „Rock & Pop Covers“). Alejandro gefällt der Stil.
+- **Richtige Adresse Lola's:** Av. Condes de San Isidro 22, 29640 Fuengirola (NICHT Calle de la Cruz 15).
+- **Für das Treffen gebaut (nur im Scratchpad, nicht im Repo):** Beispiel-Flyer DJ Cháves8 (Fr/Sa 23:00) + Lumbres – Zambomba Navideña (Do 11.12., 20:30), spanische Präsentation „Marcha × Lola's Bar“ (7 Folien, Preise offen: „Precio: lo hablamos“).
+- **Preise – Rat (3 Berater) empfiehlt (zzgl. IVA):** Flyer suelto 30 €, Mensual 169 €/Monat (bis 15 neue Designs, wiederkehrende Reihen = 1 Vorlage, weitere 15 €), erster Monat 99 €, „Plus/Featured“ noch NICHT anbieten. Listing in Marcha bleibt für alle gratis; max. 6–8 Collab-Posts/Monat.
+- **Franks Idee:** Early-Bird „todo incluido“ ca. 249 € (alle Flyer). Erst fragen, was er bisher zahlt (Flyer-Preis, Anzahl, wer macht Instagram, braucht er factura?).
+- **Offen:** Ergebnis Gespräch → Preise in Folie 6 eintragen + einseitiges Angebot (ES). **Vorher klären:** Autónomo/Rechnung/IVA (Gestor). Wunsch Bar: Monatsbericht Reichweite, Flyer 5 Tage vorher, evtl. EN-Version.
+
 ## 🗂️ Privat (nicht Marcha): persönliches LLM-Wiki einrichten – wartet auf Franks Mac
 
 Idee nach Andrej Karpathy („LLM Wiki“): Claude pflegt ein Wiki aus Franks Quellen. Bereiche: privat, business, recht, finanzen. Vorlage ist fertig (CLAUDE.md mit Regeln + Abläufen Ingest/Query/Lint, index.md, log.md, raw/, wiki/ mit quellen/personen/organisationen/themen/projekte/antworten, Übersicht, Obsidian-Links `[[…]]`) – als **mein-wiki.zip im Chat vom 1.12.2026**. Nicht ins Marcha-Repo legen.
