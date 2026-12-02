@@ -11,6 +11,16 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 
+## 🔒 Prüfbericht Yuri (Able & Baker) vom 2.12.2026
+
+Bericht mit Freigabeliste A1–E2 (Sicherheit, Ordnung, Design, SEO). Stellungnahme an Yuri als PDF erstellt (2.12.).
+- ERLEDIGT 2.12.: **A1** – alter Secret Key `sb_secret_RtZozN…` aus der Git-Historie ist in Supabase gelöscht (geprüft). Ganze Historie durchsucht: sonst nur der öffentliche Anon-Key.
+- ERLEDIGT 2.12.: private Konten-Notizen aus dieser Datei entfernt (Datei ist über gomarcha.com öffentlich, Punkt A4). **Bis A4 gelöst ist: nichts Privates in diese Datei.**
+- [ ] Frank: **A3** – Cloudflare „Always Use HTTPS“ + HSTS.
+- [ ] Als Nächstes vorgesehen (Freigabe einzeln): A2 (Schutz vor Schadcode in Eventtexten), A5, A9, B6.
+- [ ] Entscheidung Frank: **A4** – Umzug auf Cloudflare Pages + privates Repo (davon hängen B5, D, E2 ab).
+- Zurückgestellt: B1 (Adressen umbenennen, wegen Meta/Google Play). Fehlt noch: Datei `GoMarcha_CLAUDE-md_Vorschlag.md` von Yuri.
+
 ## ✅ 2.12.2026: 7 Posts/Woche + Bilderstrecke + Reel-Video – LIVE (Freigaben Frank 2.12.)
 
 Entscheidung Frank (2.12.): Di 19:00 Highlight (Event Mi/Do), Do 13:30 „Planes de finde“ als **Bilderstrecke**, Fr 17:00 **Reel** „Este finde en la Costa“ (Video aus den Plakaten der 10 ausgewählten Events), So 11:00 Sammelpost „Domingo en la Costa“. Alles bleibt freigabepflichtig. Musik: automatisch nur „unter Vorbehalt“ – vorerst **ohne Musik** (Ordner `scripts/social-media/music/` leer); Frank kann Reels auch per Download von Hand mit Instagram-Musik posten.
@@ -136,9 +146,7 @@ Aus dem Flyer 6 Events angelegt (freigegeben, Bild von den alten Joolz-Events): 
 
 ## ▶ MORGEN ZUERST (Stand 25.11.2026 abends)
 
-1. **Sicherheit (Frank):** Instagram-Mails vom 25.11. waren echt (DKIM ok), betrafen aber **fremde** Konten „hawk.18119254“ (Passwort geändert) und „bacalao.tranquilo.en.el.mar“ (Login Mac/Safari, Mijas), bei denen Franks GMX-Adresse eingetragen ist. @go.marcha nicht betroffen.
-   - ERLEDIGT: GMX-Passwort geändert.
-   - OFFEN: GMX Zwei-Faktor + Weiterleitungen/Filterregeln prüfen · Meta-Passwörter (Instagram go.marcha + Facebook) über Kontenübersicht → Passwort und Sicherheit ändern (im Browser, Passwortmanager „starkes Passwort“) · Zweistufige Authentifizierung + „Wo du angemeldet bist“ · in der Mail „New login…“ unten „Remove your email“ (Link führt zu instagram.com).
+1. **Sicherheit (Frank):** Konten-Sicherheit (Mail- und Meta-Konten) – Details nur privat notiert, nicht in dieser Datei (sie ist öffentlich abrufbar, siehe Prüfbericht 02.12.2026, Punkt A4).
    - **Danach Claude:** prüfen, ob Postiz noch mit Instagram + Facebook verbunden ist (ggf. in Postiz „Reconnect“).
 2. **Teil-Pakete nutzen (Frank):** Admin → Social → „📤 Bands & Lokale – Teil-Pakete“ → pro Event Bild + Text per WhatsApp an Band/Lokal. Facebook-Gruppen-Text (Englisch) Do/Fr in 2–4 Expat-Gruppen. Erste Nachrichten an Bands (Entwürfe im Admin).
 3. **Claude, Stufe 2 (Rat):** Bilderstrecke (Karussell) „Planes de finde“ als Collab-Post statt Text-Liste · Montagsbericht mit Klicks je `?source=` (wa_band, wa_venue, fbgroup, ig_bio) · später Reels mit Clips der Bands.
