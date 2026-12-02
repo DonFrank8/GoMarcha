@@ -61,7 +61,8 @@ async function isAdminRequest(req: Request, base: string): Promise<boolean> {
 
 function rowFromPlan(plan: SlotPlan): Record<string, unknown> {
   const members = plan.members.map((m) => m.ref);
-  const isCollection = plan.type === "collection";
+  const isCollection = plan.type !== "single"; // Sammelpost oder Reel
+  const stage = plan.type === "reel" ? "reel" : isCollection ? "collection" : "early_reminder";
   return {
     event_id: plan.main.id,
     platform: "instagram",
@@ -80,15 +81,118 @@ function rowFromPlan(plan: SlotPlan): Record<string, unknown> {
     location_name: String(plan.main.ev?.location_name || "").trim() || null,
     city: String(plan.main.ev?.city || "").trim() || null,
     retry_count: 0,
-    post_stage: isCollection ? "collection" : "early_reminder",
+    post_stage: stage,
     collection_event_ids: isCollection ? members : null,
     postiz_response: {
       _marcha_admin: { hashtags: plan.hashtags, cta_text: "", style_mode: "natural" },
-      post_stage: isCollection ? "collection" : "early_reminder",
+      post_stage: stage,
+      ...(plan.media ? { _marcha_media: plan.media } : {}),
       _marcha_planner: { slot_key: plan.slot_key, source: "social-week-planner" },
       ...(isCollection ? { _marcha_collection_event_ids: members, _marcha_fb_caption: plan.caption_fb } : {}),
     },
   };
+}
+
+// ── Bilderstrecke / Reel (2.12.2026): Aufträge für scripts/social-media (GitHub Action) ─────────────
+// Medien werden außerhalb erzeugt (ffmpeg). Ablauf: media_jobs → je Datei media_upload_url (signierte
+// Upload-Adresse im Bucket event-images/social-media/) → media_done. Nur mit Secret oder als Admin.
+const MEDIA_VERSION = "v1";
+const MEDIA_EVENT_COLS = "id,name,artist_name,genre,event_date,event_time,location_name,city,image_url";
+
+/** Kennung der Event-Auswahl eines Eintrags – ändert der Planer die Auswahl, passen die Medien nicht mehr. */
+// deno-lint-ignore no-explicit-any
+export function mediaKey(row: Record<string, any>): string {
+  const members = Array.isArray(row?.collection_event_ids) ? row.collection_event_ids.map(String).sort() : [];
+  return `${MEDIA_VERSION}|${row?.event_id ?? ""}@${row?.occurrence_date ?? ""}|${members.join(",")}`;
+}
+
+// deno-lint-ignore no-explicit-any
+async function handleMediaAction(body: any, base: string, service: string): Promise<Response> {
+  const headers = { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" };
+  const rest = (path: string, init: RequestInit = {}) =>
+    fetch(`${base}/rest/v1/${path}`, { ...init, headers: { ...headers, ...(init.headers || {}) } });
+  const publicPrefix = `${base}/storage/v1/object/public/event-images/social-media/`;
+  const queueId = String(body?.queue_id || "").replace(/[^0-9a-f-]/gi, "");
+
+  if (body.action === "media_jobs") {
+    const nowIso = new Date().toISOString();
+    const res = await rest(
+      "social_queue?select=id,slot_key,status,event_id,occurrence_date,collection_event_ids,scheduled_at,media_refs,postiz_response" +
+        `&status=in.(pending,draft,ready_for_postiz)&post_stage=in.(collection,reel)&scheduled_at=gt.${nowIso}` +
+        "&postiz_response->_marcha_media=not.is.null&order=scheduled_at.asc&limit=10",
+    );
+    if (!res.ok) return json({ error: `social_queue ${res.status}`, detail: (await res.text()).slice(0, 300) }, 500);
+    // deno-lint-ignore no-explicit-any
+    const rows = ((await res.json()) as any[]).filter((r) => body?.force === true || mediaKey(r) !== String(r.media_refs || ""));
+    const ids = new Set<string>();
+    for (const r of rows) {
+      if (r.event_id) ids.add(String(r.event_id));
+      for (const m of r.collection_event_ids || []) ids.add(String(m).split("::")[0]);
+    }
+    // deno-lint-ignore no-explicit-any
+    const evById = new Map<string, any>();
+    if (ids.size) {
+      const evRes = await rest(`events?select=${MEDIA_EVENT_COLS}&id=in.(${[...ids].filter((x) => /^\d+$/.test(x)).join(",")})`);
+      if (evRes.ok) for (const e of await evRes.json()) evById.set(String(e.id), e);
+    }
+    const item = (ref: string, fallbackYmd: string) => {
+      const [id, occ] = ref.split("::");
+      const e = evById.get(id);
+      if (!e) return null;
+      return {
+        ref, name: String(e.artist_name || e.name || "").trim(), ymd: occ || fallbackYmd || String(e.event_date || "").slice(0, 10),
+        time: String(e.event_time || "").slice(0, 5), venue: String(e.location_name || "").trim(), city: String(e.city || "").trim(),
+        genre: String(e.genre || "").trim(), img: String(e.image_url || "").trim(),
+      };
+    };
+    const jobs = rows.map((r) => {
+      const media = r.postiz_response?._marcha_media || {};
+      const items = [item(String(r.event_id), String(r.occurrence_date || "")), ...(r.collection_event_ids || []).map((m: string) => item(String(m), ""))]
+        .filter(Boolean)
+        // deno-lint-ignore no-explicit-any
+        .sort((a: any, b: any) => `${a.ymd} ${a.time || "99"}`.localeCompare(`${b.ymd} ${b.time || "99"}`));
+      return {
+        queue_id: r.id, slot_key: r.slot_key, kind: media.kind, scope: media.scope, title: media.title, range: media.range,
+        total: media.total, media_refs: mediaKey(r), items,
+      };
+    });
+    return json({ jobs });
+  }
+
+  if (!queueId) return json({ error: "queue_id fehlt" }, 400);
+
+  if (body.action === "media_upload_url") {
+    const name = String(body?.name || "").replace(/[^a-z0-9._-]/gi, "").slice(0, 60);
+    if (!/\.(jpg|mp4)$/i.test(name)) return json({ error: "name muss .jpg oder .mp4 sein" }, 400);
+    const path = `social-media/${queueId}/${Date.now()}-${name}`;
+    const res = await fetch(`${base}/storage/v1/object/upload/sign/event-images/${path}`, { method: "POST", headers, body: "{}" });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out?.url) return json({ error: `storage ${res.status}`, detail: out }, 502);
+    return json({ upload_url: `${base}/storage/v1${out.url}`, public_url: `${base}/storage/v1/object/public/event-images/${path}` });
+  }
+
+  if (body.action === "media_done") {
+    const urls = Array.isArray(body?.media_urls) ? body.media_urls.map(String) : null;
+    const video = body?.video_url ? String(body.video_url) : null;
+    if ([...(urls || []), ...(video ? [video] : [])].some((u) => !u.startsWith(publicPrefix))) {
+      return json({ error: "Nur Dateien aus event-images/social-media/ erlaubt" }, 400);
+    }
+    const patch: Record<string, unknown> = {
+      media_refs: String(body?.media_refs || ""),
+      media_rendered_at: new Date().toISOString(),
+      media_error: body?.error ? String(body.error).slice(0, 500) : null,
+      updated_at: new Date().toISOString(),
+    };
+    if (urls) patch.media_urls = urls;
+    if (video) patch.video_url = video;
+    const res = await rest(`social_queue?id=eq.${queueId}&status=in.(pending,draft,ready_for_postiz)`, {
+      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(patch),
+    });
+    const rows = res.ok ? await res.json() : [];
+    slog("media_done", { queue_id: queueId, ok: res.ok, updated: rows.length, images: urls?.length ?? 0, video: Boolean(video) });
+    return json({ ok: res.ok && rows.length === 1, updated: rows.length }, res.ok ? 200 : 502);
+  }
+  return json({ error: "unbekannte Aktion" }, 400);
 }
 
 const describe = (o: Occ) => ({ ref: o.ref, name: String(o.ev?.name || ""), date: o.ymd, time: o.time || null });
@@ -106,6 +210,9 @@ Deno.serve(async (req: Request) => {
 
   // deno-lint-ignore no-explicit-any
   const body: any = await req.json().catch(() => ({}));
+  if (typeof body?.action === "string" && body.action.startsWith("media_")) {
+    return await handleMediaAction(body, base, service);
+  }
   const tz = Deno.env.get("MARCHA_EVENT_TIMEZONE") || "Europe/Madrid";
   const fallbackImage = Deno.env.get("MARCHA_DEFAULT_SOCIAL_IMAGE_URL") || DEFAULT_IMAGE;
   const headers = { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" };
@@ -156,7 +263,7 @@ Deno.serve(async (req: Request) => {
 
   // ── Planen ──────────────────────────────────────────────────────────────────
   const preferMain: Record<string, string> = {};
-  for (const r of rows) if (r.slot_key && r.post_stage !== "collection" && r.event_id) preferMain[r.slot_key] = String(r.event_id);
+  for (const r of rows) if (r.slot_key && r.post_stage !== "collection" && r.post_stage !== "reel" && r.event_id) preferMain[r.slot_key] = String(r.event_id);
 
   const plans: SlotPlan[] = [];
   const slotTimes: Record<string, string> = {};
@@ -166,7 +273,7 @@ Deno.serve(async (req: Request) => {
     plans.push(...w.slots);
     Object.assign(slotTimes, w.slotTimes);
     occs.push(...w.occurrences);
-    const lastCol = w.slots.filter((s) => s.type === "collection").pop();
+    const lastCol = w.slots.filter((s) => s.type !== "single").pop();
     if (lastCol) lastCollectionImage = lastCol.image_url;
   }
   const result = reconcile(plans, slotTimes, rows, occs);

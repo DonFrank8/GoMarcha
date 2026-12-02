@@ -17,7 +17,7 @@ const kinds = (r: ReturnType<typeof reconcile>) => r.actions.map((a) => `${"plan
 // 1) Leere Queue → alles neu anlegen
 let p = planWeek([ev("a", "2026-11-24"), ev("b", "2026-11-27"), ev("c", "2026-11-28")], "2026-11-23", { tz: TZ, nowMs: now });
 let r = reconcile(p.slots, p.slotTimes, [], p.occurrences);
-eq("leer → insert", kinds(r), ["mon_collection:insert", "wed_highlight:insert", "thu_collection:insert", "sat_highlight:insert"]);
+eq("leer → insert", kinds(r), ["mon_collection:insert", "wed_highlight:insert", "thu_collection:insert", "fri_reel:insert", "sat_highlight:insert"]);
 eq("alles abgedeckt", r.uncovered.length, 0);
 
 // 2) Do-Entwurf (pending) existiert mit nur b → neues Event c wird ergänzt (update)
@@ -43,6 +43,8 @@ eq("alter Eintrag → frozen statt insert", kinds(r).find((k) => k.startsWith("t
 
 // 6) Unverändert → nichts tun
 r = reconcile(p.slots, p.slotTimes, [{ ...pendingThu, event_id: thuPlan.main.id, collection_event_ids: thuPlan.members.map((m) => m.ref), caption: thuPlan.caption, image_url: thuPlan.image_url }], p.occurrences);
+eq("gleich, aber ohne Medien-Auftrag → update", kinds(r).find((k) => k.startsWith("thu")), "thu_collection:update");
+r = reconcile(p.slots, p.slotTimes, [{ ...pendingThu, event_id: thuPlan.main.id, collection_event_ids: thuPlan.members.map((m) => m.ref), caption: thuPlan.caption, image_url: thuPlan.image_url, postiz_response: { _marcha_media: thuPlan.media } }], p.occurrences);
 eq("gleich → unchanged", kinds(r).find((k) => k.startsWith("thu")), "thu_collection:unchanged");
 
 // 7) Event abgelehnt → Platz leer → Entwurf wird verworfen (empty)
@@ -50,9 +52,9 @@ p = planWeek([ev("a", "2026-11-24")], "2026-11-23", { tz: TZ, nowMs: now });
 r = reconcile(p.slots, p.slotTimes, [pendingThu], p.occurrences);
 eq("kein Event mehr → empty", kinds(r).find((k) => k.startsWith("thu")), "thu_collection:empty");
 
-// 8) Event nach allen Posts (So 20:00, angelegt am Sa 13:00) → nur Story
+// 8) Event nach allen Posts (So 10:30 – vor dem So-Sammelpost um 11:00, angelegt am Sa 13:00) → nur Story
 const satNoon = wallToUtcMs("2026-11-28", "13:00", TZ);
-p = planWeek([ev("z", "2026-11-29", { event_time: "20:00" })], "2026-11-23", { tz: TZ, nowMs: satNoon });
+p = planWeek([ev("z", "2026-11-29", { event_time: "10:30" })], "2026-11-23", { tz: TZ, nowMs: satNoon });
 r = reconcile(p.slots, p.slotTimes, [], p.occurrences);
 eq("zu spät → Story-Liste", r.uncovered.map((o) => o.ref), ["z"]);
 

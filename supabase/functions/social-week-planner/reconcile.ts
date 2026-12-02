@@ -58,7 +58,9 @@ function samePlan(plan: SlotPlan, row: QueueRow): boolean {
   const b = [...memberRefs(row)].sort().join(",");
   return String(row?.event_id || "") === plan.main.id && a === b &&
     (plan.type === "single" || String(row?.caption || "") === plan.caption) &&
-    String(row?.image_url || "") === plan.image_url;
+    String(row?.image_url || "") === plan.image_url &&
+    // Bilderstrecke/Reel (2.12.2026): ältere Entwürfe ohne Medien-Auftrag einmal aktualisieren
+    Boolean(plan.media) === Boolean(row?.postiz_response?._marcha_media);
 }
 
 /**

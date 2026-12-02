@@ -34,7 +34,7 @@ const events = [
 const now = wallToUtcMs("2026-11-22", "10:00", TZ);
 const { slots, occurrences } = planWeek(events, "2026-11-23", { tz: TZ, nowMs: now, fallbackImage: "https://fallback" });
 eq("Termine (pending raus, Serie Fr dabei)", occurrences.map((o) => o.ref), ["c", "a", "d::2026-11-27", "b", "f"]);
-eq("Plätze (Sa-Highlight entfällt: kein freies Sa/So-Event mit Bild)", slots.map((s) => s.slot_key), ["2026-W48:mon_collection", "2026-W48:wed_highlight", "2026-W48:thu_collection"]);
+eq("Plätze (Di/Sa-Highlight entfallen: kein freies Event mit Bild; Fr-Reel + So-Sammelpost neu)", slots.map((s) => s.slot_key), ["2026-W48:mon_collection", "2026-W48:wed_highlight", "2026-W48:thu_collection", "2026-W48:fri_reel", "2026-W48:sun_collection"]);
 const mon = slots[0];
 eq("Mo-Sammelpost mit nur 1 Event", [mon.main.id, mon.members.length], ["c", 0]);
 eq("Mo-Post 13:30 Ortszeit", mon.scheduled_at, "2026-11-23T12:30:00.000Z");
@@ -45,14 +45,31 @@ eq("Do-Hauptevent = Featured mit Bild", thu.main.id, "f");
 eq("Text listet Rock Band (ohne Bild)", thu.caption.includes("Rock Band"), true);
 eq("Mi-Highlight = Featured", slots[1].main.id, "f");
 const withSat = planWeek([...events, { id: "g", name: "Sat Gig", genre: "jazz", event_date: "2026-11-28", event_time: "20:00", image_url: img, status: "approved" }], "2026-11-23", { tz: TZ, nowMs: now });
-eq("Sa-Highlight: anderes Event als Mi, mit Bild", withSat.slots.map((s) => `${s.slot_id}=${s.main.id}`), ["mon_collection=c", "wed_highlight=f", "thu_collection=f", "sat_highlight=g"]);
+eq("Sa-Highlight: anderes Event als Mi, mit Bild", withSat.slots.map((s) => `${s.slot_id}=${s.main.id}`), ["mon_collection=c", "wed_highlight=f", "thu_collection=f", "fri_reel=f", "sat_highlight=g", "sun_collection=f"]);
 eq("Hashtags max 5, beginnt mit #gomarcha", [thu.hashtags.split(" ").length <= 5, thu.hashtags.startsWith("#gomarcha")], [true, true]);
 const pref = planWeek(events, "2026-11-23", { tz: TZ, nowMs: now, preferMain: { "2026-W48:wed_highlight": "a" } });
 eq("Bevorzugtes Highlight bleibt", pref.slots[1].main.id, "a");
 
 // Am Donnerstag 14:00 sind Mo + Mi + Do vorbei → nur noch Sa
 const late = planWeek(events, "2026-11-23", { tz: TZ, nowMs: wallToUtcMs("2026-11-26", "14:00", TZ) });
-eq("Vergangene Plätze fallen weg", late.slots.map((s) => s.slot_id), ["sat_highlight"]);
+eq("Vergangene Plätze fallen weg", late.slots.map((s) => s.slot_id), ["fri_reel", "sat_highlight", "sun_collection"]);
+
+// ── Neue Plätze (2.12.2026): Di-Highlight, Fr-Reel, So-Sammelpost, Do-Bilderstrecke ──
+const wk = planWeek([
+  ...events,
+  { id: "w", name: "Wed Gig", genre: "blues", event_date: "2026-11-25", event_time: "21:00", image_url: img, status: "approved" },
+  { id: "s", name: "Sunday Jam", genre: "jazz", event_date: "2026-11-29", event_time: "13:00", image_url: img, status: "approved" },
+], "2026-11-23", { tz: TZ, nowMs: now });
+const slot = (id: string) => wk.slots.find((x) => x.slot_id === id)!;
+eq("Di-Highlight: Event von Mi/Do, Di 19:00", [slot("tue_highlight").main.id, slot("tue_highlight").scheduled_at], ["w", "2026-11-24T18:00:00.000Z"]);
+eq("Mi-Highlight nimmt nicht dasselbe Event wie Di", slot("wed_highlight").main.id !== "w", true);
+eq("Fr-Reel: Typ reel, Fr 17:00, Medien-Daten", [slot("fri_reel").type, slot("fri_reel").scheduled_at, slot("fri_reel").media?.kind, slot("fri_reel").media?.title], ["reel", "2026-11-27T16:00:00.000Z", "reel", "Este finde en la Costa"]);
+eq("Fr-Reel-Text: eigener Titel", slot("fri_reel").caption.startsWith("Este finde en la Costa · "), true);
+eq("Do: Bilderstrecke angefordert, Gesamtzahl + Zeitraum", [slot("thu_collection").media?.kind, slot("thu_collection").media?.total, slot("thu_collection").media?.range], ["carousel", 5, "27–29 nov"]);
+eq("Mo: keine Bilderstrecke", slot("mon_collection").media, undefined);
+const sun = slot("sun_collection");
+eq("So-Sammelpost: nur Sonntags-Events, So 11:00", [[sun.main.id, ...sun.members.map((m) => m.id)].sort(), sun.scheduled_at], [["f", "s"], "2026-11-29T10:00:00.000Z"]);
+eq("So-Text: Domingo-Titel + CTA", [sun.caption.startsWith("Domingo en la Costa · 29 nov"), sun.caption.includes("¿Plan para el domingo?"), sun.caption_fb.includes("This Sunday")], [true, true, true]);
 
 // Begonnene Termine fallen weg
 eq("Begonnene Termine raus", occurrencesForWeek(events, "2026-11-23", wallToUtcMs("2026-11-27", "21:30", TZ), TZ).map((o) => o.ref), ["d::2026-11-27", "b", "f"]);

@@ -25,25 +25,34 @@ export interface Occ {
   hasImage: boolean;
 }
 
+export type SlotType = "collection" | "single" | "reel";
+export type Scope = "weekdays" | "weekend" | "sunday" | "reel";
+
 export interface SlotDef {
   id: string;
-  weekday: number;       // 1 = Mo … 6 = Sa
+  weekday: number;       // 1 = Mo … 7 = So
   time: string;          // HH:MM
-  type: "collection" | "single";
+  type: SlotType;
   days: number[];        // erlaubte Wochentage der Events (0 = So)
+  scope?: Scope;         // Textvariante für Sammelposts/Reel
+  media?: "carousel";    // Bilderstrecke zusätzlich erzeugen (scripts/social-media)
 }
 
+// 2.12.2026 (Frank): zusätzlich Di-Highlight, Fr-Reel (Video), So-Sammelpost; Do als Bilderstrecke.
 export const WEEKLY_SLOTS: SlotDef[] = [
-  { id: "mon_collection", weekday: 1, time: "13:30", type: "collection", days: [1, 2, 3, 4] },
+  { id: "mon_collection", weekday: 1, time: "13:30", type: "collection", days: [1, 2, 3, 4], scope: "weekdays" },
+  { id: "tue_highlight", weekday: 2, time: "19:00", type: "single", days: [3, 4] },
   { id: "wed_highlight", weekday: 3, time: "20:30", type: "single", days: [4, 5, 6, 0] },
-  { id: "thu_collection", weekday: 4, time: "13:30", type: "collection", days: [5, 6, 0] },
+  { id: "thu_collection", weekday: 4, time: "13:30", type: "collection", days: [5, 6, 0], scope: "weekend", media: "carousel" },
+  { id: "fri_reel", weekday: 5, time: "17:00", type: "reel", days: [5, 6, 0], scope: "reel" },
   { id: "sat_highlight", weekday: 6, time: "12:00", type: "single", days: [6, 0] },
+  { id: "sun_collection", weekday: 7, time: "11:00", type: "collection", days: [0], scope: "sunday" },
 ];
 
 export interface SlotPlan {
   slot_id: string;
   slot_key: string;
-  type: "collection" | "single";
+  type: SlotType;
   scheduled_at: string;  // ISO (UTC)
   main: Occ;
   members: Occ[];        // weitere Events (nur Sammelpost)
@@ -52,6 +61,8 @@ export interface SlotPlan {
   caption_fb: string;    // Facebook (nur Sammelpost; leer bei Einzelpost)
   hashtags: string;
   image_url: string;
+  /** Nur Sammelpost/Reel: Daten für Bilderstrecke/Video (scripts/social-media). */
+  media?: { kind: "carousel" | "reel"; title: string; range: string; total: number; scope: Scope };
 }
 
 // ── Datum & Zeitzone ────────────────────────────────────────────────────────────
@@ -307,26 +318,41 @@ export function selectCollection(occs: Occ[], main: Occ, max = MAX_COLLECTION_EV
  * Sammelpost-Text (Instagram oder Facebook) in zeitlicher Reihenfolge.
  * occs = alle Events des Platzes (Gesamtzahl im Intro); listed = die im Text genannten (Standard: alle).
  */
+const SCOPE_TITLE: Record<Scope, string> = {
+  weekdays: "La semana en la Costa",
+  weekend: "Planes de finde",
+  sunday: "Domingo en la Costa",
+  reel: "Este finde en la Costa",
+};
+export const scopeTitle = (scope: Scope) => SCOPE_TITLE[scope];
+export function rangeLabel(occs: Occ[]): string {
+  return occs.length ? rangeText([...occs].sort((a, b) => a.startMs - b.startMs)) : "";
+}
+
 export function collectionCaption(
   occs: Occ[],
-  scope: "weekdays" | "weekend",
+  scope: Scope,
   platform: "instagram" | "facebook",
   listed: Occ[] = occs,
 ): string {
   const sorted = [...listed].sort((a, b) => a.startMs - b.startMs);
   if (!sorted.length) return "";
-  const weekend = scope === "weekend";
+  const weekend = scope === "weekend" || scope === "reel";
+  const sunday = scope === "sunday";
   const range = rangeText([...occs].sort((a, b) => a.startMs - b.startMs));
-  const title = weekend ? `Planes de finde · ${range} 🎶` : `La semana en la Costa · ${range} 🎶`;
+  const title = `${SCOPE_TITLE[scope]} · ${range} ${scope === "reel" ? "🎬" : "🎶"}`;
   const cities = listCities(sorted);
   const cityText = cities.length <= 1 ? cities[0] || "la Costa" : `${cities.slice(0, -1).join(", ")} y ${cities[cities.length - 1]}`;
   const n = Math.max(occs.length, sorted.length);
   const more = n - sorted.length;
+  const when = sunday ? "Este domingo hay" : weekend ? "Este finde hay" : "Esta semana hay";
   const intro = n === 1
-    ? (weekend ? `Este finde hay música en directo en ${cityText}.` : `Esta semana hay música en directo en ${cityText}.`)
-    : weekend
-      ? `Del viernes al domingo, música en directo en ${cityText}. Aquí tienes ${n} planes.`
-      : `Esta semana hay música en directo en ${cityText}. Aquí tienes ${n} planes.`;
+    ? `${when} música en directo en ${cityText}.`
+    : sunday
+      ? `Este domingo, música en directo en ${cityText}. Aquí tienes ${n} planes.`
+      : weekend
+        ? `Del viernes al domingo, música en directo en ${cityText}. Aquí tienes ${n} planes.`
+        : `Esta semana hay música en directo en ${cityText}. Aquí tienes ${n} planes.`;
   const lines = sorted.map((o) => {
     const genre = genreEs(o.ev?.genre);
     const where = placeOf(o.ev);
@@ -341,13 +367,17 @@ export function collectionCaption(
   const citiesEn = cities.length ? cities.join(", ") : "the Costa del Sol";
   if (platform === "facebook") {
     const plans = n === 1 ? "1 plan" : `${n} plans`;
-    const en = weekend
+    const en = sunday
+      ? `This Sunday on the Costa del Sol: ${genreText} live in ${citiesEn}. ${plans} – details and map on gomarcha.com.`
+      : weekend
       ? `This weekend on the Costa del Sol: ${genreText} live in ${citiesEn}. ${plans} from Friday to Sunday – details and map on gomarcha.com.`
       : `This week on the Costa del Sol: ${genreText} live in ${citiesEn}. ${plans} – details and map on gomarcha.com.`;
     return [title, intro, lines.join("\n"), en, "Más planes / more plans: gomarcha.com"].join("\n\n");
   }
-  const cta = weekend ? "¿Con quién vas? Mándaselo 📲" : "Mándaselo a quien se apunte, o guárdalo 📌";
-  const enLine = weekend ? `EN: Live ${genreText} this weekend in ${citiesEn}.` : `EN: Live ${genreText} this week in ${citiesEn}.`;
+  const cta = sunday ? "¿Plan para el domingo? Mándaselo 📲" : weekend ? "¿Con quién vas? Mándaselo 📲" : "Mándaselo a quien se apunte, o guárdalo 📌";
+  const enLine = sunday
+    ? `EN: Live ${genreText} this Sunday in ${citiesEn}.`
+    : weekend ? `EN: Live ${genreText} this weekend in ${citiesEn}.` : `EN: Live ${genreText} this week in ${citiesEn}.`;
   return [title, intro, lines.join("\n"), cta, enLine].join("\n\n");
 }
 
@@ -441,25 +471,27 @@ export function planWeek(
     const scheduled_at = new Date(slotMs).toISOString();
     slotTimes[slot_key] = scheduled_at;
 
-    if (def.type === "collection") {
+    if (def.type !== "single") {
       if (!inScope.length) continue;
       const ordered = sortForSlot(inScope);
       // Hauptevent lieber ein Einzel-Event mit Bild (der Versender prüft den Beginn am Hauptevent)
       const main = ordered.find((o) => o.hasImage && !o.recurring) || ordered.find((o) => o.hasImage) || ordered[0];
-      const scope = def.id === "thu_collection" ? "weekend" : "weekdays";
+      const scope: Scope = def.scope || "weekdays";
       const hashtags = hashtagsFor(inScope);
       // Nur die genannten Events (max. 10); Sicherheitsnetz: unwichtigste zuerst raus, bis Instagram passt.
       const picked = selectCollection(inScope, main);
       const igLength = () => `${collectionCaption(inScope, scope, "instagram", picked)}\n\n${hashtags}`.length;
       while (picked.length > 1 && igLength() > MAX_COLLECTION_IG_CHARS) picked.pop();
       const members = inScope.filter((o) => o !== main && picked.includes(o));
+      const mediaKind = def.type === "reel" ? "reel" : def.media;
       slots.push({
-        slot_id: def.id, slot_key, type: "collection", scheduled_at, main, members,
-        title: scope === "weekend" ? "Planes de finde" : "La semana en la Costa",
+        slot_id: def.id, slot_key, type: def.type, scheduled_at, main, members,
+        title: SCOPE_TITLE[scope],
         caption: collectionCaption(inScope, scope, "instagram", picked),
         caption_fb: collectionCaption(inScope, scope, "facebook", picked),
         hashtags,
         image_url: collectionImage(picked, opts.lastCollectionImage || "", weekNo, opts.fallbackImage || ""),
+        ...(mediaKind ? { media: { kind: mediaKind, title: SCOPE_TITLE[scope], range: rangeLabel(inScope), total: inScope.length, scope } } : {}),
       });
     } else {
       const eligible = inScope.filter((o) => !o.recurring && o.hasImage && !usedHighlights.has(o.id));
