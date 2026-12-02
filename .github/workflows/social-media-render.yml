@@ -1,0 +1,39 @@
+# Marcha – Bilderstrecke (Do) und Reel-Video (Fr) für den Social-Wochenplaner erzeugen (2.12.2026, Freigabe Frank).
+# Holt offene Aufträge bei der Edge Function social-week-planner, erzeugt Bilder/Video mit ffmpeg und lädt sie
+# in Supabase Storage. Veröffentlicht nichts – Freigabe bleibt im Admin.
+# Benötigtes Secret (GitHub → Settings → Secrets and variables → Actions): MARCHA_SOCIAL_RUNNER_SECRET
+name: Social media render
+
+on:
+  schedule:
+    - cron: "41 * * * *"   # stündlich, nach dem Wochenplaner (Minute 7)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Alle offenen Medien neu erzeugen (1 = ja)"
+        required: false
+        default: "0"
+
+concurrency:
+  group: social-media-render
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeuge installieren (ffmpeg, Schrift Inter, Pillow)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter > /dev/null
+          python3 -m pip install --quiet --break-system-packages pillow
+      - name: Aufträge erzeugen und hochladen
+        env:
+          MARCHA_SOCIAL_RUNNER_SECRET: ${{ secrets.MARCHA_SOCIAL_RUNNER_SECRET }}
+          MARCHA_MEDIA_FORCE: ${{ github.event.inputs.force || '0' }}
+        run: python3 scripts/social-media/fetch-and-render.py
