@@ -18,7 +18,8 @@ Bericht mit Freigabeliste A1–E2 (Sicherheit, Ordnung, Design, SEO). Stellungna
 - ERLEDIGT 2.12.: private Konten-Notizen aus dieser Datei entfernt (Datei ist über gomarcha.com öffentlich, Punkt A4). **Bis A4 gelöst ist: nichts Privates in diese Datei.**
 - ERLEDIGT 2.12.: **A3 Teil 1** – Cloudflare „Always Use HTTPS“ (http → 301 auf https) + HSTS 6 Monate (ohne Subdomains, ohne Preload) + No-Sniff. Geprüft. SSL-Modus „Full“ unverändert.
 - [ ] **A3 Teil 2** – restliche Header (Content-Security-Policy erst im Meldemodus, Referrer-Policy, Schutz gegen Einbetten) per Cloudflare-Regel.
-- [ ] Entscheidung Frank: Repo privat – Weg 1: GitHub Pro (~4 $/Monat, Pages läuft weiter) + Cloudflare-Sperre für `.md`/`.sql`-Adressen; Weg 2: Umzug Cloudflare Pages (= A4). Achtung: privat im Gratis-Tarif = Website offline.
+- ERLEDIGT 2.12.: Cloudflare-Regel „Interne Dateien sperren“ (Security rules, Block): `.md`, `.sql`, `/scripts/`, `/supabase/`, `/workers/`, `/.claude/`, `.mcp.json`, `.env.backup.example`, `package.json`, `.gitignore`, `.gitattributes` → 403. Website, `/e/`, `.well-known`, robots, sitemap, manifest geprüft (200). **Neue interne Ordner/Dateitypen künftig dort ergänzen.**
+- Entscheidung Frank 2.12.: Repo **bleibt vorerst öffentlich** (kein GitHub Pro). Privat erst mit Umzug auf Cloudflare Pages (A4, mit Yuri). Achtung: privat im Gratis-Tarif = Website offline; privat zählt die stündliche Render-Action gegen das Actions-Kontingent (~1.500 von ~2.000 Min./Monat).
 - [ ] Als Nächstes vorgesehen (Freigabe einzeln): A2 (Schutz vor Schadcode in Eventtexten), A5, A9, B6.
 - [ ] Entscheidung Frank: **A4** – Umzug auf Cloudflare Pages + privates Repo (davon hängen B5, D, E2 ab).
 - Zurückgestellt: B1 (Adressen umbenennen, wegen Meta/Google Play). Fehlt noch: Datei `GoMarcha_CLAUDE-md_Vorschlag.md` von Yuri.
