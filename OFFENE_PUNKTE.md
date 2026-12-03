@@ -12,6 +12,11 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). Offen: Plakat sagt „desde las 21H“, im Event steht 21:30 → Frank entscheidet, ob auf 21:00 ändern.
 
+## ✅ 3.12.2026: Kein Preis = Gratis (Entscheidung Frank, LIVE)
+Website (`app.js` `formatPrice`/`isFreePrice`, Cache v26): Event ohne Preis zeigt „Gratis“/„Eintritt frei“ statt „Preis auf Anfrage“. Steht ein Preis drin, wird er angezeigt.
+- [ ] Achtung: betrifft ca. 160 kommende Events. Wahrscheinlich mit Eintritt, aber ohne Preis eingetragen: La Sala Puerto Banús (30), Clarence Jazz Club (11), Sala Pihama (11), La Cochera Cabaret (10), Sala La Trinchera (9), Sala París 15 (7), Louie Louie (7), Plaza de Toros Fuengirola (5), Premiere Club (4). Frank entscheidet: Preise nachtragen (Claude kann das recherchieren) oder so lassen.
+- Nicht geändert: Social-Media-Texte und Link-Vorschau (zeigen keinen „Preis auf Anfrage“-Text).
+
 ## 🔒 Prüfbericht Yuri (Able & Baker) vom 2.12.2026
 
 Bericht mit Freigabeliste A1–E2 (Sicherheit, Ordnung, Design, SEO). Stellungnahme an Yuri als PDF erstellt (2.12.).
