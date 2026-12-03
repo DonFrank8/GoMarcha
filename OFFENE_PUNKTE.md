@@ -10,6 +10,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 3. **Bild Event 136** (Facebook-Screenshot) durch Original-Plakat ersetzen.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
+6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). Offen: Plakat sagt „desde las 21H“, im Event steht 21:30 → Frank entscheidet, ob auf 21:00 ändern.
 
 ## 🔒 Prüfbericht Yuri (Able & Baker) vom 2.12.2026
 
