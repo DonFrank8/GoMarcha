@@ -4998,8 +4998,8 @@ function formatDateTime(event) {
 }
 
 function formatPrice(priceText) {
-  // Kein Preis angegeben ist NICHT gratis (sonst stehen Events mit Eintritt als kostenlos da).
-  if (!String(priceText || "").trim()) return t("price_on_request");
+  // Entscheidung Frank (3.12.2026): Kein Preis angegeben = gratis.
+  if (!String(priceText || "").trim()) return t("details_free");
   const normalized = String(priceText).trim().toLowerCase();
   if (normalized === "free" || normalized === "0" || normalized === "0 eur") return t("details_free");
   return String(priceText);
@@ -7530,7 +7530,9 @@ function formatCardWhen(event) {
 
 function isFreePrice(priceText) {
   const normalized = String(priceText || "").trim().toLowerCase();
-  return Boolean(normalized) && ["free", "0", "0 eur", "0 €", "0€", "gratis", "eintritt frei", "free entry", "entrada gratuita", "entrada libre"].includes(normalized);
+  // Kein Preis angegeben = gratis (Entscheidung Frank, 3.12.2026).
+  if (!normalized) return true;
+  return ["free", "0", "0 eur", "0 €", "0€", "gratis", "eintritt frei", "free entry", "entrada gratuita", "entrada libre"].includes(normalized);
 }
 
 // Handy: Event-Details als Vollbild über der Liste; Desktop: wie bisher im Panel neben der Karte.
