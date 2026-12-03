@@ -14,7 +14,8 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## ✅ 3.12.2026: Kein Preis = Gratis (Entscheidung Frank, LIVE)
 Website (`app.js` `formatPrice`/`isFreePrice`, Cache v26): Event ohne Preis zeigt „Gratis“/„Eintritt frei“ statt „Preis auf Anfrage“. Steht ein Preis drin, wird er angezeigt.
-- [ ] Achtung: betrifft ca. 160 kommende Events. Wahrscheinlich mit Eintritt, aber ohne Preis eingetragen: La Sala Puerto Banús (30), Clarence Jazz Club (11), Sala Pihama (11), La Cochera Cabaret (10), Sala La Trinchera (9), Sala París 15 (7), Louie Louie (7), Plaza de Toros Fuengirola (5), Premiere Club (4). Frank entscheidet: Preise nachtragen (Claude kann das recherchieren) oder so lassen.
+- 3.12.: Preise nachgetragen (46 Events): Clarence Jazz Club (laut deren Website), Cochera, Trinchera, París 15, Louie Louie, Plaza de Toros – gefundene Preise bzw. „Precio a consultar“, wo sicher Eintritt, aber Preis nicht gefunden. Clarence Carlos Sarduy (#316) „20–30 €“ teils geschätzt.
+- Bewusst gratis gelassen (Bar-Livemusik, vermutlich wirklich frei): La Sala Puerto Banús, Sala Pihama, Premiere Club, Clarence Sa „Hot Nasho“ (#322, unklar). Bei Zweifel Preis im Admin nachtragen.
 - Nicht geändert: Social-Media-Texte und Link-Vorschau (zeigen keinen „Preis auf Anfrage“-Text).
 
 ## 🔒 Prüfbericht Yuri (Able & Baker) vom 2.12.2026
