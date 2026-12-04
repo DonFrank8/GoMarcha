@@ -93,6 +93,17 @@
     if (c.paid_until && c.paid_until >= todayYmd()) return { key: "active", label: `Aktiv bis ${de(c.paid_until)}` };
     return { key: "inactive", label: c.paid_until ? `Inaktiv – bezahlt bis ${de(c.paid_until)}` : "Inaktiv – noch keine Zahlung" };
   }
+  function billingLine(c) {
+    const place = [c.postal_code, c.city].filter(Boolean).join(" ");
+    const parts = [c.legal_name, c.tax_id ? `CIF/NIF ${c.tax_id}` : "", c.address, place, c.province,
+      c.country && c.country !== "España" ? c.country : ""].filter(Boolean);
+    return parts.length ? parts.join(" · ") : "– (noch keine Rechnungsdaten)";
+  }
+  const vatOn = (c) => c.vat_mode === "standard";
+  const vatRateOf = (c) => (vatOn(c) ? Number(c.vat_rate ?? 21) : 0);
+  const vatLabel = (c) => (vatOn(c) ? `mit IVA ${Number(c.vat_rate ?? 21).toLocaleString("de-DE")} %` : "ohne IVA");
+  const round2 = (n) => Math.round(Number(n || 0) * 100) / 100;
+
   const kitLink = (c) => `${SITE}/kit.html?k=${encodeURIComponent(c.kit_token)}`;
 
   // ── Texte (feste Vorlagen, keine KI) ─────────────────────────────────────────
@@ -218,7 +229,7 @@
     const active = data.clients.filter((c) => statusOf(c).key === "active");
     const monthly = active.reduce((s, c) => s + Number(c.monthly_price || 0), 0);
     list.append(el("p", { class: "card__intro", text:
-      `${data.clients.length} Kunden · ${active.length} aktiv · ${eur(monthly)} pro Monat (aktive Kunden, ohne IVA)` }));
+      `${data.clients.length} Kunden · ${active.length} aktiv · ${eur(monthly)} pro Monat netto (aktive Kunden)` }));
 
     if (!data.clients.length) {
       list.append(el("p", { class: "card__intro", text: "Noch keine Kunden. Mit „➕ Neuer Kunde“ anlegen." }));
@@ -242,6 +253,8 @@
       el("dt", { text: "Kontakt" }), el("dd", { text: c.contact_name || "–" }),
       el("dt", { text: "WhatsApp" }), el("dd", {}, [wa ? el("a", { href: `https://wa.me/${wa}`, target: "_blank", rel: "noopener", text: `+${wa}` }) : "–"]),
       el("dt", { text: "E-Mail" }), el("dd", { text: c.email || "–" }),
+      el("dt", { text: "Rechnung an" }), el("dd", { text: billingLine(c) }),
+      el("dt", { text: "IVA" }), el("dd", { text: vatLabel(c) }),
       el("dt", { text: "Events von" }), el("dd", { text: [c.venue_instagram ? `@${c.venue_instagram}` : "", c.location_match ? `„${c.location_match}“` : ""].filter(Boolean).join(" oder ") || "– (nichts eingetragen)" }),
       el("dt", { text: "Paket-Link" }), el("dd", {}, [el("a", { href: kitLink(c), target: "_blank", rel: "noopener", text: "Paket-Seite öffnen" })])
     ]);
@@ -300,8 +313,21 @@
       field("Ansprechpartner", input("contact_name", v.contact_name, { maxlength: "120", placeholder: "Alejandro" })),
       field("WhatsApp (mit Ländervorwahl, nur Ziffern)", input("whatsapp", v.whatsapp, { inputmode: "numeric", maxlength: "15", placeholder: "34600123456" })),
       field("E-Mail", input("email", v.email, { type: "email", maxlength: "200" })),
+      field("Firmenname / Razón social", input("legal_name", v.legal_name, { maxlength: "200", placeholder: "z. B. Lolas Fuengirola S.L." })),
+      field("CIF / NIF / NIE", input("tax_id", v.tax_id, { maxlength: "12", placeholder: "B12345678" })),
+      field("Adresse (Straße, Nr.)", input("address", v.address, { maxlength: "200", placeholder: "Av. Condes de San Isidro 22" })),
+      field("PLZ", input("postal_code", v.postal_code, { maxlength: "12", placeholder: "29640" })),
+      field("Ort", input("city", v.city, { maxlength: "80", placeholder: "Fuengirola" })),
+      field("Provinz", input("province", v.province, { maxlength: "80", placeholder: "Málaga" })),
+      field("Land", input("country", v.country || "España", { maxlength: "60" })),
+      field("IVA", (() => {
+        const sel = el("select", { name: "vat_mode", class: "mc-input" }, [
+          el("option", { value: "none", text: "ohne IVA" }), el("option", { value: "standard", text: "mit IVA" })]);
+        sel.value = v.vat_mode || "none"; return sel;
+      })()),
+      field("IVA-Satz (%)", input("vat_rate", v.vat_rate ?? 21, { type: "number", min: "0", max: "30", step: "0.01" })),
       field("Paket / Plan", input("plan_name", v.plan_name, { maxlength: "120", placeholder: "Pack mensual – hasta 20 flyers" })),
-      field("Preis pro Monat (€)", input("monthly_price", v.monthly_price, { type: "number", min: "0", step: "0.01" })),
+      field("Preis pro Monat netto (€)", input("monthly_price", v.monthly_price, { type: "number", min: "0", step: "0.01" })),
       field("Interne Notiz", el("textarea", { name: "notes", class: "mc-input", rows: "2", maxlength: "2000" }))
     );
     f.querySelector("[name=notes]").value = v.notes || "";
@@ -319,6 +345,12 @@
         location_match: s("location_match"), contact_name: s("contact_name"),
         whatsapp: s("whatsapp") ? s("whatsapp").replace(/\D/g, "").replace(/^00/, "") : null,
         email: s("email"), plan_name: s("plan_name"),
+        legal_name: s("legal_name"),
+        tax_id: s("tax_id") ? s("tax_id").replace(/[\s.-]/g, "").toUpperCase() : null,
+        address: s("address"), postal_code: s("postal_code"), city: s("city"), province: s("province"),
+        country: s("country") || "España",
+        vat_mode: s("vat_mode") === "standard" ? "standard" : "none",
+        vat_rate: s("vat_rate") === null ? 21 : Number(s("vat_rate")),
         monthly_price: s("monthly_price") === null ? null : Number(s("monthly_price")),
         notes: s("notes"), updated_at: new Date().toISOString()
       };
@@ -345,11 +377,23 @@
     const fromI = input("period_from", from, { type: "date", required: "required" });
     const toI = input("period_to", addMonthsMinusDay(from, 1), { type: "date", required: "required" });
     fromI.addEventListener("change", () => { if (fromI.value) toI.value = addMonthsMinusDay(fromI.value, 1); });
+    const amountI = input("amount", c.monthly_price ?? "", { type: "number", min: "0", step: "0.01", required: "required" });
+    const rateI = input("vat_rate", vatRateOf(c), { type: "number", min: "0", max: "30", step: "0.01" });
+    const totalLine = el("p", { class: "mc-muted" });
+    const calc = () => {
+      const net = round2(amountI.value); const vat = round2(net * Number(rateI.value || 0) / 100);
+      totalLine.textContent = `IVA ${eur(vat)} · Gesamt ${eur(net + vat)}`;
+      return { net, vat, rate: Number(rateI.value || 0) };
+    };
+    amountI.addEventListener("input", calc); rateI.addEventListener("input", calc);
+    calc();
     const method = el("select", { name: "method", class: "mc-input" },
       Object.entries(METHODS).map(([k, label]) => el("option", { value: k, text: label })));
     f.append(
-      el("p", { class: "card__intro", text: `Zahlung von „${c.name}“ bestätigen. Der Kunde ist dann bis zum Ende des Zeitraums aktiv. Beträge ohne IVA.` }),
-      field("Betrag (€) *", input("amount", c.monthly_price ?? "", { type: "number", min: "0", step: "0.01", required: "required" })),
+      el("p", { class: "card__intro", text: `Zahlung von „${c.name}“ bestätigen (${vatLabel(c)}). Der Kunde ist dann bis zum Ende des Zeitraums aktiv.` }),
+      field("Betrag netto (€) *", amountI),
+      field("IVA-Satz (%)", rateI),
+      totalLine,
       field("Bezahlt am", input("paid_on", today, { type: "date", required: "required" })),
       field("Gilt von", fromI), field("bis", toI),
       field("Zahlungsart", method),
@@ -363,7 +407,7 @@
       e.preventDefault();
       const fd = new FormData(f);
       const row = {
-        client_id: c.id, amount: Number(fd.get("amount")), paid_on: fd.get("paid_on"),
+        client_id: c.id, amount: calc().net, vat_rate: calc().rate, vat_amount: calc().vat, paid_on: fd.get("paid_on"),
         period_from: fd.get("period_from"), period_to: fd.get("period_to"), method: fd.get("method"),
         note: String(fd.get("note") || "").trim() || null
       };
@@ -374,7 +418,7 @@
         if (error) throw error;
         open.form = null;
         await fetchAll(); render();
-        feedback(`Zahlung ${eur(row.amount)} gespeichert – „${c.name}“ ist aktiv bis ${de(row.period_to)}.`, "success");
+        feedback(`Zahlung ${eur(row.amount + row.vat_amount)} gespeichert – „${c.name}“ ist aktiv bis ${de(row.period_to)}.`, "success");
       } catch (error) {
         feedback(`Zahlung speichern fehlgeschlagen: ${error?.message || error}`, "error");
         save.disabled = false;
@@ -523,7 +567,7 @@
   function paymentsSection(c) {
     const pays = data.payments.filter((p) => p.client_id === c.id);
     const box = el("details", { class: "mc-section" }, [
-      el("summary", { class: "mc-h", text: `💶 Zahlungen (${pays.length}) · gesamt ${eur(pays.reduce((s, p) => s + Number(p.amount || 0), 0))}` })
+      el("summary", { class: "mc-h", text: `💶 Zahlungen (${pays.length}) · gesamt ${eur(pays.reduce((s, p) => s + Number(p.amount || 0), 0))} netto` })
     ]);
     if (!pays.length) box.append(el("p", { class: "mc-muted", text: "Noch keine Zahlung." }));
     pays.forEach((p) => {
@@ -533,7 +577,7 @@
         void removeRow("marcha_client_payments", p.id, del, "Zahlung gelöscht.");
       });
       box.append(el("div", { class: "mc-row" }, [
-        el("span", { class: "mc-row__main", text: `${de(p.paid_on)} · ${eur(p.amount)} · ${METHODS[p.method] || p.method} · für ${de(p.period_from)} – ${de(p.period_to)}${p.note ? ` · ${p.note}` : ""}` }),
+        el("span", { class: "mc-row__main", text: `${de(p.paid_on)} · ${eur(p.amount)} netto${Number(p.vat_amount) ? ` + IVA ${eur(p.vat_amount)} = ${eur(p.total)}` : " (ohne IVA)"} · ${METHODS[p.method] || p.method} · für ${de(p.period_from)} – ${de(p.period_to)}${p.note ? ` · ${p.note}` : ""}` }),
         del
       ]));
     });
@@ -588,7 +632,7 @@
     .mc-row__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .mc-row__actions .button { min-height: 38px; }
     .mc-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 12px 0; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.22); }
-    .mc-form > p, .mc-form > .admin-org-card__actions { grid-column: 1 / -1; margin: 0; }
+    .mc-form > p.card__intro, .mc-form > .admin-org-card__actions { grid-column: 1 / -1; margin: 0; }
     .mc-form--wide { grid-template-columns: 1fr; }
     .mc-field { display: grid; gap: 4px; font-size: .85rem; }
     .mc-field > span { opacity: .75; }
