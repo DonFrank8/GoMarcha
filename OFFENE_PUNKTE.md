@@ -58,9 +58,12 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Branch `claude/optimistic-hawking-84j5aq` (Commit `0c3da21`) in `main` übernehmen freigeben, damit Repo = Live-Stand.
 - [ ] Frank: Sollen Serien-Termine auffüllen dürfen, wenn es sonst sehr wenige Events sind (z. B. bis 5 statt 3)? Betrifft Wochen wie W51 Mo.
 
-## 💼 4.12.2026: Bezahlkunden – Kunden, Zahlungen, Paket-Seite (Plan freigegeben)
-- **Gebaut auf Branch `claude/determined-bardeen-vut7xj` (noch nicht live):** Admin-Bereich „Kunden“ (`admin-clients.js`): Kunde anlegen, 💶 Zahlung bestätigen → aktiv bis Ende Zeitraum (ohne IVA, Autónomo in Klärung), Pakete (Post + Story + Text ES/EN) aus passenden Events, 📤 per WhatsApp senden. Kunden-Seite `kit.html?k=<geheimer Schlüssel>` (Spanisch, „Hecho por Marcha“).
-- **Offen:** (1) Frank: SQL #36 `supabase-kunden-pakete.sql` freigeben/ausführen. (2) Danach live schalten (main) + Lola's als ersten Kunden anlegen, Story-Bilder nach `assets/flyers/`. (3) Schritt 2 Buchhaltung (Ausgaben, Gewinn pro Monat, Export für Gestor) – Plan vorgelegt, wartet auf Freigabe.
+## 💼 4.12.2026: Bezahlkunden – Kunden, Zahlungen, Paket-Seite (LIVE seit 4.12.)
+- **Live (main, SQL #36 ausgeführt):** Admin-Bereich „Kunden“ (`admin-clients.js`): Kunde anlegen, 💶 Zahlung bestätigen → aktiv bis Ende Zeitraum (ohne IVA, Autónomo in Klärung), Pakete (Post + Story + Text ES/EN) aus passenden Events, 📤 per WhatsApp senden. Kunden-Seite `kit.html?k=<geheimer Schlüssel>` (Spanisch, „Hecho por Marcha“).
+- **Erledigt:** Lola's Bar als erster Kunde angelegt, Pakete José Molina (4.12.) + Zayas (7.12.) mit Post, Story und Text ES/EN. Lola's bleibt **inaktiv**, bis die erste Zahlung bestätigt ist.
+- [ ] Frank: Admin → Kunden → Lola's → ✏️ Kontakt- und Rechnungsdaten ergänzen, 💶 Zahlung bestätigen, dann 📤 Senden.
+- [ ] Frank: Angebot für Lola's entscheiden (Preis, Absenderdaten) → dann Angebot als PDF (ES) + WhatsApp-Text.
+- [ ] Frank: Schritt 2 Buchhaltung (Ausgaben, Gewinn pro Monat, Export für Gestor) – Plan vorgelegt, wartet auf Freigabe.
 - **Feste Regel (Frank 4.12.):** Für Bezahlkunden darf Claude nach Flyer-Freigabe Bilder ablegen, Event + Paket anlegen ohne Rückfrage. „Senden“ macht immer Frank.
 
 ## 💶 2.12.2026: Lola's Bar (Fuengirola) – erster zahlender Kunde? (Frank trifft Alejandro, Besitzer)
