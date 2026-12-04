@@ -4,6 +4,8 @@
  * 4.12.2026: Paket-Seite (SQL #36)
  * 4.12.2026: Stufe A (SQL #37) – „Por publicar“ (was laut Plan ansteht), „✓ Hecho“,
  *            „Publicados“ (zum Wiederholen), „Mi plan“ (Kunde stellt seine Posting-Zeiten ein).
+ * 4.12.2026: Oberfläche in Spanisch / Englisch / Deutsch. Startsprache aus der Handy-Einstellung,
+ *            Umschalter oben, Wahl wird auf dem Gerät gemerkt. Post-Texte bleiben ES/EN.
  *
  * Alles läuft über die öffentlichen Funktionen marcha_client_kit / _kit_mark / _set_plan,
  * die nur mit dem geheimen Schlüssel genau dieses Kunden funktionieren.
@@ -13,10 +15,134 @@
 
   const SUPABASE_URL = "https://dwyhpirtbjfmohcnhdak.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable__H_WNdy1NIfoQbQfyNILKQ_Qb8wQfgn";
-  const ES_DAY = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-  const ES_MON = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const DEFAULT_PLAN = [{ kind: "post", days_before: 3, time: "12:00" }, { kind: "story", days_before: 0, time: "13:00" }];
   const KIND = { post: "Post", story: "Story" };
+  const LANG_KEY = "marcha_kit_lang";
+  const LOCALE = { es: "es-ES", en: "en-GB", de: "de-DE" };
+
+  // ── Texte ──────────────────────────────────────────────────────────────────
+  const I18N = {
+    es: {
+      title: "Tus flyers", titleName: "Tus flyers · {name}",
+      sub: "Listos para publicar en Instagram, Facebook y WhatsApp.",
+      helpSummary: "¿Cómo publicar? (1 minuto)",
+      help: [
+        "En <strong>Por publicar</strong> ves lo que toca hoy y los próximos días.",
+        "Pulsa <strong>📲 Publicar ahora</strong> y elige Instagram, Facebook o WhatsApp. El texto del post ya está copiado: pégalo en el pie de foto. En el ordenador: <strong>Guardar</strong> y súbelo tú.",
+        "Pulsa <strong>✓ Hecho</strong>. Lo encontrarás en <strong>Publicados</strong> para repetirlo cuando quieras.",
+        "En <strong>Mi plan</strong> eliges cuándo quieres publicar (por ejemplo 3 días antes y el mismo día)."
+      ],
+      tabTodo: "Por publicar", tabDone: "Publicados", tabPlan: "⚙️ Mi plan", madeBy: "Hecho por",
+      loading: "Cargando…",
+      invalid: "Este enlace no es válido. Pide uno nuevo a Marcha.",
+      paused: "Tu paquete está en pausa en este momento. Escríbenos y lo activamos. 🙂",
+      loadFail: "No se pudo cargar. Comprueba tu conexión e inténtalo de nuevo.",
+      copied: "Texto copiado ✓", copyPrompt: "Copia el texto:", saved: "Imagen guardada ✓",
+      holdToSave: "Mantén pulsada la imagen para guardarla", copiedPaste: "Texto copiado ✓ – pégalo en Instagram",
+      tapAgain: "Pulsa «Publicar» otra vez", shareFail: "No se pudo compartir – usa Guardar",
+      captionSummary: "Texto para el post", copyText: "📋 Copiar texto",
+      late: "⏰ Atrasado – publícalo cuanto antes", today: "📣 Hoy", tomorrow: "Mañana", later: "Próximamente", any: "Cuando quieras",
+      markedDone: "¡Hecho! ✓ Lo tienes en «Publicados»", markedUndo: "Vuelve a estar en «Por publicar»",
+      saveFail: "No se pudo guardar. Inténtalo de nuevo.",
+      postNow: "📲 Publicar ahora", save: "Guardar", done: "✓ Hecho", postAgain: "📲 Publicar otra vez", undo: "Deshacer",
+      when: "Publicar: {d}", whenToday: "hoy", whenAny: "Publicar cuando quieras", event: "Evento: {d}", wasOn: "Fue el {d}",
+      allDone: "¡Todo publicado! 🎉 Cuando haya flyers nuevos te avisamos por WhatsApp.",
+      noneYet: "Todavía no hay flyers nuevos. Te avisamos por WhatsApp en cuanto estén listos. 🎶",
+      doneEmpty: "Aquí aparecerán los flyers que marques con «✓ Hecho», para repetirlos cuando quieras.",
+      postedLine: "✓ {slot} publicado el {d} · ",
+      sameDay: "el mismo día", oneDay: "1 día antes", nDays: "{n} días antes",
+      planTitle: "¿Cuándo quieres publicar?",
+      planSub: "Cada flyer aparece en «Por publicar» el día que toca. Puedes añadir varias publicaciones por evento.",
+      type: "Tipo", day: "Día", time: "Hora", remove: "Quitar",
+      addRow: "➕ Añadir publicación", savePlan: "Guardar mi plan",
+      resetPlan: "Volver al plan recomendado (post 3 días antes, story el mismo día)",
+      needTime: "Pon una hora en cada fila", dupRows: "Hay dos filas iguales (mismo tipo y día)", planSaved: "Plan guardado ✓"
+    },
+    en: {
+      title: "Your flyers", titleName: "Your flyers · {name}",
+      sub: "Ready to post on Instagram, Facebook and WhatsApp.",
+      helpSummary: "How to post (1 minute)",
+      help: [
+        "<strong>To post</strong> shows what's due today and in the next days.",
+        "Tap <strong>📲 Post now</strong> and choose Instagram, Facebook or WhatsApp. The post text is already copied: paste it as the caption. On a computer: <strong>Save</strong> and upload it yourself.",
+        "Tap <strong>✓ Done</strong>. You'll find it under <strong>Posted</strong> to repeat it whenever you like.",
+        "In <strong>My plan</strong> you choose when you want to post (for example 3 days before and on the day)."
+      ],
+      tabTodo: "To post", tabDone: "Posted", tabPlan: "⚙️ My plan", madeBy: "Made by",
+      loading: "Loading…",
+      invalid: "This link isn't valid. Ask Marcha for a new one.",
+      paused: "Your package is paused at the moment. Message us and we'll switch it back on. 🙂",
+      loadFail: "Couldn't load. Check your connection and try again.",
+      copied: "Text copied ✓", copyPrompt: "Copy the text:", saved: "Image saved ✓",
+      holdToSave: "Press and hold the image to save it", copiedPaste: "Text copied ✓ – paste it in Instagram",
+      tapAgain: "Tap «Post» again", shareFail: "Couldn't share – use Save",
+      captionSummary: "Text for the post", copyText: "📋 Copy text",
+      late: "⏰ Overdue – post it as soon as you can", today: "📣 Today", tomorrow: "Tomorrow", later: "Coming up", any: "Whenever you like",
+      markedDone: "Done! ✓ You'll find it under «Posted»", markedUndo: "Back under «To post»",
+      saveFail: "Couldn't save. Please try again.",
+      postNow: "📲 Post now", save: "Save", done: "✓ Done", postAgain: "📲 Post again", undo: "Undo",
+      when: "Post: {d}", whenToday: "today", whenAny: "Post whenever you like", event: "Event: {d}", wasOn: "Was on {d}",
+      allDone: "All posted! 🎉 We'll message you on WhatsApp when there are new flyers.",
+      noneYet: "No new flyers yet. We'll message you on WhatsApp as soon as they're ready. 🎶",
+      doneEmpty: "Flyers you mark with «✓ Done» will appear here, so you can repeat them whenever you like.",
+      postedLine: "✓ {slot} posted on {d} · ",
+      sameDay: "on the day", oneDay: "1 day before", nDays: "{n} days before",
+      planTitle: "When do you want to post?",
+      planSub: "Each flyer shows up under «To post» on the right day. You can add several posts per event.",
+      type: "Type", day: "Day", time: "Time", remove: "Remove",
+      addRow: "➕ Add a post", savePlan: "Save my plan",
+      resetPlan: "Back to the recommended plan (post 3 days before, story on the day)",
+      needTime: "Add a time to every row", dupRows: "Two rows are the same (same type and day)", planSaved: "Plan saved ✓"
+    },
+    de: {
+      title: "Deine Flyer", titleName: "Deine Flyer · {name}",
+      sub: "Fertig zum Posten auf Instagram, Facebook und WhatsApp.",
+      helpSummary: "So postest du (1 Minute)",
+      help: [
+        "Unter <strong>Zu posten</strong> siehst du, was heute und in den nächsten Tagen ansteht.",
+        "Tippe auf <strong>📲 Jetzt posten</strong> und wähle Instagram, Facebook oder WhatsApp. Der Text ist schon kopiert: einfach als Bildtext einfügen. Am Computer: <strong>Speichern</strong> und selbst hochladen.",
+        "Tippe auf <strong>✓ Erledigt</strong>. Du findest es dann unter <strong>Gepostet</strong> und kannst es jederzeit wiederholen.",
+        "Unter <strong>Mein Plan</strong> stellst du ein, wann du posten willst (z. B. 3 Tage vorher und am Eventtag)."
+      ],
+      tabTodo: "Zu posten", tabDone: "Gepostet", tabPlan: "⚙️ Mein Plan", madeBy: "Erstellt von",
+      loading: "Lädt…",
+      invalid: "Dieser Link ist nicht gültig. Bitte Marcha um einen neuen.",
+      paused: "Dein Paket ist gerade pausiert. Schreib uns, dann schalten wir es wieder frei. 🙂",
+      loadFail: "Laden hat nicht geklappt. Prüfe deine Verbindung und versuche es nochmal.",
+      copied: "Text kopiert ✓", copyPrompt: "Text kopieren:", saved: "Bild gespeichert ✓",
+      holdToSave: "Bild gedrückt halten, um es zu speichern", copiedPaste: "Text kopiert ✓ – in Instagram einfügen",
+      tapAgain: "Tippe nochmal auf „Posten“", shareFail: "Teilen ging nicht – nutze Speichern",
+      captionSummary: "Text für den Post", copyText: "📋 Text kopieren",
+      late: "⏰ Überfällig – bitte bald posten", today: "📣 Heute", tomorrow: "Morgen", later: "Demnächst", any: "Wann du willst",
+      markedDone: "Erledigt! ✓ Du findest es unter „Gepostet“", markedUndo: "Wieder unter „Zu posten“",
+      saveFail: "Speichern hat nicht geklappt. Bitte nochmal versuchen.",
+      postNow: "📲 Jetzt posten", save: "Speichern", done: "✓ Erledigt", postAgain: "📲 Nochmal posten", undo: "Rückgängig",
+      when: "Posten: {d}", whenToday: "heute", whenAny: "Posten, wann du willst", event: "Event: {d}", wasOn: "War am {d}",
+      allDone: "Alles gepostet! 🎉 Sobald es neue Flyer gibt, melden wir uns per WhatsApp.",
+      noneYet: "Noch keine neuen Flyer. Wir melden uns per WhatsApp, sobald sie fertig sind. 🎶",
+      doneEmpty: "Hier erscheinen die Flyer, die du mit „✓ Erledigt“ abhakst – zum Wiederholen, wann du willst.",
+      postedLine: "✓ {slot} gepostet am {d} · ",
+      sameDay: "am Eventtag", oneDay: "1 Tag vorher", nDays: "{n} Tage vorher",
+      planTitle: "Wann möchtest du posten?",
+      planSub: "Jeder Flyer erscheint am passenden Tag unter „Zu posten“. Du kannst mehrere Postings pro Event anlegen.",
+      type: "Art", day: "Tag", time: "Uhrzeit", remove: "Entfernen",
+      addRow: "➕ Posting hinzufügen", savePlan: "Plan speichern",
+      resetPlan: "Zurück zum empfohlenen Plan (Post 3 Tage vorher, Story am Eventtag)",
+      needTime: "Bitte in jeder Zeile eine Uhrzeit eintragen", dupRows: "Zwei Zeilen sind gleich (gleiche Art und gleicher Tag)", planSaved: "Plan gespeichert ✓"
+    }
+  };
+
+  function detectLang() {
+    try { const s = localStorage.getItem(LANG_KEY); if (I18N[s]) return s; } catch (_e) { /* egal */ }
+    const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]);
+    for (const p of prefs) { const code = String(p || "").slice(0, 2).toLowerCase(); if (I18N[code]) return code; }
+    return "es";
+  }
+  let LANG = detectLang();
+  function t(key, params) {
+    const s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.es[key] ?? key;
+    return typeof s === "string" ? s.replace(/\{(\w+)\}/g, (_m, k) => (params && params[k] !== undefined ? params[k] : "")) : s;
+  }
 
   const $ = (id) => document.getElementById(id);
   const list = $("list");
@@ -24,6 +150,8 @@
   let token = "";
   let data = null;
   let tab = "todo";
+  let clientName = "";
+  let lastState = "loading";
 
   function el(tag, attrs, children) {
     const n = document.createElement(tag);
@@ -37,12 +165,38 @@
 
   let toastTimer = null;
   function toast(text) {
-    const t = $("toast");
-    t.textContent = text; t.classList.add("show");
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    const tEl = $("toast");
+    tEl.textContent = text; tEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => tEl.classList.remove("show"), 2600);
   }
 
-  function state(text) { $("tabs").hidden = true; list.textContent = ""; list.append(el("p", { class: "state", text })); }
+  function state(key) {
+    lastState = key;
+    $("tabs").hidden = true; list.textContent = ""; list.append(el("p", { class: "state", text: t(key) }));
+  }
+
+  // Feste Texte der Seite (Titel, Hilfe, Reiter, Fußzeile) + Sprach-Umschalter
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    $("title").textContent = clientName ? t("titleName", { name: clientName }) : t("title");
+    document.title = `${clientName ? t("titleName", { name: clientName }) : t("title")} · Marcha`;
+    $("subtitle").textContent = t("sub");
+    $("helpSummary").textContent = t("helpSummary");
+    const ol = $("helpList");
+    ol.textContent = "";
+    t("help").forEach((html) => { const li = document.createElement("li"); li.innerHTML = html; ol.append(li); }); // feste Texte oben
+    $("madeBy").textContent = t("madeBy");
+    $("tabs").querySelector("[data-tab=plan]").textContent = t("tabPlan");
+    $("langbar").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
+  }
+
+  function setLang(code) {
+    if (!I18N[code] || code === LANG) return;
+    LANG = code;
+    try { localStorage.setItem(LANG_KEY, code); } catch (_e) { /* egal */ }
+    applyStatic();
+    if (data) render(); else state(lastState);
+  }
 
   // ── Datum ──────────────────────────────────────────────────────────────────
   function parseYmd(ymd) {
@@ -50,20 +204,18 @@
     return y ? new Date(Date.UTC(y, m - 1, d)) : null;
   }
   function addDays(ymd, n) { const d = parseYmd(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
-  function dateEs(ymd, time) {
+  function fmt(date, opts) { return new Intl.DateTimeFormat(LOCALE[LANG], Object.assign({ timeZone: "UTC" }, opts)).format(date); }
+  function dateLong(ymd, time) {
     const dt = parseYmd(ymd);
     if (!dt) return "";
-    const day = ES_DAY[dt.getUTCDay()];
-    return `${day[0].toUpperCase()}${day.slice(1)} ${dt.getUTCDate()} de ${ES_MON[dt.getUTCMonth()]}${time ? ` · ${time}` : ""}`;
+    const s = fmt(dt, { weekday: "long", day: "numeric", month: "long" });
+    return `${s[0].toUpperCase()}${s.slice(1)}${time ? ` · ${time}` : ""}`;
   }
-  function shortEs(ymd) {
-    const dt = parseYmd(ymd);
-    return dt ? `${ES_DAY[dt.getUTCDay()].slice(0, 3)} ${dt.getUTCDate()} ${ES_MON[dt.getUTCMonth()].slice(0, 3)}` : "";
-  }
-  function dayLabel(n) { return n === 0 ? "el mismo día" : n === 1 ? "1 día antes" : `${n} días antes`; }
+  function dateShort(ymd) { const dt = parseYmd(ymd); return dt ? fmt(dt, { weekday: "short", day: "numeric", month: "short" }) : ""; }
+  function dayLabel(n) { return n === 0 ? t("sameDay") : n === 1 ? t("oneDay") : t("nDays", { n }); }
   function postedOn(iso) {
     const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short" });
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(LOCALE[LANG], { timeZone: "Europe/Madrid", day: "numeric", month: "short" });
   }
 
   // ── Bilder teilen / speichern ──────────────────────────────────────────────
@@ -94,10 +246,10 @@
   async function copyText(text, silent) {
     try {
       await navigator.clipboard.writeText(text);
-      if (!silent) toast("Texto copiado ✓");
+      if (!silent) toast(t("copied"));
       return true;
     } catch (_e) {
-      if (!silent) window.prompt("Copia el texto:", text);
+      if (!silent) window.prompt(t("copyPrompt"), text);
       return false;
     }
   }
@@ -109,10 +261,10 @@
       const a = el("a", { href: URL.createObjectURL(file), download: file.name });
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast("Imagen guardada ✓");
+      toast(t("saved"));
     } catch (_e) {
       window.open(url, "_blank", "noopener");
-      toast("Mantén pulsada la imagen para guardarla");
+      toast(t("holdToSave"));
     } finally { button.disabled = false; }
   }
 
@@ -122,18 +274,18 @@
       const copied = kind === "post" && caption ? await copyText(caption, true) : false;
       const file = await getFile(item, kind, url);
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        if (copied) toast("Texto copiado ✓ – pégalo en Instagram");
+        if (copied) toast(t("copiedPaste"));
         await navigator.share({ files: [file] });
       } else {
         await save(item, kind, url, button);
       }
     } catch (e) {
-      if (e && e.name === "NotAllowedError") toast("Pulsa «Publicar» otra vez");
-      else if (e && e.name !== "AbortError") toast("No se pudo compartir – usa Guardar");
+      if (e && e.name === "NotAllowedError") toast(t("tapAgain"));
+      else if (e && e.name !== "AbortError") toast(t("shareFail"));
     } finally { button.disabled = false; }
   }
 
-  // Text mit Sprachwahl (ES/EN) + Kopieren; getLang/setLang teilen die Wahl mit den Knöpfen
+  // Post-Text mit Wahl Español/English + Kopieren (die Texte selbst gibt es nur ES/EN)
   function captionBlock(item, ref) {
     if (!item.caption_es && !item.caption_en) return null;
     const pre = el("pre", { text: ref.get() });
@@ -148,12 +300,12 @@
       tabs.append(b);
     };
     mk("es", "Español"); mk("en", "English");
-    const copyBtn = el("button", { type: "button", class: "ghost", text: "📋 Copiar texto" });
+    const copyBtn = el("button", { type: "button", class: "ghost", text: t("copyText") });
     copyBtn.addEventListener("click", () => copyText(ref.get()));
-    return el("details", { class: "caption" }, [el("summary", { text: "Texto para el post" }), tabs, pre, copyBtn]);
+    return el("details", { class: "caption" }, [el("summary", { text: t("captionSummary") }), tabs, pre, copyBtn]);
   }
   function captionRef(item) {
-    const ref = { lang: item.caption_es ? "es" : "en" };
+    const ref = { lang: (LANG === "en" && item.caption_en) || !item.caption_es ? "en" : "es" };
     ref.get = () => (ref.lang === "es" ? item.caption_es : item.caption_en) || "";
     return ref;
   }
@@ -186,21 +338,15 @@
       String(a.time || "").localeCompare(String(b.time || "")) || a.item.id - b.item.id);
   }
 
-  function groupOf(t) {
+  function groupOf(task) {
     const today = data.today;
-    if (!t.due) return "any";
-    if (t.due < today) return "late";
-    if (t.due === today) return "today";
-    if (t.due === addDays(today, 1)) return "tomorrow";
+    if (!task.due) return "any";
+    if (task.due < today) return "late";
+    if (task.due === today) return "today";
+    if (task.due === addDays(today, 1)) return "tomorrow";
     return "later";
   }
-  const GROUPS = [
-    ["late", "⏰ Atrasado – publícalo cuanto antes"],
-    ["today", "📣 Hoy"],
-    ["tomorrow", "Mañana"],
-    ["later", "Próximamente"],
-    ["any", "Cuando quieras"]
-  ];
+  const GROUPS = ["late", "today", "tomorrow", "later", "any"];
 
   async function mark(item, slot, done, button) {
     if (button) button.disabled = true;
@@ -210,34 +356,36 @@
       item.posted = Object.assign({}, item.posted);
       if (done) item.posted[slot] = new Date().toISOString(); else delete item.posted[slot];
       render();
-      toast(done ? "¡Hecho! ✓ Lo tienes en «Publicados»" : "Vuelve a estar en «Por publicar»");
+      toast(done ? t("markedDone") : t("markedUndo"));
     } catch (e) {
       console.error(e);
-      toast("No se pudo guardar. Inténtalo de nuevo.");
+      toast(t("saveFail"));
       if (button) button.disabled = false;
     }
   }
 
-  function taskCard(t) {
-    const { item, kind } = t;
+  function taskCard(task) {
+    const { item, kind } = task;
     const url = urlOf(item, kind);
     const ref = captionRef(item);
     getFile(item, kind, url).catch(() => null);
-    const pub = el("button", { type: "button", class: "primary", text: "📲 Publicar ahora" });
-    const sav = el("button", { type: "button", class: "ghost", text: "Guardar" });
-    const done = el("button", { type: "button", class: "done", text: "✓ Hecho" });
+    const pub = el("button", { type: "button", class: "primary", text: t("postNow") });
+    const sav = el("button", { type: "button", class: "ghost", text: t("save") });
+    const done = el("button", { type: "button", class: "done", text: t("done") });
     pub.addEventListener("click", () => share(item, kind, url, ref.get(), pub));
     sav.addEventListener("click", () => save(item, kind, url, sav));
-    done.addEventListener("click", () => mark(item, t.slot, true, done));
-    const when = t.due ? `Publicar: ${t.due === data.today ? "hoy" : shortEs(t.due)}${t.time ? ` · ${t.time}` : ""}` : "Publicar cuando quieras";
+    done.addEventListener("click", () => mark(item, task.slot, true, done));
+    const when = task.due
+      ? `${t("when", { d: task.due === data.today ? t("whenToday") : dateShort(task.due) })}${task.time ? ` · ${task.time}` : ""}`
+      : t("whenAny");
     const body = el("div", { class: "task__body" }, [
       el("span", { class: `badge badge--${kind}`, text: KIND[kind] }),
       el("h2", { text: item.title }),
-      item.event_date ? el("p", { class: "date", text: `Evento: ${dateEs(item.event_date, item.event_time)}` }) : null,
+      item.event_date ? el("p", { class: "date", text: t("event", { d: dateLong(item.event_date, item.event_time) }) }) : null,
       el("p", { class: "when", text: when }),
       el("div", { class: "row" }, [pub, sav, done])
     ]);
-    const urgent = t.due && t.due <= data.today;
+    const urgent = task.due && task.due <= data.today;
     const card = el("article", { class: `task task--${kind}${urgent ? " task--urgent" : ""}` }, [
       el("img", { src: url, alt: KIND[kind], loading: "lazy", class: "task__img" }), body
     ]);
@@ -248,24 +396,22 @@
   function renderTodo() {
     const tasks = tasksOf();
     if (!tasks.length) {
-      list.append(el("p", { class: "state", text: (data.items || []).length
-        ? "¡Todo publicado! 🎉 Cuando haya flyers nuevos te avisamos por WhatsApp."
-        : "Todavía no hay flyers nuevos. Te avisamos por WhatsApp en cuanto estén listos. 🎶" }));
+      list.append(el("p", { class: "state", text: (data.items || []).length ? t("allDone") : t("noneYet") }));
       return;
     }
-    GROUPS.forEach(([key, label]) => {
-      const g = tasks.filter((t) => groupOf(t) === key);
+    GROUPS.forEach((key) => {
+      const g = tasks.filter((x) => groupOf(x) === key);
       if (!g.length) return;
-      list.append(el("h3", { class: `group group--${key}`, text: label }));
-      g.forEach((t) => list.append(taskCard(t)));
+      list.append(el("h3", { class: `group group--${key}`, text: t(key) }));
+      g.forEach((x) => list.append(taskCard(x)));
     });
   }
 
   // ── Publicados (zum Wiederholen) ───────────────────────────────────────────
   function imageBlock(item, kind, url, ref) {
     const img = el("img", { src: url, alt: KIND[kind], loading: "lazy" });
-    const b1 = el("button", { type: "button", class: "primary", text: "📲 Publicar otra vez" });
-    const b2 = el("button", { type: "button", class: "ghost", text: "Guardar" });
+    const b1 = el("button", { type: "button", class: "primary", text: t("postAgain") });
+    const b2 = el("button", { type: "button", class: "ghost", text: t("save") });
     b1.addEventListener("click", () => share(item, kind, url, ref.get(), b1));
     b2.addEventListener("click", () => save(item, kind, url, b2));
     return el("div", { class: "img" }, [el("span", { class: "label", text: kind === "post" ? "Post (feed)" : "Story" }), img, el("div", { class: "row" }, [b1, b2])]);
@@ -281,7 +427,7 @@
       .map((it) => ({ it, last: Object.values(it.posted).sort().pop() }))
       .sort((a, b) => String(b.last).localeCompare(String(a.last)));
     if (!items.length) {
-      list.append(el("p", { class: "state", text: "Aquí aparecerán los flyers que marques con «✓ Hecho», para repetirlos cuando quieras." }));
+      list.append(el("p", { class: "state", text: t("doneEmpty") }));
       return;
     }
     items.forEach(({ it }) => {
@@ -292,14 +438,15 @@
       if (!it.post_url || !it.story_url) imgs.style.gridTemplateColumns = "1fr";
       const log = el("ul", { class: "log" });
       Object.entries(it.posted).sort((a, b) => String(a[1]).localeCompare(String(b[1]))).forEach(([slot, at]) => {
-        const undo = el("button", { type: "button", class: "link", text: "Deshacer" });
+        const undo = el("button", { type: "button", class: "link", text: t("undo") });
         undo.addEventListener("click", () => mark(it, slot, false, undo));
-        log.append(el("li", {}, [`✓ ${slotLabel(slot)} publicado el ${postedOn(at)} · `, undo]));
+        log.append(el("li", {}, [t("postedLine", { slot: slotLabel(slot), d: postedOn(at) }), undo]));
       });
       const past = it.event_date && it.event_date < data.today;
+      const when = dateLong(it.event_date, it.event_time);
       list.append(el("article", { class: "item" }, [
         el("h2", { text: it.title }),
-        it.event_date ? el("p", { class: "date", text: `${past ? "Fue el " : ""}${dateEs(it.event_date, it.event_time)}` }) : null,
+        it.event_date ? el("p", { class: "date", text: past ? t("wasOn", { d: when }) : when }) : null,
         log, imgs, captionBlock(it, ref)
       ]));
     });
@@ -311,32 +458,29 @@
     const box = el("div", { class: "item plan" });
     const draw = () => {
       box.textContent = "";
-      box.append(
-        el("h2", { text: "¿Cuándo quieres publicar?" }),
-        el("p", { class: "sub", text: "Cada flyer aparece en «Por publicar» el día que toca. Puedes añadir varias publicaciones por evento." })
-      );
+      box.append(el("h2", { text: t("planTitle") }), el("p", { class: "sub", text: t("planSub") }));
       rows.forEach((s, i) => {
-        const kind = el("select", { "aria-label": "Tipo", class: "k" }, ["post", "story"].map((k) => el("option", { value: k, text: KIND[k] })));
+        const kind = el("select", { "aria-label": t("type"), class: "k" }, ["post", "story"].map((k) => el("option", { value: k, text: KIND[k] })));
         kind.value = s.kind;
         kind.addEventListener("change", () => { s.kind = kind.value; });
-        const days = el("select", { "aria-label": "Día", class: "d" });
+        const days = el("select", { "aria-label": t("day"), class: "d" });
         for (let d = 0; d <= 14; d += 1) days.append(el("option", { value: String(d), text: dayLabel(d) }));
         days.value = String(s.days_before);
         days.addEventListener("change", () => { s.days_before = Number(days.value); });
-        const time = el("input", { type: "time", "aria-label": "Hora", step: "900", class: "t" });
+        const time = el("input", { type: "time", "aria-label": t("time"), step: "900", class: "t" });
         time.value = s.time;
         time.addEventListener("change", () => { s.time = time.value; });
-        const del = el("button", { type: "button", class: "ghost x", text: "✕", "aria-label": "Quitar" });
+        const del = el("button", { type: "button", class: "ghost x", text: "✕", "aria-label": t("remove") });
         del.disabled = rows.length <= 1;
         del.addEventListener("click", () => { rows.splice(i, 1); draw(); });
         box.append(el("div", { class: "plan__row" }, [kind, days, time, del]));
       });
-      const add = el("button", { type: "button", class: "ghost", text: "➕ Añadir publicación" });
+      const add = el("button", { type: "button", class: "ghost", text: t("addRow") });
       add.disabled = rows.length >= 8;
       add.addEventListener("click", () => { rows.push({ kind: "story", days_before: 1, time: "19:00" }); draw(); });
-      const saveBtn = el("button", { type: "button", class: "primary", text: "Guardar mi plan" });
+      const saveBtn = el("button", { type: "button", class: "primary", text: t("savePlan") });
       saveBtn.addEventListener("click", () => savePlan(rows, saveBtn));
-      const reset = el("button", { type: "button", class: "link", text: "Volver al plan recomendado (post 3 días antes, story el mismo día)" });
+      const reset = el("button", { type: "button", class: "link", text: t("resetPlan") });
       reset.addEventListener("click", () => { rows = DEFAULT_PLAN.map((s) => Object.assign({}, s)); draw(); });
       box.append(add, saveBtn, reset);
     };
@@ -346,19 +490,19 @@
 
   async function savePlan(rows, button) {
     const plan = rows.map((s) => ({ kind: s.kind, days_before: Number(s.days_before), time: String(s.time || "").slice(0, 5) }));
-    if (plan.some((s) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time))) { toast("Pon una hora en cada fila"); return; }
+    if (plan.some((s) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time))) { toast(t("needTime")); return; }
     const keys = plan.map((s) => `${s.kind}:${s.days_before}`);
-    if (new Set(keys).size !== keys.length) { toast("Hay dos filas iguales (mismo tipo y día)"); return; }
+    if (new Set(keys).size !== keys.length) { toast(t("dupRows")); return; }
     button.disabled = true;
     try {
       const { error } = await sb.rpc("marcha_client_set_plan", { p_token: token, p_plan: plan });
       if (error) throw error;
       data.plan = plan;
       tab = "todo"; render();
-      toast("Plan guardado ✓");
+      toast(t("planSaved"));
     } catch (e) {
       console.error(e);
-      toast("No se pudo guardar. Inténtalo de nuevo.");
+      toast(t("saveFail"));
       button.disabled = false;
     }
   }
@@ -367,21 +511,24 @@
   function render() {
     const tabs = $("tabs");
     tabs.hidden = false;
-    const n = tasksOf().filter((t) => t.due && t.due <= data.today).length;
+    const n = tasksOf().filter((x) => x.due && x.due <= data.today).length;
     const doneCount = (data.items || []).filter((it) => Object.keys(it.posted || {}).length).length;
     tabs.querySelectorAll("button").forEach((b) => {
       const key = b.dataset.tab;
       b.setAttribute("aria-pressed", String(key === tab));
-      if (key === "todo") b.textContent = n ? `Por publicar (${n})` : "Por publicar";
-      if (key === "done") b.textContent = doneCount ? `Publicados (${doneCount})` : "Publicados";
+      if (key === "todo") b.textContent = n ? `${t("tabTodo")} (${n})` : t("tabTodo");
+      if (key === "done") b.textContent = doneCount ? `${t("tabDone")} (${doneCount})` : t("tabDone");
     });
     list.textContent = "";
     if (tab === "done") renderDone(); else if (tab === "plan") renderPlan(); else renderTodo();
   }
 
   async function init() {
+    applyStatic();
+    $("langbar").addEventListener("click", (e) => { const b = e.target.closest("button[data-lang]"); if (b) setLang(b.dataset.lang); });
     token = new URLSearchParams(location.search).get("k") || "";
-    if (!/^[0-9a-f-]{36}$/i.test(token)) { state("Este enlace no es válido. Pide uno nuevo a Marcha."); return; }
+    if (!/^[0-9a-f-]{36}$/i.test(token)) { state("invalid"); return; }
+    state("loading");
     $("tabs").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-tab]");
       if (!b || !data) return;
@@ -391,11 +538,11 @@
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
       const { data: d, error } = await sb.rpc("marcha_client_kit", { p_token: token });
       if (error) throw error;
-      if (!d) { state("Este enlace no es válido. Pide uno nuevo a Marcha."); return; }
+      if (!d) { state("invalid"); return; }
       const c = d.client || {};
-      const name = c.venue_name || c.name || "";
-      if (name) { $("title").textContent = `Tus flyers · ${name}`; document.title = `Tus flyers · ${name} · Marcha`; }
-      if (!c.active) { state("Tu paquete está en pausa en este momento. Escríbenos y lo activamos. 🙂"); return; }
+      clientName = c.venue_name || c.name || "";
+      applyStatic();
+      if (!c.active) { state("paused"); return; }
       data = d;
       data.today = data.today || new Date().toISOString().slice(0, 10);
       data.items = Array.isArray(data.items) ? data.items : [];
@@ -403,7 +550,7 @@
       render();
     } catch (e) {
       console.error(e);
-      state("No se pudo cargar. Comprueba tu conexión e inténtalo de nuevo.");
+      state("loadFail");
     }
   }
 

@@ -61,6 +61,9 @@
     .plan select, .plan input { font: inherit; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--text); padding: 6px 8px; width: 100%; }
     .plan .x { padding: 0; }
     pre { white-space: pre-wrap; word-break: break-word; font: .92rem/1.5 system-ui, sans-serif; background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; }
+    .langbar { display: flex; justify-content: flex-end; gap: 4px; margin: -8px 0 6px; }
+    .langbar button { width: auto; min-height: 34px; padding: 4px 10px; font-size: .8rem; background: rgba(255,255,255,.06); color: var(--muted); }
+    .langbar button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
     .state { text-align: center; color: var(--muted); padding: 40px 10px; }
     footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 26px; }
     footer a { color: var(--muted); }
@@ -70,27 +73,27 @@
 </head>
 <body>
   <main>
+    <div class="langbar" id="langbar" role="group" aria-label="Idioma · Language · Sprache">
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
     <h1 id="title">Tus flyers</h1>
-    <p class="sub" id="subtitle">Listos para publicar en Instagram, Facebook y WhatsApp.</p>
+    <p class="sub" id="subtitle"></p>
     <details class="help">
-      <summary>¿Cómo publicar? (1 minuto)</summary>
-      <ol>
-        <li>En <strong>Por publicar</strong> ves lo que toca hoy y los próximos días.</li>
-        <li>Pulsa <strong>📲 Publicar ahora</strong> y elige Instagram, Facebook o WhatsApp. El texto del post ya está copiado: pégalo en el pie de foto. En el ordenador: <strong>Guardar</strong> y súbelo tú.</li>
-        <li>Pulsa <strong>✓ Hecho</strong>. Lo encontrarás en <strong>Publicados</strong> para repetirlo cuando quieras.</li>
-        <li>En <strong>Mi plan</strong> eliges cuándo quieres publicar (por ejemplo 3 días antes y el mismo día).</li>
-      </ol>
+      <summary id="helpSummary"></summary>
+      <ol id="helpList"></ol>
     </details>
     <nav class="tabs" id="tabs" hidden>
       <button type="button" data-tab="todo" aria-pressed="true">Por publicar</button>
       <button type="button" data-tab="done" aria-pressed="false">Publicados</button>
       <button type="button" data-tab="plan" aria-pressed="false">⚙️ Mi plan</button>
     </nav>
-    <div id="list"><p class="state">Cargando…</p></div>
-    <footer>Hecho por <a href="https://www.gomarcha.com" target="_blank" rel="noopener">Marcha · gomarcha.com</a></footer>
+    <div id="list"></div>
+    <footer><span id="madeBy">Hecho por</span> <a href="https://www.gomarcha.com" target="_blank" rel="noopener">Marcha · gomarcha.com</a></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="./kit.js?v=2026.12.04-3"></script>
+  <script src="./kit.js?v=2026.12.04-4"></script>
 </body>
 </html>
