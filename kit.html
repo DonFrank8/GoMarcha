@@ -47,6 +47,11 @@
     .task .date { margin: 0; color: var(--muted); font-weight: 400; }
     .task .when { margin: 0 0 6px; color: var(--accent); font-weight: 700; font-size: .92rem; }
     .task > .caption { grid-column: 1 / -1; margin-top: 0; }
+    .tip { grid-column: 1 / -1; background: rgba(255,208,80,.08); border: 1px solid rgba(255,208,80,.25); border-radius: 12px; padding: 10px 12px; font-size: .9rem; }
+    .tip summary { cursor: pointer; font-weight: 600; color: #ffd97a; }
+    .tip ol { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+    .tip p { margin: 0 0 8px; color: var(--muted); }
+    .tip strong { color: var(--text); }
     .badge { justify-self: start; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.1); }
     .badge--story { background: rgba(255,122,61,.2); color: var(--accent); }
     .done { background: rgba(95,211,141,.16); color: #7fe0a6; }
@@ -94,6 +99,6 @@
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="./kit.js?v=2026.12.04-4"></script>
+  <script src="./kit.js?v=2026.12.04-5"></script>
 </body>
 </html>

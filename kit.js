@@ -17,6 +17,23 @@
   const SUPABASE_ANON_KEY = "sb_publishable__H_WNdy1NIfoQbQfyNILKQ_Qb8wQfgn";
   const DEFAULT_PLAN = [{ kind: "post", days_before: 3, time: "12:00" }, { kind: "story", days_before: 0, time: "13:00" }];
   const KIND = { post: "Post", story: "Story" };
+  // Reichweite für Marcha (Freigabe Frank 4.12.2026): Zeile vor den Hashtags + Event-Link für den Story-Sticker
+  const SITE = "https://www.gomarcha.com";
+  const MARCHA_LINE = {
+    es: "📲 Toda la música en directo de la Costa del Sol: @gomarcha · gomarcha.com",
+    en: "📲 All the live music on the Costa del Sol: @gomarcha · gomarcha.com"
+  };
+  function withMarcha(text, code) {
+    if (!text || /@gomarcha\b/i.test(text)) return text;
+    const parts = text.split("\n\n");
+    const last = parts[parts.length - 1].trim();
+    if (parts.length > 1 && last.startsWith("#")) parts.splice(parts.length - 1, 0, MARCHA_LINE[code]);
+    else parts.push(MARCHA_LINE[code]);
+    return parts.join("\n\n");
+  }
+  const eventLink = (item) => (item.event_id
+    ? `${SITE}/e/${encodeURIComponent(item.event_id)}?source=kit_story`
+    : `${SITE}/?source=kit_story`);
   const LANG_KEY = "marcha_kit_lang";
   const LOCALE = { es: "es-ES", en: "en-GB", de: "de-DE" };
 
@@ -30,7 +47,9 @@
         "En <strong>Por publicar</strong> ves lo que toca hoy y los próximos días.",
         "Pulsa <strong>📲 Publicar ahora</strong> y elige Instagram, Facebook o WhatsApp. El texto del post ya está copiado: pégalo en el pie de foto. En el ordenador: <strong>Guardar</strong> y súbelo tú.",
         "Pulsa <strong>✓ Hecho</strong>. Lo encontrarás en <strong>Publicados</strong> para repetirlo cuando quieras.",
-        "En <strong>Mi plan</strong> eliges cuándo quieres publicar (por ejemplo 3 días antes y el mismo día)."
+        "En <strong>Mi plan</strong> eliges cuándo quieres publicar (por ejemplo 3 días antes y el mismo día).",
+        "<strong>Post en Instagram:</strong> invita a <strong>@gomarcha</strong> como colaborador (Etiquetar personas → Invitar colaborador). El post sale en los dos perfiles y llega a mucha más gente.",
+        "<strong>Story:</strong> «Publicar ahora» copia el link del evento. Añádelo con el sticker <strong>Enlace</strong> y menciona a <strong>@gomarcha</strong>."
       ],
       tabTodo: "Por publicar", tabDone: "Publicados", tabPlan: "⚙️ Mi plan", madeBy: "Hecho por",
       loading: "Cargando…",
@@ -56,6 +75,14 @@
       type: "Tipo", day: "Día", time: "Hora", remove: "Quitar",
       addRow: "➕ Añadir publicación", savePlan: "Guardar mi plan",
       resetPlan: "Volver al plan recomendado (post 3 días antes, story el mismo día)",
+      collabSummary: "⭐ Invita a @gomarcha como colaborador (más alcance)",
+      collabSteps: [
+        "Al publicar el post en Instagram, en la última pantalla pulsa <strong>Etiquetar personas</strong>.",
+        "Pulsa <strong>Invitar colaborador</strong> y busca <strong>@gomarcha</strong>.",
+        "¡Listo! Cuando lo aceptemos, el post sale también en el perfil de Marcha y lo ve mucha más gente. 🙌"
+      ],
+      storyTip: "🔗 En la story añade el sticker <strong>Enlace</strong> y pega el link (ya está copiado con «Publicar ahora»). Y menciona a <strong>@gomarcha</strong> con el sticker <strong>Mención</strong>: así la compartimos.",
+      copyLink: "🔗 Copiar link", linkCopied: "Link copiado ✓ – pégalo en el sticker «Enlace»",
       needTime: "Pon una hora en cada fila", dupRows: "Hay dos filas iguales (mismo tipo y día)", planSaved: "Plan guardado ✓"
     },
     en: {
@@ -66,7 +93,9 @@
         "<strong>To post</strong> shows what's due today and in the next days.",
         "Tap <strong>📲 Post now</strong> and choose Instagram, Facebook or WhatsApp. The post text is already copied: paste it as the caption. On a computer: <strong>Save</strong> and upload it yourself.",
         "Tap <strong>✓ Done</strong>. You'll find it under <strong>Posted</strong> to repeat it whenever you like.",
-        "In <strong>My plan</strong> you choose when you want to post (for example 3 days before and on the day)."
+        "In <strong>My plan</strong> you choose when you want to post (for example 3 days before and on the day).",
+        "<strong>Instagram post:</strong> invite <strong>@gomarcha</strong> as a collaborator (Tag people → Invite collaborator). The post shows on both profiles and reaches many more people.",
+        "<strong>Story:</strong> «Post now» copies the event link. Add it with the <strong>Link</strong> sticker and mention <strong>@gomarcha</strong>."
       ],
       tabTodo: "To post", tabDone: "Posted", tabPlan: "⚙️ My plan", madeBy: "Made by",
       loading: "Loading…",
@@ -92,6 +121,14 @@
       type: "Type", day: "Day", time: "Time", remove: "Remove",
       addRow: "➕ Add a post", savePlan: "Save my plan",
       resetPlan: "Back to the recommended plan (post 3 days before, story on the day)",
+      collabSummary: "⭐ Invite @gomarcha as a collaborator (more reach)",
+      collabSteps: [
+        "When posting on Instagram, on the last screen tap <strong>Tag people</strong>.",
+        "Tap <strong>Invite collaborator</strong> and search for <strong>@gomarcha</strong>.",
+        "Done! Once we accept, the post also shows on Marcha's profile and reaches many more people. 🙌"
+      ],
+      storyTip: "🔗 In the story, add the <strong>Link</strong> sticker and paste the link (already copied by «Post now»). And mention <strong>@gomarcha</strong> with the <strong>Mention</strong> sticker so we can share it.",
+      copyLink: "🔗 Copy link", linkCopied: "Link copied ✓ – paste it into the «Link» sticker",
       needTime: "Add a time to every row", dupRows: "Two rows are the same (same type and day)", planSaved: "Plan saved ✓"
     },
     de: {
@@ -102,7 +139,9 @@
         "Unter <strong>Zu posten</strong> siehst du, was heute und in den nächsten Tagen ansteht.",
         "Tippe auf <strong>📲 Jetzt posten</strong> und wähle Instagram, Facebook oder WhatsApp. Der Text ist schon kopiert: einfach als Bildtext einfügen. Am Computer: <strong>Speichern</strong> und selbst hochladen.",
         "Tippe auf <strong>✓ Erledigt</strong>. Du findest es dann unter <strong>Gepostet</strong> und kannst es jederzeit wiederholen.",
-        "Unter <strong>Mein Plan</strong> stellst du ein, wann du posten willst (z. B. 3 Tage vorher und am Eventtag)."
+        "Unter <strong>Mein Plan</strong> stellst du ein, wann du posten willst (z. B. 3 Tage vorher und am Eventtag).",
+        "<strong>Instagram-Post:</strong> lade <strong>@gomarcha</strong> als Mitwirkende ein (Personen markieren → Mitwirkende einladen). Der Post erscheint in beiden Profilen und erreicht viel mehr Leute.",
+        "<strong>Story:</strong> „Jetzt posten“ kopiert den Link zum Event. Füge ihn mit dem Sticker <strong>Link</strong> ein und erwähne <strong>@gomarcha</strong>."
       ],
       tabTodo: "Zu posten", tabDone: "Gepostet", tabPlan: "⚙️ Mein Plan", madeBy: "Erstellt von",
       loading: "Lädt…",
@@ -128,6 +167,14 @@
       type: "Art", day: "Tag", time: "Uhrzeit", remove: "Entfernen",
       addRow: "➕ Posting hinzufügen", savePlan: "Plan speichern",
       resetPlan: "Zurück zum empfohlenen Plan (Post 3 Tage vorher, Story am Eventtag)",
+      collabSummary: "⭐ @gomarcha als Mitwirkende einladen (mehr Reichweite)",
+      collabSteps: [
+        "Beim Posten auf Instagram auf der letzten Seite <strong>Personen markieren</strong> antippen.",
+        "<strong>Mitwirkende einladen</strong> antippen und <strong>@gomarcha</strong> suchen.",
+        "Fertig! Sobald wir annehmen, erscheint der Post auch im Marcha-Profil und erreicht viel mehr Leute. 🙌"
+      ],
+      storyTip: "🔗 In der Story den Sticker <strong>Link</strong> hinzufügen und den Link einfügen (ist mit „Jetzt posten“ schon kopiert). Und <strong>@gomarcha</strong> mit dem Sticker <strong>Erwähnung</strong> markieren, dann teilen wir sie.",
+      copyLink: "🔗 Link kopieren", linkCopied: "Link kopiert ✓ – im Sticker „Link“ einfügen",
       needTime: "Bitte in jeder Zeile eine Uhrzeit eintragen", dupRows: "Zwei Zeilen sind gleich (gleiche Art und gleicher Tag)", planSaved: "Plan gespeichert ✓"
     }
   };
@@ -272,9 +319,11 @@
     button.disabled = true;
     try {
       const copied = kind === "post" && caption ? await copyText(caption, true) : false;
+      const linkCopied = kind === "story" ? await copyText(eventLink(item), true) : false;
       const file = await getFile(item, kind, url);
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         if (copied) toast(t("copiedPaste"));
+        else if (linkCopied) toast(t("linkCopied"));
         await navigator.share({ files: [file] });
       } else {
         await save(item, kind, url, button);
@@ -306,7 +355,7 @@
   }
   function captionRef(item) {
     const ref = { lang: (LANG === "en" && item.caption_en) || !item.caption_es ? "en" : "es" };
-    ref.get = () => (ref.lang === "es" ? item.caption_es : item.caption_en) || "";
+    ref.get = () => withMarcha((ref.lang === "es" ? item.caption_es : item.caption_en) || "", ref.lang);
     return ref;
   }
 
@@ -389,8 +438,22 @@
     const card = el("article", { class: `task task--${kind}${urgent ? " task--urgent" : ""}` }, [
       el("img", { src: url, alt: KIND[kind], loading: "lazy", class: "task__img" }), body
     ]);
-    if (kind === "post") { const cap = captionBlock(item, ref); if (cap) card.append(cap); }
+    if (kind === "post") { const cap = captionBlock(item, ref); if (cap) card.append(cap); card.append(collabTip()); }
+    else card.append(storyTip(item));
     return card;
+  }
+
+  // Hinweise für mehr Reichweite: Collab-Einladung (Post) und Link-Sticker + Erwähnung (Story)
+  function collabTip() {
+    const ol = el("ol");
+    t("collabSteps").forEach((html) => { const li = document.createElement("li"); li.innerHTML = html; ol.append(li); }); // feste Texte
+    return el("details", { class: "tip" }, [el("summary", { text: t("collabSummary") }), ol]);
+  }
+  function storyTip(item) {
+    const p = el("p"); p.innerHTML = t("storyTip"); // fester Text
+    const b = el("button", { type: "button", class: "ghost", text: t("copyLink") });
+    b.addEventListener("click", async () => { if (await copyText(eventLink(item), true)) toast(t("linkCopied")); else window.prompt(t("copyPrompt"), eventLink(item)); });
+    return el("div", { class: "tip tip--story" }, [p, b]);
   }
 
   function renderTodo() {

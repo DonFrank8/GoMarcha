@@ -353,6 +353,7 @@
       ]),
       "¡Os esperamos! 🍸",
       artistIg ? `🎤 @${artistIg}` : "",
+      "📲 Toda la música en directo de la Costa del Sol: @gomarcha · gomarcha.com",
       tagsEs
     ].filter(Boolean).join("\n\n");
     const en = [
@@ -365,6 +366,7 @@
       ]),
       "See you there! 🍸",
       artistIg ? `🎤 @${artistIg}` : "",
+      "📲 All the live music on the Costa del Sol: @gomarcha · gomarcha.com",
       tagsEn
     ].filter(Boolean).join("\n\n");
     return { es, en, title: titleEs };
