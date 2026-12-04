@@ -70,6 +70,10 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Teil 3: restlichen Admin (Events, Moderation, Social, Analytics …) dreisprachig machen, Umschalter in die Admin-Kopfzeile – nach Freigabe, Bereich für Bereich.
 - **Später (nach rundem Lauf):** Stufe B automatische WhatsApp-Erinnerungen (offizielle Schnittstelle), Stufe C Marcha postet über Postiz auf dem Kunden-Konto, weitere Pakete zum Anbieten.
 - **Feste Regel (Frank 4.12.):** Für Bezahlkunden darf Claude nach Flyer-Freigabe Bilder ablegen, Event + Paket anlegen ohne Rückfrage. „Senden“ macht immer Frank.
+- **4.12. Lola's:** Flyer DJ Cháves8 (Fr/Sa 23:00, Events 218/219) und La Banda del Tapi (So 6.12., 19:00, Event 216; Post = Gruppenfoto, Story = Sänger) online + als Event-Bilder. Pakete: Tapi 6.12. + DJ je Wochenende 11./12., 18./19., 25./26.12. Lola's ist aktiv (Zahlung von Frank eingetragen).
+- **4.12. El Rincón de Cuba = Kunde 2** (Zahlung bestätigt, aktiv bis 3.1.2027). Eigener Stil: offizielles Logo (Drive „Rincon de Cuba.jpg“), Kuba-Flagge, Gelb/Rot. Einzel-Flyer Fr Yoel Barz 21:30 (136), Sa Yailo & El Chepe **21:00** (117, Zeit korrigiert), So Alain Guerra 20:00 (118) als Event-Bilder (alte Bilder bleiben in der Galerie). Wochenend-Flyer „¡Fin de semana cubano!“ (Latino-Stil, Frank: Stil gefällt) als 3 Wochen-Pakete 11.–13., 18.–20., 25.–27.12. Skripte nur im Scratchpad.
+- [ ] Frank: Rincón → Kontakt/WhatsApp, Zahlungsart (steht auf „Sonstiges“) eintragen, dann 📤 Senden.
+- [ ] Frank: neue Fotos der Rincón-Musiker anfordern (v. a. Alain, Yoel: dunkel/Studio) → Claude baut Flyer neu und tauscht Bilder/Pakete aus. Klären: spielt der Rincón am 25.12. (Weihnachten)?
 
 ## 💶 2.12.2026: Lola's Bar (Fuengirola) – erster zahlender Kunde? (Frank trifft Alejandro, Besitzer)
 - **Erledigt:** Flyer Miss Gin (Do 3.12., 23:30) im Lola's-Stil mit neuem Leopard-Logo + Miss-Gin-Logo (vektorisiert). Event #213 aktualisiert (Flyer v3 als Bild, @missgincoverband, Genre „Rock & Pop Covers“). Alejandro gefällt der Stil.
