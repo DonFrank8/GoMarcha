@@ -137,6 +137,10 @@
             <span class="admin-nav-item__icon" aria-hidden="true">☺</span>
             Veranstalter <span id="adminOrganizersBadge" class="admin-org-badge" hidden></span>
           </button>
+          <button type="button" class="admin-nav-item" data-admin-nav="clients">
+            <span class="admin-nav-item__icon" aria-hidden="true">€</span>
+            Kunden
+          </button>
           <button type="button" class="admin-nav-item" data-admin-nav="analytics">
             <span class="admin-nav-item__icon" aria-hidden="true">◇</span>
             Analytics
@@ -331,6 +335,15 @@
           </div>
         </section>
 
+        <section id="adminViewClients" class="admin-view" data-admin-extra-view="clients" hidden>
+          <div class="card card--glass">
+            <h2 class="admin-view__h">💼 Kunden</h2>
+            <p class="card__intro">Zahlende Kunden mit Paket-Seite. <strong>Zahlung bestätigen</strong> = Kunde ist bis zum Ende des Zeitraums aktiv (ohne IVA). <strong>Pakete</strong> aus passenden Events anlegen und per WhatsApp senden – der Kunde findet Post, Story und Text auf seiner Paket-Seite.</p>
+            <p id="adminClientsFeedback" class="feedback" hidden></p>
+            <div id="adminClientsList" class="admin-org-list"></div>
+          </div>
+        </section>
+
         <section id="adminViewAnalytics" class="admin-view" hidden>
           <div class="card card--glass">
             <h2 class="admin-view__h">Analytics</h2>
@@ -384,6 +397,7 @@
   <script src="./admin-quick-entry.js?v=2026.11.13-schnelleintrag"></script>
   <script src="./admin-social-week.js?v=2026.12.02-reel-1"></script>
   <script src="./admin-share-kit.js?v=2026.12.01-foto-1"></script>
+  <script src="./admin-clients.js?v=2026.12.04-kunden-1"></script>
   <script src="./social-post-image.js?v=2026.05.25-social-queue-legacy-merge-ui"></script>
   <script>
     (function () {

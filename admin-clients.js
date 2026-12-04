@@ -1,0 +1,612 @@
+/*
+ * Marcha Admin – Bereich „Kunden“ (Bezahlkunden, 4.12.2026, Freigabe Frank)
+ *
+ * Eigene Datei, damit admin.js nicht weiter wächst (admin.js meldet Seitenwechsel über
+ * „marcha-admin-nav“). Daten: Tabellen marcha_clients, marcha_client_payments,
+ * marcha_client_kits (SQL #36, nur Admins per RLS). Kein Secret im Browser.
+ *
+ *  • Kunden anlegen/bearbeiten, pausieren, Paket-Link (kit.html?k=<schlüssel>) kopieren.
+ *  • 💶 Zahlung bestätigen → „bezahlt bis“ wird in der Datenbank automatisch berechnet.
+ *    Aktiv = bezahlt bis heute oder später und nicht pausiert. (IVA vorerst keine.)
+ *  • Pakete: aus passenden Events (Instagram des Lokals oder Name) mit einem Klick anlegen –
+ *    Post-Bild, Story-Bild (…-post.jpg → …-story.jpg) und fertige Texte ES/EN aus Vorlagen.
+ *  • 📤 Senden öffnet WhatsApp mit Nummer und fertiger Nachricht und hakt „gesendet“ ab.
+ */
+(function () {
+  "use strict";
+
+  const SUPABASE_URL = "https://dwyhpirtbjfmohcnhdak.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable__H_WNdy1NIfoQbQfyNILKQ_Qb8wQfgn";
+  const SITE = "https://www.gomarcha.com";
+  const TZ = "Europe/Madrid";
+  const EVENT_COLS = "id,name,artist_name,genre,event_date,event_time,location_name,address,city,image_url,price_text," +
+    "status,is_recurring,venue_instagram,artist_instagram";
+  const METHODS = { transferencia: "Überweisung", bizum: "Bizum", efectivo: "Bar", tarjeta: "Karte", otro: "Sonstiges" };
+
+  const ES_DAY = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const EN_DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const ES_MON = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const EN_MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  let client = null;
+  let loading = false;
+  let data = { clients: [], payments: [], kits: [], events: [] };
+  const open = { form: null }; // welches Formular gerade offen ist (z. B. "pay:3")
+
+  function getClient() {
+    if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return client;
+  }
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => {
+      if (v === null || v === undefined || v === false) return;
+      if (k === "text") node.textContent = v;
+      else if (k === "class") node.className = v;
+      else node.setAttribute(k, v);
+    });
+    (children || []).forEach((c) => c && node.append(typeof c === "string" ? document.createTextNode(c) : c));
+    return node;
+  }
+
+  function feedback(text, kind) {
+    const f = $("adminClientsFeedback");
+    if (!f) return;
+    f.hidden = !text;
+    f.textContent = text || "";
+    f.className = `feedback${kind ? ` is-${kind}` : ""}`;
+  }
+
+  // ── Datum ──────────────────────────────────────────────────────────────────
+  function todayYmd() {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  }
+  function parseYmd(ymd) {
+    const [y, m, d] = String(ymd || "").slice(0, 10).split("-").map(Number);
+    return y ? new Date(Date.UTC(y, m - 1, d)) : null;
+  }
+  function ymdOf(date) { return date.toISOString().slice(0, 10); }
+  function addDays(ymd, n) { const d = parseYmd(ymd); d.setUTCDate(d.getUTCDate() + n); return ymdOf(d); }
+  function addMonthsMinusDay(ymd, n) {
+    const d = parseYmd(ymd); const day = d.getUTCDate();
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n);
+    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    d.setUTCDate(Math.min(day, last));
+    d.setUTCDate(d.getUTCDate() - 1);
+    return ymdOf(d);
+  }
+  function de(ymd) {
+    const d = parseYmd(ymd);
+    return d ? `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${d.getUTCFullYear()}` : "–";
+  }
+  function eur(n) {
+    return n === null || n === undefined || n === "" ? "–" :
+      Number(n).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  }
+  function timeOf(t) { const m = String(t || "").match(/^(\d{1,2}):(\d{2})/); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : ""; }
+
+  // ── Status ─────────────────────────────────────────────────────────────────
+  function statusOf(c) {
+    if (c.paused) return { key: "paused", label: "Pausiert" };
+    if (c.paid_until && c.paid_until >= todayYmd()) return { key: "active", label: `Aktiv bis ${de(c.paid_until)}` };
+    return { key: "inactive", label: c.paid_until ? `Inaktiv – bezahlt bis ${de(c.paid_until)}` : "Inaktiv – noch keine Zahlung" };
+  }
+  const kitLink = (c) => `${SITE}/kit.html?k=${encodeURIComponent(c.kit_token)}`;
+
+  // ── Texte (feste Vorlagen, keine KI) ─────────────────────────────────────────
+  function hashtag(s) {
+    return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").replace(/[^A-Za-z0-9]+/g, " ")
+      .trim().split(" ").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+  }
+  function isFree(p) {
+    const s = String(p || "").trim().toLowerCase();
+    return !s || /^(0+([.,]0+)?\s*(€|eur|euro)?|gratis|free|libre|entrada libre)$/.test(s);
+  }
+  function buildCaptions(ev, c) {
+    const d = parseYmd(ev.event_date);
+    const t = timeOf(ev.event_time);
+    const artist = String(ev.artist_name || "").trim() || String(ev.name || "").trim();
+    const titleEs = /en directo|live/i.test(ev.name || "") ? String(ev.name).trim() : `${artist} en directo`;
+    const titleEn = `${artist} live`;
+    const venue = String(c.venue_name || ev.location_name || "").trim();
+    const addr = [String(ev.address || "").trim(), String(ev.city || "").trim()].filter(Boolean).join(", ");
+    const place = [venue, addr].filter(Boolean).join(" · ");
+    const genre = String(ev.genre || "").trim();
+    const showGenre = genre && !/^m[uú]sica en directo$/i.test(genre);
+    const free = isFree(ev.price_text);
+    const artistIg = String(ev.artist_instagram || "").replace(/^@/, "").trim();
+    const city = hashtag(ev.city);
+    const venueTag = hashtag(venue);
+    const tagsEs = [city && `#${city}`, "#MusicaEnDirecto", venueTag && `#${venueTag}`, "#CostaDelSol", "#PlanesCostaDelSol"].filter(Boolean).join(" ");
+    const tagsEn = [city && `#${city}`, "#LiveMusic", venueTag && `#${venueTag}`, "#CostaDelSol", "#ThingsToDoCostaDelSol"].filter(Boolean).join(" ");
+    const block = (lines) => lines.filter(Boolean).join("\n");
+    const es = [
+      block([
+        `🎶 ${titleEs.toUpperCase()}`,
+        d ? `📅 ${ES_DAY[d.getUTCDay()][0].toUpperCase()}${ES_DAY[d.getUTCDay()].slice(1)} ${d.getUTCDate()} de ${ES_MON[d.getUTCMonth()]}${t ? ` · ${t}` : ""}` : "",
+        place ? `📍 ${place}` : "",
+        showGenre ? `🎸 ${genre}` : "",
+        free ? "🎟️ Entrada libre" : `🎟️ ${String(ev.price_text).trim()}`
+      ]),
+      "¡Os esperamos! 🍸",
+      artistIg ? `🎤 @${artistIg}` : "",
+      tagsEs
+    ].filter(Boolean).join("\n\n");
+    const en = [
+      block([
+        `🎶 ${titleEn.toUpperCase()}`,
+        d ? `📅 ${EN_DAY[d.getUTCDay()]} ${d.getUTCDate()} ${EN_MON[d.getUTCMonth()]}${t ? ` · ${t}` : ""}` : "",
+        place ? `📍 ${place}` : "",
+        showGenre ? `🎸 ${genre}` : "",
+        free ? "🎟️ Free entry" : `🎟️ ${String(ev.price_text).trim()}`
+      ]),
+      "See you there! 🍸",
+      artistIg ? `🎤 @${artistIg}` : "",
+      tagsEn
+    ].filter(Boolean).join("\n\n");
+    return { es, en, title: titleEs };
+  }
+
+  async function guessStoryUrl(postUrl) {
+    const u = String(postUrl || "");
+    if (!/-post\.(jpe?g|png)(\?|$)/i.test(u)) return null;
+    const story = u.replace(/-post\.(jpe?g|png)/i, "-story.$1");
+    try {
+      const r = await fetch(story, { method: "HEAD", cache: "no-store" });
+      return r.ok ? story : null;
+    } catch (_e) { return null; }
+  }
+
+  function matchesClient(ev, c) {
+    const ig = String(c.venue_instagram || "").toLowerCase();
+    if (ig && String(ev.venue_instagram || "").toLowerCase() === ig) return true;
+    const loc = String(c.location_match || "").trim().toLowerCase();
+    return Boolean(loc) && String(ev.location_name || "").toLowerCase().includes(loc);
+  }
+
+  // ── Laden ──────────────────────────────────────────────────────────────────
+  async function isAdmin() {
+    const { data: s } = await getClient().auth.getSession();
+    return s?.session?.user?.app_metadata?.role === "admin";
+  }
+
+  async function fetchAll() {
+    const c = getClient();
+    const since = addDays(todayYmd(), -45);
+    const [cl, pay, kits, evs] = await Promise.all([
+      c.from("marcha_clients").select("*").order("name"),
+      c.from("marcha_client_payments").select("*").order("paid_on", { ascending: false }).limit(500),
+      c.from("marcha_client_kits").select("*").gte("event_date", since).order("event_date").limit(500),
+      c.from("events").select(EVENT_COLS).eq("status", "approved").gte("event_date", todayYmd())
+        .lte("event_date", addDays(todayYmd(), 60)).order("event_date").limit(800)
+    ]);
+    for (const r of [cl, pay, kits, evs]) if (r.error) throw r.error;
+    data = { clients: cl.data || [], payments: pay.data || [], kits: kits.data || [], events: evs.data || [] };
+  }
+
+  async function load() {
+    const list = $("adminClientsList");
+    if (!list || loading) return;
+    loading = true;
+    try {
+      if (!(await isAdmin())) return;
+      await fetchAll();
+      render();
+    } catch (error) {
+      console.error("Kunden laden fehlgeschlagen:", error);
+      const missing = /marcha_client/.test(String(error?.message || "")) && /exist|schema cache/i.test(String(error?.message || ""));
+      feedback(missing ? "Die Kunden-Tabellen fehlen noch – bitte zuerst SQL #36 (supabase-kunden-pakete.sql) ausführen."
+        : `Laden fehlgeschlagen: ${error?.message || error}`, "error");
+    } finally {
+      loading = false;
+    }
+  }
+
+  // ── Anzeige ────────────────────────────────────────────────────────────────
+  function render() {
+    const list = $("adminClientsList");
+    list.textContent = "";
+    const top = el("div", { class: "admin-org-card__actions" });
+    const add = el("button", { type: "button", class: "button button--primary", text: "➕ Neuer Kunde" });
+    add.addEventListener("click", () => { open.form = open.form === "new" ? null : "new"; render(); });
+    top.append(add);
+    list.append(top);
+    if (open.form === "new") list.append(clientForm(null));
+
+    const active = data.clients.filter((c) => statusOf(c).key === "active");
+    const monthly = active.reduce((s, c) => s + Number(c.monthly_price || 0), 0);
+    list.append(el("p", { class: "card__intro", text:
+      `${data.clients.length} Kunden · ${active.length} aktiv · ${eur(monthly)} pro Monat (aktive Kunden, ohne IVA)` }));
+
+    if (!data.clients.length) {
+      list.append(el("p", { class: "card__intro", text: "Noch keine Kunden. Mit „➕ Neuer Kunde“ anlegen." }));
+      return;
+    }
+    data.clients.forEach((c) => list.append(clientCard(c)));
+  }
+
+  function clientCard(c) {
+    const st = statusOf(c);
+    const head = el("div", { class: "admin-org-card__head" }, [
+      el("div", {}, [
+        el("h3", { class: "admin-org-card__name", text: c.name }),
+        el("div", { class: "admin-org-card__meta", text: [c.venue_name, c.plan_name, c.monthly_price != null ? `${eur(c.monthly_price)}/Monat` : ""].filter(Boolean).join(" · ") || "–" })
+      ]),
+      el("span", { class: `admin-org-status mc-status--${st.key}`, text: st.label })
+    ]);
+
+    const wa = String(c.whatsapp || "");
+    const details = el("dl", { class: "admin-org-card__details" }, [
+      el("dt", { text: "Kontakt" }), el("dd", { text: c.contact_name || "–" }),
+      el("dt", { text: "WhatsApp" }), el("dd", {}, [wa ? el("a", { href: `https://wa.me/${wa}`, target: "_blank", rel: "noopener", text: `+${wa}` }) : "–"]),
+      el("dt", { text: "E-Mail" }), el("dd", { text: c.email || "–" }),
+      el("dt", { text: "Events von" }), el("dd", { text: [c.venue_instagram ? `@${c.venue_instagram}` : "", c.location_match ? `„${c.location_match}“` : ""].filter(Boolean).join(" oder ") || "– (nichts eingetragen)" }),
+      el("dt", { text: "Paket-Link" }), el("dd", {}, [el("a", { href: kitLink(c), target: "_blank", rel: "noopener", text: "Paket-Seite öffnen" })])
+    ]);
+    if (c.notes) details.append(el("dt", { text: "Notiz" }), el("dd", { text: c.notes }));
+
+    const actions = el("div", { class: "admin-org-card__actions" });
+    const btn = (label, fn, cls = "button--ghost") => {
+      const b = el("button", { type: "button", class: `button ${cls}`, text: label });
+      b.addEventListener("click", () => fn(b));
+      actions.append(b);
+      return b;
+    };
+    btn("💶 Zahlung bestätigen", () => toggle(`pay:${c.id}`), "button--primary");
+    btn("🔗 Link kopieren", (b) => copy(kitLink(c), b, "Link kopiert"));
+    btn("✏️ Bearbeiten", () => toggle(`edit:${c.id}`));
+    btn(c.paused ? "▶ Fortsetzen" : "⏸ Pausieren", (b) => updateClient(c, { paused: !c.paused }, b,
+      c.paused ? `„${c.name}“ läuft wieder.` : `„${c.name}“ ist pausiert – die Paket-Seite zeigt keine Pakete.`));
+    btn("🔄 Neuer Link", (b) => {
+      if (!window.confirm(`Neuen Link für „${c.name}“ erzeugen? Der alte Link funktioniert dann nicht mehr.`)) return;
+      void updateClient(c, { kit_token: crypto.randomUUID() }, b, "Neuer Link erzeugt – bitte dem Kunden schicken.");
+    });
+
+    const card = el("article", { class: `admin-org-card mc-card mc-card--${st.key}` }, [head, details, actions]);
+    if (open.form === `pay:${c.id}`) card.append(paymentForm(c));
+    if (open.form === `edit:${c.id}`) card.append(clientForm(c));
+    card.append(kitsSection(c), paymentsSection(c));
+    return card;
+  }
+
+  function toggle(key) { open.form = open.form === key ? null : key; render(); }
+
+  async function copy(text, button, done) {
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = button.textContent; button.textContent = `✓ ${done}`;
+      setTimeout(() => { button.textContent = old; }, 1600);
+    } catch (_e) { window.prompt("Kopieren:", text); }
+  }
+
+  // ── Formulare ──────────────────────────────────────────────────────────────
+  function field(label, input) { return el("label", { class: "mc-field" }, [el("span", { text: label }), input]); }
+  function input(name, value, attrs) {
+    const i = el("input", Object.assign({ name, class: "mc-input" }, attrs || {}));
+    if (value !== null && value !== undefined) i.value = value;
+    return i;
+  }
+
+  function clientForm(c) {
+    const f = el("form", { class: "mc-form" });
+    const v = c || {};
+    f.append(
+      field("Name (Kunde) *", input("name", v.name, { required: "required", maxlength: "120", placeholder: "z. B. Lola's Bar" })),
+      field("Lokal (so steht es im Paket-Text)", input("venue_name", v.venue_name, { maxlength: "120", placeholder: "Lola's Bar" })),
+      field("Instagram des Lokals (ohne @)", input("venue_instagram", v.venue_instagram, { maxlength: "30", placeholder: "lolasbarfuengirola" })),
+      field("…oder Teil des Ortsnamens in Marcha", input("location_match", v.location_match, { maxlength: "120", placeholder: "Lola's" })),
+      field("Ansprechpartner", input("contact_name", v.contact_name, { maxlength: "120", placeholder: "Alejandro" })),
+      field("WhatsApp (mit Ländervorwahl, nur Ziffern)", input("whatsapp", v.whatsapp, { inputmode: "numeric", maxlength: "15", placeholder: "34600123456" })),
+      field("E-Mail", input("email", v.email, { type: "email", maxlength: "200" })),
+      field("Paket / Plan", input("plan_name", v.plan_name, { maxlength: "120", placeholder: "Pack mensual – hasta 20 flyers" })),
+      field("Preis pro Monat (€)", input("monthly_price", v.monthly_price, { type: "number", min: "0", step: "0.01" })),
+      field("Interne Notiz", el("textarea", { name: "notes", class: "mc-input", rows: "2", maxlength: "2000" }))
+    );
+    f.querySelector("[name=notes]").value = v.notes || "";
+    const save = el("button", { type: "submit", class: "button button--primary", text: c ? "Speichern" : "Kunde anlegen" });
+    const cancel = el("button", { type: "button", class: "button button--ghost", text: "Abbrechen" });
+    cancel.addEventListener("click", () => toggle(open.form));
+    f.append(el("div", { class: "admin-org-card__actions" }, [save, cancel]));
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      const s = (k) => { const x = String(fd.get(k) || "").trim(); return x || null; };
+      const row = {
+        name: s("name"), venue_name: s("venue_name"),
+        venue_instagram: s("venue_instagram") ? s("venue_instagram").replace(/^@/, "") : null,
+        location_match: s("location_match"), contact_name: s("contact_name"),
+        whatsapp: s("whatsapp") ? s("whatsapp").replace(/\D/g, "").replace(/^00/, "") : null,
+        email: s("email"), plan_name: s("plan_name"),
+        monthly_price: s("monthly_price") === null ? null : Number(s("monthly_price")),
+        notes: s("notes"), updated_at: new Date().toISOString()
+      };
+      save.disabled = true;
+      try {
+        const q = c ? getClient().from("marcha_clients").update(row).eq("id", c.id) : getClient().from("marcha_clients").insert(row);
+        const { error } = await q;
+        if (error) throw error;
+        open.form = null;
+        await fetchAll(); render();
+        feedback(c ? "Gespeichert." : `„${row.name}“ angelegt. Als Nächstes: 💶 Zahlung bestätigen – dann ist der Kunde aktiv.`, "success");
+      } catch (error) {
+        feedback(`Speichern fehlgeschlagen: ${error?.message || error}`, "error");
+        save.disabled = false;
+      }
+    });
+    return f;
+  }
+
+  function paymentForm(c) {
+    const today = todayYmd();
+    const from = c.paid_until && c.paid_until >= addDays(today, -1) ? addDays(c.paid_until, 1) : today;
+    const f = el("form", { class: "mc-form" });
+    const fromI = input("period_from", from, { type: "date", required: "required" });
+    const toI = input("period_to", addMonthsMinusDay(from, 1), { type: "date", required: "required" });
+    fromI.addEventListener("change", () => { if (fromI.value) toI.value = addMonthsMinusDay(fromI.value, 1); });
+    const method = el("select", { name: "method", class: "mc-input" },
+      Object.entries(METHODS).map(([k, label]) => el("option", { value: k, text: label })));
+    f.append(
+      el("p", { class: "card__intro", text: `Zahlung von „${c.name}“ bestätigen. Der Kunde ist dann bis zum Ende des Zeitraums aktiv. Beträge ohne IVA.` }),
+      field("Betrag (€) *", input("amount", c.monthly_price ?? "", { type: "number", min: "0", step: "0.01", required: "required" })),
+      field("Bezahlt am", input("paid_on", today, { type: "date", required: "required" })),
+      field("Gilt von", fromI), field("bis", toI),
+      field("Zahlungsart", method),
+      field("Notiz", input("note", "", { maxlength: "500", placeholder: "z. B. Einführungspreis erster Monat" }))
+    );
+    const save = el("button", { type: "submit", class: "button button--primary", text: "✓ Zahlung bestätigen" });
+    const cancel = el("button", { type: "button", class: "button button--ghost", text: "Abbrechen" });
+    cancel.addEventListener("click", () => toggle(open.form));
+    f.append(el("div", { class: "admin-org-card__actions" }, [save, cancel]));
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      const row = {
+        client_id: c.id, amount: Number(fd.get("amount")), paid_on: fd.get("paid_on"),
+        period_from: fd.get("period_from"), period_to: fd.get("period_to"), method: fd.get("method"),
+        note: String(fd.get("note") || "").trim() || null
+      };
+      if (row.period_to < row.period_from) { feedback("„bis“ liegt vor „von“.", "error"); return; }
+      save.disabled = true;
+      try {
+        const { error } = await getClient().from("marcha_client_payments").insert(row);
+        if (error) throw error;
+        open.form = null;
+        await fetchAll(); render();
+        feedback(`Zahlung ${eur(row.amount)} gespeichert – „${c.name}“ ist aktiv bis ${de(row.period_to)}.`, "success");
+      } catch (error) {
+        feedback(`Zahlung speichern fehlgeschlagen: ${error?.message || error}`, "error");
+        save.disabled = false;
+      }
+    });
+    return f;
+  }
+
+  // ── Pakete ─────────────────────────────────────────────────────────────────
+  function kitsSection(c) {
+    const box = el("div", { class: "mc-section" }, [el("h4", { class: "mc-h", text: "📦 Pakete" })]);
+    const today = todayYmd();
+    const kits = data.kits.filter((k) => k.client_id === c.id);
+    const upcoming = kits.filter((k) => !k.event_date || k.event_date >= today);
+    const unsent = upcoming.filter((k) => k.status === "approved" && !k.sent_at);
+
+    if (unsent.length > 1) {
+      const all = el("button", { type: "button", class: "button button--primary", text: `📤 ${unsent.length} neue Pakete zusammen senden` });
+      all.addEventListener("click", () => sendKits(c, unsent, all));
+      box.append(el("div", { class: "admin-org-card__actions" }, [all]));
+    }
+    if (!upcoming.length) box.append(el("p", { class: "mc-muted", text: "Keine kommenden Pakete." }));
+    upcoming.forEach((k) => box.append(kitRow(c, k)));
+
+    const used = new Set(kits.map((k) => k.event_id));
+    const suggestions = data.events.filter((ev) => !ev.is_recurring && matchesClient(ev, c) && !used.has(ev.id));
+    if (suggestions.length) {
+      box.append(el("h4", { class: "mc-h mc-h--sub", text: "Events ohne Paket" }));
+      suggestions.slice(0, 12).forEach((ev) => {
+        const b = el("button", { type: "button", class: "button button--ghost", text: "➕ Paket anlegen" });
+        b.addEventListener("click", () => createKit(c, ev, b));
+        box.append(el("div", { class: "mc-row" }, [
+          el("span", { class: "mc-row__main", text: `${de(ev.event_date)} ${timeOf(ev.event_time)} · ${ev.name}${ev.image_url ? "" : " (ohne Bild)"}` }), b
+        ]));
+      });
+    } else if (!c.venue_instagram && !c.location_match) {
+      box.append(el("p", { class: "mc-muted", text: "Tipp: Instagram des Lokals oder Ortsnamen eintragen (✏️ Bearbeiten), dann erscheinen hier die passenden Events." }));
+    }
+    return box;
+  }
+
+  function kitRow(c, k) {
+    const sent = k.sent_at ? `gesendet ${de(String(k.sent_at).slice(0, 10))}` : (k.status === "draft" ? "Entwurf" : "noch nicht gesendet");
+    const thumb = k.post_url ? el("img", { src: k.post_url, alt: "", class: "mc-thumb", loading: "lazy" }) : el("span", { class: "mc-thumb mc-thumb--empty", text: "kein Bild" });
+    const actions = el("div", { class: "mc-row__actions" });
+    const b = (label, fn, cls = "button--ghost") => {
+      const x = el("button", { type: "button", class: `button ${cls}`, text: label });
+      x.addEventListener("click", () => fn(x)); actions.append(x);
+    };
+    if (k.status === "approved") b(k.sent_at ? "📤 Nochmal senden" : "📤 Senden", (x) => sendKits(c, [k], x), k.sent_at ? "button--ghost" : "button--primary");
+    else b("✓ Freigeben", (x) => updateKit(k, { status: "approved" }, x, "Paket freigegeben."), "button--primary");
+    b("✏️ Text & Bilder", () => toggle(`kit:${k.id}`));
+    b("🗑", (x) => {
+      if (!window.confirm(`Paket „${k.title}“ löschen? Das Event in Marcha bleibt.`)) return;
+      void removeRow("marcha_client_kits", k.id, x, "Paket gelöscht.");
+    });
+    const row = el("div", { class: "mc-kit" }, [
+      thumb,
+      el("div", { class: "mc-kit__body" }, [
+        el("strong", { text: k.title }),
+        el("div", { class: "mc-muted", text: `${de(k.event_date)}${k.event_time ? ` · ${k.event_time}` : ""} · ${k.story_url ? "Post + Story" : "nur Post"} · ${sent}` }),
+        actions
+      ])
+    ]);
+    if (open.form === `kit:${k.id}`) row.append(kitForm(k));
+    return row;
+  }
+
+  function kitForm(k) {
+    const f = el("form", { class: "mc-form mc-form--wide" });
+    const ta = (name, value) => { const t = el("textarea", { name, class: "mc-input", rows: "9", maxlength: "2200" }); t.value = value || ""; return t; };
+    f.append(
+      field("Titel", input("title", k.title, { maxlength: "200", required: "required" })),
+      field("Post-Bild (Adresse)", input("post_url", k.post_url, { type: "url", placeholder: "https://…" })),
+      field("Story-Bild (Adresse)", input("story_url", k.story_url, { type: "url", placeholder: "https://…-story.jpg" })),
+      field("Text Spanisch", ta("caption_es", k.caption_es)),
+      field("Text Englisch", ta("caption_en", k.caption_en))
+    );
+    const save = el("button", { type: "submit", class: "button button--primary", text: "Speichern" });
+    const cancel = el("button", { type: "button", class: "button button--ghost", text: "Abbrechen" });
+    cancel.addEventListener("click", () => toggle(open.form));
+    f.append(el("div", { class: "admin-org-card__actions" }, [save, cancel]));
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      const s = (x) => String(fd.get(x) || "").trim() || null;
+      const bad = ["post_url", "story_url"].find((x) => s(x) && !/^https:\/\//.test(s(x)));
+      if (bad) { feedback("Bild-Adressen müssen mit https:// beginnen.", "error"); return; }
+      open.form = null;
+      void updateKit(k, { title: s("title"), post_url: s("post_url"), story_url: s("story_url"),
+        caption_es: s("caption_es"), caption_en: s("caption_en") }, save, "Paket gespeichert.");
+    });
+    return f;
+  }
+
+  async function createKit(c, ev, button) {
+    button.disabled = true;
+    try {
+      const cap = buildCaptions(ev, c);
+      const post = /^https:\/\//.test(String(ev.image_url || "")) ? ev.image_url : null;
+      const story = await guessStoryUrl(post);
+      const { error } = await getClient().from("marcha_client_kits").insert({
+        client_id: c.id, event_id: ev.id, title: cap.title, event_date: ev.event_date,
+        event_time: timeOf(ev.event_time) || null, post_url: post, story_url: story,
+        caption_es: cap.es, caption_en: cap.en, status: "approved"
+      });
+      if (error) throw error;
+      await fetchAll(); render();
+      feedback(`Paket „${cap.title}“ angelegt${story ? " (Post + Story)" : " – Story-Bild fehlt, ggf. unter ✏️ eintragen"}.`, "success");
+    } catch (error) {
+      feedback(`Paket anlegen fehlgeschlagen: ${error?.message || error}`, "error");
+      button.disabled = false;
+    }
+  }
+
+  function sendKits(c, kits, button) {
+    if (!c.whatsapp) { feedback(`Für „${c.name}“ ist keine WhatsApp-Nummer eingetragen (✏️ Bearbeiten).`, "error"); return; }
+    if (statusOf(c).key !== "active" && !window.confirm(`„${c.name}“ ist nicht aktiv – auf der Paket-Seite sieht der Kunde dann keine Pakete. Trotzdem senden?`)) return;
+    const hello = c.contact_name ? `¡Hola ${c.contact_name}!` : "¡Hola!";
+    const lines = kits.map((k) => {
+      const d = parseYmd(k.event_date);
+      return `• ${k.title}${d ? ` (${ES_DAY[d.getUTCDay()]} ${d.getUTCDate()} de ${ES_MON[d.getUTCMonth()]})` : ""}`;
+    });
+    const text = kits.length === 1
+      ? `${hello} 🎶 Ya tienes listo tu paquete para «${kits[0].title}»:\n${kitLink(c)}\n\nAhí tienes el post, la story y el texto para copiar (español e inglés). ¡A compartir! 🙌\n\nFrank · Marcha`
+      : `${hello} 🎶 Ya tienes listos tus paquetes:\n${lines.join("\n")}\n\nTodo aquí (post, story y texto para copiar):\n${kitLink(c)}\n\n¡A compartir! 🙌\n\nFrank · Marcha`;
+    window.open(`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    void markSent(kits, button);
+  }
+
+  async function markSent(kits, button) {
+    button.disabled = true;
+    try {
+      const { error } = await getClient().from("marcha_client_kits")
+        .update({ sent_at: new Date().toISOString() }).in("id", kits.map((k) => k.id));
+      if (error) throw error;
+      await fetchAll(); render();
+      feedback(kits.length === 1 ? "WhatsApp geöffnet – Paket als gesendet markiert." : `WhatsApp geöffnet – ${kits.length} Pakete als gesendet markiert.`, "success");
+    } catch (error) {
+      feedback(`„Gesendet“ speichern fehlgeschlagen: ${error?.message || error}`, "error");
+      button.disabled = false;
+    }
+  }
+
+  // ── Zahlungen ──────────────────────────────────────────────────────────────
+  function paymentsSection(c) {
+    const pays = data.payments.filter((p) => p.client_id === c.id);
+    const box = el("details", { class: "mc-section" }, [
+      el("summary", { class: "mc-h", text: `💶 Zahlungen (${pays.length}) · gesamt ${eur(pays.reduce((s, p) => s + Number(p.amount || 0), 0))}` })
+    ]);
+    if (!pays.length) box.append(el("p", { class: "mc-muted", text: "Noch keine Zahlung." }));
+    pays.forEach((p) => {
+      const del = el("button", { type: "button", class: "button button--ghost", text: "✕", title: "Zahlung löschen" });
+      del.addEventListener("click", () => {
+        if (!window.confirm(`Zahlung ${eur(p.amount)} vom ${de(p.paid_on)} löschen? „Bezahlt bis“ wird neu berechnet.`)) return;
+        void removeRow("marcha_client_payments", p.id, del, "Zahlung gelöscht.");
+      });
+      box.append(el("div", { class: "mc-row" }, [
+        el("span", { class: "mc-row__main", text: `${de(p.paid_on)} · ${eur(p.amount)} · ${METHODS[p.method] || p.method} · für ${de(p.period_from)} – ${de(p.period_to)}${p.note ? ` · ${p.note}` : ""}` }),
+        del
+      ]));
+    });
+    return box;
+  }
+
+  // ── Speichern / Löschen ────────────────────────────────────────────────────
+  async function updateClient(c, patch, button, done) {
+    button.disabled = true;
+    try {
+      const { error } = await getClient().from("marcha_clients").update(Object.assign({ updated_at: new Date().toISOString() }, patch)).eq("id", c.id);
+      if (error) throw error;
+      await fetchAll(); render(); feedback(done, "success");
+    } catch (error) { feedback(`Speichern fehlgeschlagen: ${error?.message || error}`, "error"); button.disabled = false; }
+  }
+  async function updateKit(k, patch, button, done) {
+    button.disabled = true;
+    try {
+      const { error } = await getClient().from("marcha_client_kits").update(Object.assign({ updated_at: new Date().toISOString() }, patch)).eq("id", k.id);
+      if (error) throw error;
+      await fetchAll(); render(); feedback(done, "success");
+    } catch (error) { feedback(`Speichern fehlgeschlagen: ${error?.message || error}`, "error"); button.disabled = false; }
+  }
+  async function removeRow(table, id, button, done) {
+    button.disabled = true;
+    try {
+      const { error } = await getClient().from(table).delete().eq("id", id);
+      if (error) throw error;
+      await fetchAll(); render(); feedback(done, "success");
+    } catch (error) { feedback(`Löschen fehlgeschlagen: ${error?.message || error}`, "error"); button.disabled = false; }
+  }
+
+  // ── Stil (hier statt admin.css, damit dessen Build-Nummer unberührt bleibt) ─
+  const css = `
+    .mc-status--active { background: rgba(95,211,141,.18); color: #5fd38d; }
+    .mc-status--inactive { background: rgba(255,107,107,.18); color: #ff6b6b; }
+    .mc-status--paused { background: rgba(255,200,87,.18); color: #ffc857; }
+    .mc-card--inactive { border-color: rgba(255,107,107,.35); }
+    .mc-section { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+    .mc-h { margin: 0 0 8px; font-size: .98rem; cursor: default; }
+    details.mc-section > summary.mc-h { cursor: pointer; }
+    .mc-h--sub { margin-top: 12px; opacity: .8; font-size: .9rem; }
+    .mc-muted { opacity: .7; font-size: .88rem; margin: 2px 0; }
+    .mc-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 4px 0; font-size: .9rem; }
+    .mc-row__main { overflow-wrap: anywhere; }
+    .mc-row .button { min-height: 38px; }
+    .mc-kit { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .mc-kit > .mc-form { grid-column: 1 / -1; }
+    .mc-thumb { width: 64px; height: 80px; object-fit: cover; border-radius: 8px; background: rgba(255,255,255,.06); }
+    .mc-thumb--empty { display: grid; place-items: center; font-size: .7rem; opacity: .6; }
+    .mc-kit__body { display: grid; gap: 4px; }
+    .mc-row__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .mc-row__actions .button { min-height: 38px; }
+    .mc-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 12px 0; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.22); }
+    .mc-form > p, .mc-form > .admin-org-card__actions { grid-column: 1 / -1; margin: 0; }
+    .mc-form--wide { grid-template-columns: 1fr; }
+    .mc-field { display: grid; gap: 4px; font-size: .85rem; }
+    .mc-field > span { opacity: .75; }
+    .mc-input { width: 100%; box-sizing: border-box; border-radius: 10px; padding: 8px 10px; font: inherit;
+      background: rgba(0,0,0,.25); color: inherit; border: 1px solid rgba(255,255,255,.15); }
+  `;
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.append(style);
+
+  // ── Start ──────────────────────────────────────────────────────────────────
+  let lastSection = null;
+  window.addEventListener("marcha-admin-nav", (ev) => {
+    const section = ev.detail?.section;
+    if (section === "clients" && lastSection !== "clients") { feedback(""); void load(); }
+    lastSection = section;
+  });
+
+  // Für Tests in der Konsole (z. B. Text-Vorlage prüfen)
+  window.MarchaClients = { buildCaptions, reload: load };
+})();
