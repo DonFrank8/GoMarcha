@@ -28,10 +28,38 @@
     .primary { background: var(--accent); color: #1e0b02; }
     .ghost { background: rgba(255,255,255,.08); color: var(--text); }
     .row { display: grid; gap: 8px; }
-    .caption { margin-top: 14px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-    .tabs button { width: auto; min-height: 36px; padding: 6px 14px; background: rgba(255,255,255,.08); color: var(--muted); }
-    .tabs button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+    .caption { margin-top: 12px; }
+    .caption summary { cursor: pointer; color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+    .langs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .langs button { width: auto; min-height: 36px; padding: 6px 14px; background: rgba(255,255,255,.08); color: var(--muted); }
+    .langs button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+    nav.tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1.2fr 1fr .8fr; gap: 6px; padding: 8px 0; margin-bottom: 8px; background: var(--bg); }
+    nav.tabs[hidden] { display: none; }
+    nav.tabs button { min-height: 42px; padding: 6px 8px; font-size: .9rem; background: rgba(255,255,255,.08); color: var(--muted); }
+    nav.tabs button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+    .group { font-size: .95rem; margin: 18px 0 8px; color: var(--muted); }
+    .group--today, .group--late { color: var(--accent); }
+    .task { display: grid; grid-template-columns: 112px 1fr; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+    .task--urgent { border-color: rgba(255,122,61,.55); }
+    .task__img { width: 112px; border-radius: 10px; background: #222; align-self: start; }
+    .task__body { display: grid; gap: 4px; align-content: start; }
+    .task__body h2 { font-size: 1.02rem; margin: 0; }
+    .task .date { margin: 0; color: var(--muted); font-weight: 400; }
+    .task .when { margin: 0 0 6px; color: var(--accent); font-weight: 700; font-size: .92rem; }
+    .task > .caption { grid-column: 1 / -1; margin-top: 0; }
+    .badge { justify-self: start; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.1); }
+    .badge--story { background: rgba(255,122,61,.2); color: var(--accent); }
+    .done { background: rgba(95,211,141,.16); color: #7fe0a6; }
+    .link { background: none; color: var(--muted); text-decoration: underline; width: auto; min-height: 0; padding: 4px 0; font-weight: 400; font-size: .88rem; }
+    .log { list-style: none; padding: 0; margin: 4px 0 12px; color: #7fe0a6; font-size: .9rem; }
+    .log li { padding: 2px 0; }
+    .plan { display: grid; gap: 10px; }
+    .plan h2 { margin: 0; }
+    .plan .sub { margin: 0; font-size: .92rem; }
+    .plan__row { display: grid; grid-template-columns: 1fr 1fr 44px; grid-template-areas: "kind time x" "days days days"; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+    .plan__row .k { grid-area: kind; } .plan__row .d { grid-area: days; } .plan__row .t { grid-area: time; } .plan__row .x { grid-area: x; }
+    .plan select, .plan input { font: inherit; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--text); padding: 6px 8px; width: 100%; }
+    .plan .x { padding: 0; }
     pre { white-space: pre-wrap; word-break: break-word; font: .92rem/1.5 system-ui, sans-serif; background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; }
     .state { text-align: center; color: var(--muted); padding: 40px 10px; }
     footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 26px; }
@@ -47,16 +75,22 @@
     <details class="help">
       <summary>¿Cómo publicar? (1 minuto)</summary>
       <ol>
-        <li>Pulsa <strong>Copiar texto</strong> (español o inglés).</li>
-        <li>Pulsa <strong>Compartir</strong> en el post o la story y elige Instagram, Facebook o WhatsApp. En el ordenador: <strong>Guardar</strong> y súbelo tú.</li>
-        <li>En Instagram, pega el texto en el pie de foto y publica. Para la story no hace falta texto.</li>
+        <li>En <strong>Por publicar</strong> ves lo que toca hoy y los próximos días.</li>
+        <li>Pulsa <strong>📲 Publicar ahora</strong> y elige Instagram, Facebook o WhatsApp. El texto del post ya está copiado: pégalo en el pie de foto. En el ordenador: <strong>Guardar</strong> y súbelo tú.</li>
+        <li>Pulsa <strong>✓ Hecho</strong>. Lo encontrarás en <strong>Publicados</strong> para repetirlo cuando quieras.</li>
+        <li>En <strong>Mi plan</strong> eliges cuándo quieres publicar (por ejemplo 3 días antes y el mismo día).</li>
       </ol>
     </details>
+    <nav class="tabs" id="tabs" hidden>
+      <button type="button" data-tab="todo" aria-pressed="true">Por publicar</button>
+      <button type="button" data-tab="done" aria-pressed="false">Publicados</button>
+      <button type="button" data-tab="plan" aria-pressed="false">⚙️ Mi plan</button>
+    </nav>
     <div id="list"><p class="state">Cargando…</p></div>
     <footer>Hecho por <a href="https://www.gomarcha.com" target="_blank" rel="noopener">Marcha · gomarcha.com</a></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="./kit.js?v=2026.12.04-1"></script>
+  <script src="./kit.js?v=2026.12.04-3"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@
 
   let client = null;
   let loading = false;
-  let data = { clients: [], payments: [], kits: [], events: [] };
+  let data = { clients: [], payments: [], kits: [], events: [], posts: [] };
   const open = { form: null }; // welches Formular gerade offen ist (z. B. "pay:3")
 
   function getClient() {
@@ -177,6 +177,64 @@
     return Boolean(loc) && String(ev.location_name || "").toLowerCase().includes(loc);
   }
 
+  // ── Posting-Plan (SQL #37) ─────────────────────────────────────────────────
+  const DEFAULT_PLAN = [{ kind: "post", days_before: 3, time: "12:00" }, { kind: "story", days_before: 0, time: "13:00" }];
+  const KIND = { post: "Post", story: "Story" };
+  const planOf = (c) => (Array.isArray(c.post_plan) && c.post_plan.length ? c.post_plan : DEFAULT_PLAN);
+  const dayDe = (n) => (n === 0 ? "am Eventtag" : n === 1 ? "1 Tag vorher" : `${n} Tage vorher`);
+  const planText = (c) => planOf(c).map((s) => `${KIND[s.kind]} ${dayDe(Number(s.days_before))} ${s.time}`).join(" · ");
+  function shortEs(ymd) {
+    const d = parseYmd(ymd);
+    return d ? `${ES_DAY[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${ES_MON[d.getUTCMonth()].slice(0, 3)}` : "";
+  }
+  // Alle geplanten Veröffentlichungen eines Pakets, mit „erledigt“-Status
+  function slotsOf(c, k) {
+    const done = new Map(data.posts.filter((p) => p.kit_id === k.id).map((p) => [p.slot, p.posted_at]));
+    const url = (kind) => (kind === "post" ? k.post_url : k.story_url);
+    if (!k.event_date) {
+      return ["post", "story"].filter(url).map((kind) => ({ kind, slot: `${kind}:x`, due: null, time: null, doneAt: done.get(`${kind}:x`) || null }));
+    }
+    return planOf(c).filter((s) => url(s.kind)).map((s) => {
+      const slot = `${s.kind}:${s.days_before}`;
+      return { kind: s.kind, slot, due: addDays(k.event_date, -Number(s.days_before)), time: s.time, doneAt: done.get(slot) || null };
+    });
+  }
+  // Heute (oder früher) fällig und noch nicht abgehakt – nur aktive Kunden, nur kommende Events
+  function dueOf(c) {
+    const today = todayYmd();
+    if (statusOf(c).key !== "active") return [];
+    return data.kits.filter((k) => k.client_id === c.id && k.status === "approved" && k.event_date && k.event_date >= today)
+      .flatMap((k) => slotsOf(c, k).filter((s) => !s.doneAt && s.due <= today).map((s) => Object.assign({ kit: k }, s)))
+      .sort((a, b) => a.due.localeCompare(b.due) || String(a.time).localeCompare(String(b.time)));
+  }
+  const remindKey = (c) => `marcha_admin_reminded_${c.id}_${todayYmd()}`;
+  function remind(c, due, button) {
+    if (!c.whatsapp) { feedback(`Für „${c.name}“ ist keine WhatsApp-Nummer eingetragen (✏️ Bearbeiten).`, "error"); return; }
+    const today = todayYmd();
+    const hello = c.contact_name ? `¡Hola ${c.contact_name}! 👋` : "¡Hola! 👋";
+    const lines = due.map((d) => `• ${KIND[d.kind]} – ${d.kit.title} (${shortEs(d.kit.event_date)})${d.due < today ? " ⏰ pendiente" : ""}`);
+    const text = `${hello} Hoy toca publicar:\n${lines.join("\n")}\n\nLo tienes todo listo aquí (pulsa «Publicar ahora» y después «✓ Hecho»):\n${kitLink(c)}\n\nFrank · Marcha`;
+    window.open(`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    try { localStorage.setItem(remindKey(c), "1"); } catch (_e) { /* egal */ }
+    button.textContent = "✓ Erinnert";
+  }
+  function dueBox() {
+    const rows = data.clients.map((c) => ({ c, due: dueOf(c) })).filter((x) => x.due.length);
+    const box = el("section", { class: "admin-org-card mc-due" }, [el("h3", { class: "mc-h", text: "🔔 Heute fällig (Kunden posten selbst)" })]);
+    if (!rows.length) { box.append(el("p", { class: "mc-muted", text: "Heute steht bei keinem aktiven Kunden etwas an." })); return box; }
+    rows.forEach(({ c, due }) => {
+      let reminded = false;
+      try { reminded = localStorage.getItem(remindKey(c)) === "1"; } catch (_e) { /* egal */ }
+      const b = el("button", { type: "button", class: `button ${reminded ? "button--ghost" : "button--primary"}`, text: reminded ? "✓ Erinnert (nochmal)" : "📲 Erinnern" });
+      b.addEventListener("click", () => remind(c, due, b));
+      box.append(el("div", { class: "mc-row" }, [
+        el("span", { class: "mc-row__main" }, [el("strong", { text: c.name }), ` – ${due.map((d) => `${KIND[d.kind]} „${d.kit.title}“${d.due < todayYmd() ? " (überfällig)" : ""}`).join(", ")}`]),
+        b
+      ]));
+    });
+    return box;
+  }
+
   // ── Laden ──────────────────────────────────────────────────────────────────
   async function isAdmin() {
     const { data: s } = await getClient().auth.getSession();
@@ -189,12 +247,16 @@
     const [cl, pay, kits, evs] = await Promise.all([
       c.from("marcha_clients").select("*").order("name"),
       c.from("marcha_client_payments").select("*").order("paid_on", { ascending: false }).limit(500),
-      c.from("marcha_client_kits").select("*").gte("event_date", since).order("event_date").limit(500),
+      c.from("marcha_client_kits").select("*").or(`event_date.is.null,event_date.gte.${since}`).order("event_date", { nullsFirst: false }).limit(500),
       c.from("events").select(EVENT_COLS).eq("status", "approved").gte("event_date", todayYmd())
         .lte("event_date", addDays(todayYmd(), 60)).order("event_date").limit(800)
     ]);
     for (const r of [cl, pay, kits, evs]) if (r.error) throw r.error;
-    data = { clients: cl.data || [], payments: pay.data || [], kits: kits.data || [], events: evs.data || [] };
+    // Häkchen (SQL #37) – fehlt die Tabelle noch, läuft alles andere trotzdem
+    const ids = (kits.data || []).map((k) => k.id);
+    const posts = ids.length ? await c.from("marcha_client_kit_posts").select("kit_id,slot,posted_at").in("kit_id", ids) : { data: [] };
+    if (posts.error) console.warn("Gepostet-Häkchen nicht geladen (SQL #37 schon ausgeführt?):", posts.error.message);
+    data = { clients: cl.data || [], payments: pay.data || [], kits: kits.data || [], events: evs.data || [], posts: posts.data || [] };
   }
 
   async function load() {
@@ -235,6 +297,7 @@
       list.append(el("p", { class: "card__intro", text: "Noch keine Kunden. Mit „➕ Neuer Kunde“ anlegen." }));
       return;
     }
+    list.append(dueBox());
     data.clients.forEach((c) => list.append(clientCard(c)));
   }
 
@@ -256,6 +319,7 @@
       el("dt", { text: "Rechnung an" }), el("dd", { text: billingLine(c) }),
       el("dt", { text: "IVA" }), el("dd", { text: vatLabel(c) }),
       el("dt", { text: "Events von" }), el("dd", { text: [c.venue_instagram ? `@${c.venue_instagram}` : "", c.location_match ? `„${c.location_match}“` : ""].filter(Boolean).join(" oder ") || "– (nichts eingetragen)" }),
+      el("dt", { text: "Posting-Plan" }), el("dd", { text: `${planText(c)} (ändert der Kunde selbst im Portal unter „Mi plan“)` }),
       el("dt", { text: "Paket-Link" }), el("dd", {}, [el("a", { href: kitLink(c), target: "_blank", rel: "noopener", text: "Paket-Seite öffnen" })])
     ]);
     if (c.notes) details.append(el("dt", { text: "Notiz" }), el("dd", { text: c.notes }));
@@ -442,6 +506,10 @@
     }
     if (!upcoming.length) box.append(el("p", { class: "mc-muted", text: "Keine kommenden Pakete." }));
     upcoming.forEach((k) => box.append(kitRow(c, k)));
+    const free = el("button", { type: "button", class: "button button--ghost", text: "➕ Paket ohne Event (z. B. Restaurant, Angebot)" });
+    free.addEventListener("click", () => toggle(`newkit:${c.id}`));
+    box.append(el("div", { class: "admin-org-card__actions" }, [free]));
+    if (open.form === `newkit:${c.id}`) box.append(kitForm(null, c));
 
     const used = new Set(kits.map((k) => k.event_id));
     const suggestions = data.events.filter((ev) => !ev.is_recurring && matchesClient(ev, c) && !used.has(ev.id));
@@ -479,19 +547,27 @@
       thumb,
       el("div", { class: "mc-kit__body" }, [
         el("strong", { text: k.title }),
-        el("div", { class: "mc-muted", text: `${de(k.event_date)}${k.event_time ? ` · ${k.event_time}` : ""} · ${k.story_url ? "Post + Story" : "nur Post"} · ${sent}` }),
+        el("div", { class: "mc-muted", text: `${k.event_date ? de(k.event_date) : "ohne Datum"}${k.event_time ? ` · ${k.event_time}` : ""} · ${k.story_url ? "Post + Story" : "nur Post"} · ${sent}` }),
+        el("div", { class: "mc-slots" }, slotsOf(c, k).map((x) => el("span", {
+          class: `mc-slot${x.doneAt ? " is-done" : x.due && x.due <= todayYmd() ? " is-due" : ""}`,
+          text: `${x.doneAt ? "✓" : x.due && x.due < todayYmd() ? "⏰" : "○"} ${KIND[x.kind]}${x.due ? ` ${de(x.due).slice(0, 6)}` : ""}${x.doneAt ? " gepostet" : ""}`
+        }))),
         actions
       ])
     ]);
-    if (open.form === `kit:${k.id}`) row.append(kitForm(k));
+    if (open.form === `kit:${k.id}`) row.append(kitForm(k, c));
     return row;
   }
 
-  function kitForm(k) {
+  function kitForm(kit, c) {
+    const k = kit || {};
     const f = el("form", { class: "mc-form mc-form--wide" });
     const ta = (name, value) => { const t = el("textarea", { name, class: "mc-input", rows: "9", maxlength: "2200" }); t.value = value || ""; return t; };
+    if (!kit) f.append(el("p", { class: "card__intro", text: "Paket ohne Marcha-Event (z. B. Menü, Angebot, Restaurant). Mit Datum erscheint es im Portal nach dem Posting-Plan, ohne Datum unter „Cuando quieras“." }));
     f.append(
       field("Titel", input("title", k.title, { maxlength: "200", required: "required" })),
+      field("Datum (optional)", input("event_date", k.event_date, { type: "date" })),
+      field("Uhrzeit (optional)", input("event_time", k.event_time, { maxlength: "20", placeholder: "19:30" })),
       field("Post-Bild (Adresse)", input("post_url", k.post_url, { type: "url", placeholder: "https://…" })),
       field("Story-Bild (Adresse)", input("story_url", k.story_url, { type: "url", placeholder: "https://…-story.jpg" })),
       field("Text Spanisch", ta("caption_es", k.caption_es)),
@@ -507,9 +583,12 @@
       const s = (x) => String(fd.get(x) || "").trim() || null;
       const bad = ["post_url", "story_url"].find((x) => s(x) && !/^https:\/\//.test(s(x)));
       if (bad) { feedback("Bild-Adressen müssen mit https:// beginnen.", "error"); return; }
+      const row = { title: s("title"), event_date: s("event_date"), event_time: s("event_time"), post_url: s("post_url"),
+        story_url: s("story_url"), caption_es: s("caption_es"), caption_en: s("caption_en") };
+      if (!row.post_url && !row.story_url) { feedback("Bitte mindestens ein Bild (Post oder Story) eintragen.", "error"); return; }
       open.form = null;
-      void updateKit(k, { title: s("title"), post_url: s("post_url"), story_url: s("story_url"),
-        caption_es: s("caption_es"), caption_en: s("caption_en") }, save, "Paket gespeichert.");
+      if (kit) void updateKit(kit, row, save, "Paket gespeichert.");
+      else void insertKit(Object.assign({ client_id: c.id, status: "approved" }, row), save);
     });
     return f;
   }
@@ -601,6 +680,14 @@
       await fetchAll(); render(); feedback(done, "success");
     } catch (error) { feedback(`Speichern fehlgeschlagen: ${error?.message || error}`, "error"); button.disabled = false; }
   }
+  async function insertKit(row, button) {
+    button.disabled = true;
+    try {
+      const { error } = await getClient().from("marcha_client_kits").insert(row);
+      if (error) throw error;
+      await fetchAll(); render(); feedback(`Paket „${row.title}“ angelegt. Mit 📤 Senden an den Kunden schicken.`, "success");
+    } catch (error) { feedback(`Paket anlegen fehlgeschlagen: ${error?.message || error}`, "error"); button.disabled = false; }
+  }
   async function removeRow(table, id, button, done) {
     button.disabled = true;
     try {
@@ -636,6 +723,11 @@
     .mc-form--wide { grid-template-columns: 1fr; }
     .mc-field { display: grid; gap: 4px; font-size: .85rem; }
     .mc-field > span { opacity: .75; }
+    .mc-due { border-color: rgba(255,200,87,.35); }
+    .mc-slots { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mc-slot { font-size: .78rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.07); }
+    .mc-slot.is-done { background: rgba(95,211,141,.16); color: #5fd38d; }
+    .mc-slot.is-due { background: rgba(255,200,87,.18); color: #ffc857; }
     .mc-input { width: 100%; box-sizing: border-box; border-radius: 10px; padding: 8px 10px; font: inherit;
       background: rgba(0,0,0,.25); color: inherit; border: 1px solid rgba(255,255,255,.15); }
   `;
