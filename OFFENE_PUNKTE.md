@@ -64,6 +64,9 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Admin → Kunden → Lola's → ✏️ Kontakt- und Rechnungsdaten ergänzen, 💶 Zahlung bestätigen, dann 📤 Senden.
 - [ ] Frank: Angebot für Lola's entscheiden (Preis, Absenderdaten) → dann Angebot als PDF (ES) + WhatsApp-Text.
 - [ ] Frank: Schritt 2 Buchhaltung (Ausgaben, Gewinn pro Monat, Export für Gestor) – Plan vorgelegt, wartet auf Freigabe.
+- **Stufe A live (4.12., SQL #37 ausgeführt):** Kundenportal mit „Por publicar“ (was laut Posting-Plan ansteht), „📲 Publicar ahora“, „✓ Hecho“, „Publicados“ (zum Wiederholen), „Mi plan“ (Kunde stellt Zeiten selbst ein; Standard Post 3 Tage vorher 12:00, Story Eventtag 13:00). Admin: „🔔 Heute fällig“ mit WhatsApp-Erinnerung, Status je Paket, „➕ Paket ohne Event“ (Restaurants ohne Marcha-Events).
+- [ ] Frank: eigene Marcha-WhatsApp-Nummer (WhatsApp Business App) besorgen.
+- **Später (nach rundem Lauf):** Stufe B automatische WhatsApp-Erinnerungen (offizielle Schnittstelle), Stufe C Marcha postet über Postiz auf dem Kunden-Konto, weitere Pakete zum Anbieten.
 - **Feste Regel (Frank 4.12.):** Für Bezahlkunden darf Claude nach Flyer-Freigabe Bilder ablegen, Event + Paket anlegen ohne Rückfrage. „Senden“ macht immer Frank.
 
 ## 💶 2.12.2026: Lola's Bar (Fuengirola) – erster zahlender Kunde? (Frank trifft Alejandro, Besitzer)
