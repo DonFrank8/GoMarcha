@@ -55,6 +55,8 @@
     })();
   </script>
   <!-- Cloudflare Web Analytics (ohne Cookies; Social-Konzept v2, Abschnitt 8) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7659586ebaa04dc2bc92c2ac5713e3a2"}'></script><!-- End Cloudflare Web Analytics -->
+  <!-- Nur Testumgebung: Hero-Entwürfe -->
+  <link rel="stylesheet" href="./hero-variants.css?v=1">
 </head>
 <body>
   <header class="hero">
@@ -643,5 +645,6 @@
     var fy = document.getElementById("footerYear");
     if (fy) fy.textContent = new Date().getFullYear();
   </script>
+  <script src="./hero-variants.js?v=1" defer></script>
 </body>
 </html>
