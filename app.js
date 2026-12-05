@@ -8599,7 +8599,7 @@ function openSubmitModal() {
   dom.submitModal.classList.add("is-open");
   document.body.classList.add("body--modal-open");
   window.setTimeout(() => {
-    dom.formName?.focus();
+    dom.formName?.focus({ preventScroll: true });
   }, 0);
 }
 

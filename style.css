@@ -5700,3 +5700,112 @@ body:not(.is-saved-mode) #listSection .panel__heading span { color: var(--m-mute
 .event-details__back { gap: 0.4rem; }
 .event-details__distance-slot:empty { display: none; }
 .event-details__layout--v2 .event-details__section--description h5 { text-transform: none; letter-spacing: 0; font: 500 0.82rem var(--m-font-body); }
+
+/* =========================================================================
+   Zustände und Feinschliff: ein Maß für alle Bedienelemente, ein Hover,
+   ein Fokus. Ersetzt die alten Leucht-, Rahmen- und Hebe-Effekte.
+   ========================================================================= */
+:root { --m-surface-3: #302c28; --m-ctl-h: 40px; }
+
+body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--m-text); outline-offset: 2px; box-shadow: none; }
+body :is(a, button, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) { outline: none; }
+
+/* Chips und kleine Knöpfe */
+body :is(.hero-time-chip, .quick-category-chip, .time-chip, .genre-chip, .more-filters__toggle, .location-chip, .hero-submit-top) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: var(--m-ctl-h); padding: 0 1rem; margin: 0;
+  border: 0; border-radius: 999px; background: var(--m-surface-2); color: var(--m-text);
+  font: 600 0.875rem/1 var(--m-font-body); letter-spacing: 0; white-space: nowrap;
+  box-shadow: none; transform: none; cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+body :is(.hero-time-chip, .quick-category-chip, .time-chip, .genre-chip, .more-filters__toggle, .location-chip, .hero-submit-top):hover { background: var(--m-surface-3); color: var(--m-text); border-color: transparent; box-shadow: none; transform: none; }
+body :is(.hero-time-chip, .quick-category-chip, .time-chip, .genre-chip):is(.is-active, .active, [aria-pressed="true"]),
+body :is(.hero-time-chip, .quick-category-chip, .time-chip, .genre-chip):is(.is-active, .active, [aria-pressed="true"]):hover { background: var(--m-text); color: var(--m-bg); box-shadow: none; }
+.genre-chip__icon { display: none; }
+body .hero-submit-top { min-height: 36px; padding: 0 0.9rem; }
+body .location-chip { background: none; color: var(--m-muted); padding: 0 0.8rem 0 0.65rem; font-weight: 500; }
+body .location-chip:hover { background: var(--m-surface-2); }
+@media (max-width: 899px) { body .location-chip { margin-left: -0.65rem; } }
+
+/* Sprachwahl und Liste/Karte */
+body .language-switch { height: 36px; padding: 3px; gap: 0; }
+body .language-switch__button { min-width: 36px; height: 30px; padding: 0 0.55rem; border: 0; border-radius: 999px; background: none; color: var(--m-muted); font: 600 0.78rem/1 var(--m-font-body); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+body .language-switch__button:hover { background: var(--m-surface-3); color: var(--m-text); }
+body .language-switch__button.is-active, body .language-switch__button.is-active:hover { background: var(--m-text); color: var(--m-bg); }
+body .view-toggle { height: var(--m-ctl-h); padding: 3px; }
+body .view-toggle__button { height: 34px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: none; color: var(--m-muted); font: 600 0.875rem/1 var(--m-font-body); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+body .view-toggle__button:hover { background: var(--m-surface-3); color: var(--m-text); }
+body .view-toggle__button.is-active, body .view-toggle__button.is-active:hover { background: var(--m-text); color: var(--m-bg); }
+
+/* Eingabefelder: Suche, Filter, Formular */
+body .hero .hero-search .hero-search__input { min-height: 48px; padding: 0 1rem; border-radius: 12px; font: 400 1rem var(--m-font-body); }
+body .hero .hero-search .hero-search__input::placeholder { color: var(--m-muted); }
+body :is(.list-filters, .modal) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body :is(.list-filters, .modal) :is(select, textarea) {
+  min-height: 44px; padding: 0 0.9rem; border: 1px solid transparent; border-radius: 10px;
+  background-color: var(--m-surface-2); color: var(--m-text); font: 400 0.95rem var(--m-font-body); box-shadow: none;
+}
+body :is(.list-filters, .modal) textarea { padding: 0.7rem 0.9rem; }
+body :is(.list-filters, .modal) :is(input, select, textarea):focus { border-color: var(--m-text); box-shadow: none; outline: none; }
+body :is(.list-filters, .modal) select {
+  appearance: none; -webkit-appearance: none; padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23a8a199' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.9rem center; background-size: 0.75rem;
+}
+body :is(.list-filters, .modal) :is(.field > span, .time-filter__label, .nearby-filter__radius-label, .genre-filter__head) { color: var(--m-muted); font: 500 0.82rem var(--m-font-body); }
+body .nearby-filter__toggle { width: max-content; }
+
+/* Knöpfe */
+body .button-secondary { min-height: var(--m-ctl-h); padding: 0 1.1rem; border: 0; border-radius: 999px; background: var(--m-surface-2); color: var(--m-text); font: 600 0.875rem/1 var(--m-font-body); box-shadow: none; transform: none; cursor: pointer; transition: background-color 0.15s ease; }
+body .button-secondary:hover { background: var(--m-surface-3); border-color: transparent; box-shadow: none; transform: none; }
+body :is(.button-secondary--primary, .button-secondary--navigate), body :is(.button-secondary--primary, .button-secondary--navigate):hover { background: var(--m-accent); color: var(--m-accent-ink); }
+body .button-secondary:disabled { opacity: 0.45; cursor: default; }
+
+/* Karten */
+.event-card { cursor: pointer; }
+body .event-card:hover { border-color: transparent; }
+body .event-card:hover .event-card__image { filter: brightness(1.08); }
+body .event-card:focus-visible { outline-offset: 4px; border-radius: var(--m-radius); }
+body .event-card__favorite { color: #fff; transition: background-color 0.15s ease, transform 0.15s ease; }
+body .event-card__favorite:hover { background: rgba(0, 0, 0, 0.8); color: #fff; border-color: transparent; }
+
+/* Fenster: Formular und Detailansicht */
+body .modal__backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body .modal__dialog { background: var(--m-surface); border: 0; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55); }
+body .add-event-form__section { background: none; border: 0; padding: 0; box-shadow: none; }
+body .event-details__fact { border: 0; background: var(--m-surface-2); }
+
+/* Fußzeile */
+body .site-footer a { color: var(--m-muted); text-decoration: none; }
+body .site-footer a:hover { color: var(--m-text); }
+body .hero .hero-search .hero-search__input:focus-visible, body :is(.list-filters, .modal) :is(input, select, textarea):focus-visible { outline: none; }
+body .submit-teaser .button-secondary { min-height: 46px; padding: 0 1.5rem; font-size: 0.95rem; font-weight: 700; }
+
+/* Einreich-Formular und leere Zustände */
+body .submit-ai, body .submit-ai__org { border: 0; border-radius: 12px; background: var(--m-surface-2); }
+body .submit-ai { padding: 1rem; gap: 0.6rem; }
+body .submit-ai__org { padding: 0.9rem 1rem 0.3rem; }
+body .submit-ai__org:hover, body .submit-ai__org:focus-within { border: 0; outline: none; }
+body .submit-ai__org a { color: var(--m-accent); }
+body .submit-ai textarea { background-color: var(--m-bg); }
+body .modal input[type="file"] { width: 100%; min-height: 44px; padding: 0.4rem; border: 0; border-radius: 10px; background: var(--m-bg); color: var(--m-muted); font: 400 0.85rem var(--m-font-body); }
+body .modal input[type="file"]::file-selector-button { margin-right: 0.8rem; min-height: 32px; padding: 0 0.9rem; border: 0; border-radius: 999px; background: var(--m-surface-3); color: var(--m-text); font: 600 0.82rem var(--m-font-body); cursor: pointer; }
+body .submit-ai .button-secondary, body .submit-ai .button-secondary:hover { width: 100%; min-height: 44px; background: var(--m-text); color: var(--m-bg); }
+body .modal__close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--m-surface-2); color: var(--m-text); box-shadow: none; transform: none; }
+body .modal__close:hover { background: var(--m-surface-3); }
+body .event-list__empty-state { border: 0; background: var(--m-surface); }
+body .modal .submit-ai textarea { background-color: var(--m-bg); min-height: 72px; }
+body .event-detail-overlay .event-details__back, body .event-details__back { border: 0; background: var(--m-surface-2); color: var(--m-text); min-height: 36px; padding: 0 0.9rem 0 0.7rem; border-radius: 999px; font: 600 0.875rem/1 var(--m-font-body); box-shadow: none; }
+body .event-detail-overlay .event-details__back:hover, body .event-details__back:hover { background: var(--m-surface-3); }
+
+/* Abstände im Kopfbereich: zusammengehörige Zeilen eng, Gruppen mit Luft */
+.hero { padding-bottom: 0; }
+.hero__center { gap: 0.75rem; }
+.hero h1 { margin-bottom: 0.1rem; }
+.quick-controls { margin-top: -0.25rem; }
+.panel--list { padding-top: 0.75rem; }
+.more-filters { margin-bottom: 0; }
+/* Schließen-Knopf bleibt beim Scrollen im Formular sichtbar */
+body .modal__close { position: sticky; top: 0.5rem; right: auto; z-index: 5; display: grid; place-items: center; margin: 0 0 -36px auto; }
+body .add-event-form__section-title { color: var(--m-text); }

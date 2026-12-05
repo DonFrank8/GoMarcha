@@ -17,7 +17,7 @@
 
   const T = {
     de: {
-      title: "⚡ Flyer hochladen – wir füllen das Formular für dich aus",
+      title: "Flyer hochladen – wir füllen das Formular für dich aus",
       file: "Flyer oder Foto",
       text: "…oder Text einfügen (z. B. Instagram-Post)",
       button: "Formular ausfüllen lassen",
@@ -34,7 +34,7 @@
       hint: "Die KI macht nur einen Vorschlag. Du prüfst alles, bevor du absendest."
     },
     en: {
-      title: "⚡ Upload a flyer – we'll fill in the form for you",
+      title: "Upload a flyer – we'll fill in the form for you",
       file: "Flyer or photo",
       text: "…or paste text (e.g. an Instagram post)",
       button: "Fill in the form",
@@ -51,7 +51,7 @@
       hint: "The AI only makes a suggestion. You check everything before sending."
     },
     es: {
-      title: "⚡ Sube el cartel y rellenamos el formulario por ti",
+      title: "Sube el cartel y rellenamos el formulario por ti",
       file: "Cartel o foto",
       text: "…o pega el texto (p. ej. un post de Instagram)",
       button: "Rellenar el formulario",
