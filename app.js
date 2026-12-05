@@ -391,6 +391,8 @@ const I18N = {
     quick_acoustic_chill: "Acoustic / Chill",
     hero_search_label: "Suche",
     hero_search_placeholder: "Events, Künstler, Locations suchen...",
+    hero_search_go: "Suchen",
+    hero_count_today: "{count} Events heute",
     discover_title: "Wo ist der beste Sound gerade?",
     discover_subtitle: "Finde Salsa, Bachata, Live Bands und DJ-Sessions mit echter Marbella-Energie.",
     filter_search: "Suche",
@@ -710,6 +712,8 @@ const I18N = {
     quick_acoustic_chill: "Acoustic / Chill",
     hero_search_label: "Search",
     hero_search_placeholder: "Search events, artists, locations...",
+    hero_search_go: "Search",
+    hero_count_today: "{count} events today",
     discover_title: "Where is the best vibe right now?",
     discover_subtitle: "Find Salsa, Bachata, live bands and DJ sessions with authentic Marbella energy.",
     filter_search: "Search",
@@ -1029,6 +1033,8 @@ const I18N = {
     quick_acoustic_chill: "Acoustic / Chill",
     hero_search_label: "Buscar",
     hero_search_placeholder: "Busca eventos, artistas, ubicaciones...",
+    hero_search_go: "Buscar",
+    hero_count_today: "{count} eventos hoy",
     discover_title: "¿Dónde está el mejor vibe ahora?",
     discover_subtitle: "Encuentra Salsa, Bachata, Live Bands y sesiones DJ con auténtica energía de Marbella.",
     filter_search: "Buscar",
@@ -7908,11 +7914,38 @@ function renderEventList() {
     return;
   }
 
+  renderHeroBackdrop(listEvents);
   // Liste in Tagesgruppen ("Heute · Samstag, 5. Dezember") und in Portionen ("Mehr Events anzeigen").
   const sortedByDay = listEvents.every((event, index) =>
     index === 0 || String(listEvents[index - 1].event_date || "") <= String(event.event_date || ""));
   listRenderState = { events: listEvents, shown: 0, lastDay: null, groups: 0, grouped: sortedByDay && !state.savedOnly, teaserPlaced: false };
   appendEventListPage();
+}
+
+// Kopfbereich: Flyer der nächsten Events als abgedunkeltes Bühnenbild und Zahl der Events von heute.
+function renderHeroBackdrop(listEvents) {
+  const countLabel = document.getElementById("heroCountToday");
+  if (countLabel) {
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const todayIds = new Set(
+      (state.allEvents || [])
+        .filter((event) => String(event.event_date || "").slice(0, 10) === todayIso)
+        .map((event) => String(event.parent_event_id || event.id))
+    );
+    countLabel.textContent = todayIds.size ? t("hero_count_today", { count: todayIds.size }) : "";
+  }
+  const strip = document.getElementById("heroFlyers");
+  if (!strip || strip.childElementCount) return;
+  const sources = [...new Set(listEvents.map((event) => String(event.image_url || "").trim()).filter((url) => /^https:\/\//i.test(url)))].slice(0, 7);
+  if (sources.length < 4) return;
+  sources.forEach((src) => {
+    const image = new Image();
+    image.alt = "";
+    image.decoding = "async";
+    image.src = src;
+    strip.append(image);
+  });
 }
 
 const LIST_PAGE_SIZE = 24;
@@ -8920,7 +8953,12 @@ function bindEvents() {
   updateInstallUiVisibility();
   dom.filtersForm.addEventListener("submit", (event) => event.preventDefault());
   if (dom.heroSearchForm) {
-    dom.heroSearchForm.addEventListener("submit", (event) => event.preventDefault());
+    // „Suchen“: gefiltert wird schon beim Tippen, der Knopf führt zur Liste.
+    dom.heroSearchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      dom.heroSearchInput?.blur();
+      document.getElementById("discoverSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();

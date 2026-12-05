@@ -58,6 +58,7 @@
 </head>
 <body>
   <header class="hero">
+    <div id="heroFlyers" class="hero-flyers" aria-hidden="true"></div>
     <div class="hero__content">
       <div class="hero__topbar">
         <div class="hero__brand" aria-label="Marcha">
@@ -116,6 +117,7 @@
         </div>
 
         <h1 data-i18n="hero_title">Livemusik &amp; Partys an der Costa del Sol</h1>
+        <p id="heroCountToday" class="hero-count" aria-live="polite"></p>
         <p class="hero__subtitle" data-i18n="hero_subtitle">
           Live Musik, DJs und besondere Locations – alles an einem Ort.
         </p>
@@ -128,6 +130,7 @@
         <form id="heroSearchForm" class="hero-search" autocomplete="off">
           <label class="hero-search__main" for="heroSearchInput">
             <span class="sr-only" data-i18n="hero_search_label">Suche</span>
+            <svg class="hero-search__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
             <input
               id="heroSearchInput"
               class="hero-search__input"
@@ -135,6 +138,7 @@
               data-i18n-placeholder="hero_search_placeholder"
               placeholder="Events, Künstler, Locations suchen..."
             >
+            <button type="submit" class="hero-search__go" data-i18n="hero_search_go">Suchen</button>
           </label>
         </form>
 
