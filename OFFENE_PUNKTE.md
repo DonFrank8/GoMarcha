@@ -60,7 +60,7 @@ Hauptevent immer im Text, Bild nur von genannten Events. Highlights unverändert
 Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.608), W50 Do 10 von 41 (1.329 statt 4.092), W51 Mo 3 von 20 (17 davon Serien), W51 Do 10 von 41 (1.386 statt 4.182).
 - [x] Deploy freigegeben + ausgeführt (2.12., v5). Anlass: Do-Sammelpost W49 (3.12.) hatte 65 Events / 6.183 Zeichen.
 - [ ] Frank: Do-Sammelpost 3.12. im Admin → Social „🔄 Neu berechnen“ (oder Lauf xx:07 abwarten), prüfen (~10 Events + „+ N planes más“), dann freigeben.
-- [ ] Frank: Branch `claude/optimistic-hawking-84j5aq` (Commit `0c3da21`) in `main` übernehmen freigeben, damit Repo = Live-Stand.
+- [x] Branch `claude/optimistic-hawking-84j5aq` (Commit `0c3da21`): geprüft 5.12. – ist bereits in `main`, Repo = Live-Stand.
 - [ ] Frank: Sollen Serien-Termine auffüllen dürfen, wenn es sonst sehr wenige Events sind (z. B. bis 5 statt 3)? Betrifft Wochen wie W51 Mo.
 
 ## 💼 4.12.2026: Bezahlkunden – Kunden, Zahlungen, Paket-Seite (LIVE seit 4.12.)
@@ -71,6 +71,7 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Schritt 2 Buchhaltung (Ausgaben, Gewinn pro Monat, Export für Gestor) – Plan vorgelegt, wartet auf Freigabe.
 - **Stufe A live (4.12., SQL #37 ausgeführt):** Kundenportal mit „Por publicar“ (was laut Posting-Plan ansteht), „📲 Publicar ahora“, „✓ Hecho“, „Publicados“ (zum Wiederholen), „Mi plan“ (Kunde stellt Zeiten selbst ein; Standard Post 3 Tage vorher 12:00, Story Eventtag 13:00). Admin: „🔔 Heute fällig“ mit WhatsApp-Erinnerung, Status je Paket, „➕ Paket ohne Event“ (Restaurants ohne Marcha-Events).
 - [ ] Frank: eigene Marcha-WhatsApp-Nummer (WhatsApp Business App) besorgen.
+  - 5.12. Recherche: Samsung A07 hat **keine eSIM**, aber 2 SIM-Plätze (2. Platz teilt sich mit Speicherkarte) → jetzt normale Prepaid-SIM, beim iPhone-Wechsel kostenlos auf eSIM umstellen (Simyo, Digi, Lowi: gratis). Vorschlag: Digi Prepago (5 GB, 3 €/Monat, Laden vor Ort) oder Simyo (15 GB + Flat 5 €/Monat, auch ohne Grundgebühr möglich, online). Keine Reise-eSIMs (Holafly, Airalo …) – die haben keine Telefonnummer. Danach: WhatsApp Business App einrichten, Claude baut Nummer in Admin/Kundenportal ein.
 - **Sprachen (4.12., live):** Kundenportal ES/EN/DE (Startsprache aus Handy-Einstellung, Umschalter oben) und Admin-Bereich „Kunden“ DE/EN/ES (Umschalter oben rechts). Post-Texte bleiben ES/EN, WhatsApp an Kunden Spanisch.
 - [ ] Teil 3: restlichen Admin (Events, Moderation, Social, Analytics …) dreisprachig machen, Umschalter in die Admin-Kopfzeile – nach Freigabe, Bereich für Bereich.
 - **Später (nach rundem Lauf):** Stufe B automatische WhatsApp-Erinnerungen (offizielle Schnittstelle), Stufe C Marcha postet über Postiz auf dem Kunden-Konto, weitere Pakete zum Anbieten.
