@@ -81,6 +81,9 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Rincón → Kontakt/WhatsApp, Zahlungsart (steht auf „Sonstiges“) eintragen, dann 📤 Senden.
 - **4.12. LIVE: Reichweite für Marcha** (SQL #38 ausgeführt): Portal zeigt bei Posts „⭐ @gomarcha als Mitwirkende einladen“ (Anleitung), Story-„Publicar ahora“ kopiert Event-Link (gomarcha.com/e/<id>?source=kit_story, ohne Event → Startseite) + Hinweis Link-Sticker/@-Erwähnung; Marcha-Zeile vor den Hashtags in allen Paket-Texten; Flyer mit „Agenda en gomarcha.com“ unten rechts. Sirope (Sa 5.12. 19:00, Event 215 umbenannt, = Fran Terrén/@siropemusic) als Paket bei Lola's.
 - [ ] Frank: Collab-Einladungen in der @gomarcha-Instagram-App annehmen. Willkommensnachricht (mit Collab/Story-Teil) an Alejandro + Rincón schicken.
+- **5.12. Rincón: Puente-Flyer „Puente de la Constitución · ¡Feliz San Nicolás!“** (Retro-Kuba-Stil, Bühnenfoto im Bogen, Nikolausmütze, Flaggen ES+CU). Zwei Varianten Rot + Türkis, je Post + Story, unter `assets/flyers/2026-12-05-rincon-puente-constitucion*.jpg` (live). Pakete **#11 (rojo)** und **#12 (turquesa)** ohne Datum (Kundin postet, wann sie will), Text ES/EN. Weitere Entwürfe (Sonnenuntergang, Havanna-Nacht, Retro Blau/Türkis/Rot) nur im Branch `claude/great-ramanujan-295kvt`.
+- [ ] Frank: Rincón-Pakete #11/#12 📤 senden.
+- [ ] **Mi 9.12.: Pakete #11 und #12 archivieren** (status → `draft`, Wunsch Frank). Erinnerung für Claude ist eingeplant (9.12., 10:00).
 - [ ] Frank: neue Fotos der Rincón-Musiker anfordern (v. a. Alain, Yoel: dunkel/Studio) → Claude baut Flyer neu und tauscht Bilder/Pakete aus. Klären: spielt der Rincón am 25.12. (Weihnachten)?
 
 ## 💶 2.12.2026: Lola's Bar (Fuengirola) – erster zahlender Kunde? (Frank trifft Alejandro, Besitzer)
