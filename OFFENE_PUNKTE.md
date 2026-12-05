@@ -3,14 +3,19 @@
 Merkliste für die nächsten Sessions. Stand: 25.11.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
-## ▶ NÄCHSTE SESSION (Stand 30.11.2026 abends)
+## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
 
 1. **Queen of Magic per Instagram anschreiben** (@queenofmagictributo, keine WhatsApp-Nummer): Admin → Social → Teil-Pakete → Queen of Magic → Story-Bild speichern + Text „Band (Spanisch) – Tribute-Show“ kopieren und als Instagram-Nachricht senden. Hinweis: sie bekommen Mitautor-Einladungen für die Posts – bitte annehmen.
-2. **Gemeinschaftspost-Test auswerten:** Ging der erste Instagram-Post mit Mitautoren (Rincón de Cuba / Yoel Barz) in Postiz ohne Fehler raus? Hat der Rincón die Einladung angenommen? Bei Fehler: Secret `MARCHA_IG_COLLABORATORS=off` und Claude Bescheid geben.
+2. ✅ **Gemeinschaftspost-Test (geprüft 5.12.):** Mitautoren funktionieren. Miss-Gin-Post (Do 3.12. 18:00) zeigt „lolasbarfuengirola und gomarcha“ → Lola's hat angenommen; Postiz ohne Fehler. (Ein Einzel-Post Rincón/Yoel Barz, Event 136, wurde nie erzeugt – nächster Rincón-Post: Sammelpost Do 17.12. mit Alain Guerra.) Weitere Posts mit Mitautoren: Bojan Turkic/Golden Gusto (Mi 2.12.), Guillermo Olvera/Lombok (Sa 5.12.).
 3. **Bild Event 136** (Facebook-Screenshot) durch Original-Plakat ersetzen.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
 6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). Offen: Plakat sagt „desde las 21H“, im Event steht 21:30 → Frank entscheidet, ob auf 21:00 ändern.
+7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
+8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
+
+## 💤 Zurückgestellt (Frank 5.12.): Startseite lädt langsam
+Messung 5.12. (simuliertes Mittelklasse-Handy): ca. 3,3 s bis Events sichtbar = ~1,0 s Dateien laden + ~1,1 s Datenbank (223 Events, nur 73 KB) + ~1,1 s alle 189 Karten auf einmal aufbauen. Vorschlag (nicht umgesetzt): A) nur erste 20–30 Termine anzeigen + Knopf „Weitere Events anzeigen“ (Daten weiter komplett laden, sonst fehlen Suche/Filter/Karte/Serien), B) Events vom letzten Besuch auf dem Handy merken und sofort zeigen. Nebenbefund: `app.js`/`style.css` werden wegen Zeitstempel (`?v=Date.now()` in `index.html`) bei jedem Besuch neu geladen. Frank: „erstmal so lassen“.
 
 ## ✅ 3.12.2026: Kein Preis = Gratis (Entscheidung Frank, LIVE)
 Website (`app.js` `formatPrice`/`isFreePrice`, Cache v26): Event ohne Preis zeigt „Gratis“/„Eintritt frei“ statt „Preis auf Anfrage“. Steht ein Preis drin, wird er angezeigt.
