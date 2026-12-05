@@ -370,7 +370,7 @@ const I18N = {
     list_title_saved: "Deine gemerkten Events",
     saved_empty: "Noch nichts gemerkt. Tippe bei einem Event auf ♥, dann findest du es hier wieder.",
     saved_show_all: "Alle Events zeigen",
-    sheet_title: "Events in deiner Nahe",
+    sheet_title: "Events in deiner Nähe",
     sheet_sort_nearby: "Nahe",
     sheet_sort_soonest: "Bald",
     sheet_filter: "Filter",

@@ -5809,3 +5809,44 @@ body .event-detail-overlay .event-details__back:hover, body .event-details__back
 /* Schließen-Knopf bleibt beim Scrollen im Formular sichtbar */
 body .modal__close { position: sticky; top: 0.5rem; right: auto; z-index: 5; display: grid; place-items: center; margin: 0 0 -36px auto; }
 body .add-event-form__section-title { color: var(--m-text); }
+
+/* =========================================================================
+   Kartenansicht: Abstand zum Kopfbereich, flaches Blatt, schlichte Marker
+   ========================================================================= */
+@media (min-width: 781px) { body[data-view-mode="map"] .map-column { margin-top: 0.75rem; } }
+body .map-section { border: 0; box-shadow: none; }
+@media (min-width: 781px) { body .map-section { border-radius: var(--m-radius); overflow: hidden; } }
+body .map-search-area-cta { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); min-height: 40px; padding: 0 1.1rem; font: 700 0.875rem/1 var(--m-font-body); border-radius: 999px; }
+body .leaflet-bar { border: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+body .leaflet-bar a, body[data-view-mode="map"] .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; border: 0; background: var(--m-surface); color: var(--m-text); }
+body .leaflet-bar a:hover { background: var(--m-surface-3); }
+body .marker-pin, body .marker-pin--active { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+
+body .map-bottom-sheet { border: 0; border-radius: 16px; background: var(--m-surface); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); padding: 0 1rem 1rem; overflow: hidden; }
+body .map-bottom-sheet::before, body .map-bottom-sheet::after { display: none; }
+body .map-bottom-sheet__handle-zone { display: grid; place-items: center; height: 20px; padding: 0; margin: 0; background: none; border: 0; }
+body .map-bottom-sheet__drag-handle { width: 36px; height: 4px; margin: 0; border-radius: 999px; background: var(--m-surface-3); box-shadow: none; }
+body .map-bottom-sheet__top { padding: 0; margin: 0; background: none; border: 0; box-shadow: none; }
+body .map-bottom-sheet__header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.25rem 0 0.75rem; margin: 0; background: none; border: 0; }
+body .map-bottom-sheet__title { margin: 0; font: 600 1rem/1.2 var(--m-font-display); color: var(--m-text); }
+body .map-bottom-sheet__count { padding: 0.25rem 0.6rem; border: 0; border-radius: 999px; background: var(--m-surface-2); color: var(--m-muted); font: 500 0.8rem/1.2 var(--m-font-body); box-shadow: none; }
+body .map-bottom-sheet__content { padding: 0; margin: 0; background: none; border: 0; }
+body .map-bottom-sheet .event-details { padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+body .map-bottom-sheet .event-details__preview { padding: 0; margin: 0; }
+body .map-bottom-sheet .event-details__preview-card { padding: 0.75rem; gap: 0.9rem; border: 0; border-radius: 12px; background: var(--m-surface-2); box-shadow: none; transform: none; }
+body .map-bottom-sheet .event-details__preview-card:hover { background: var(--m-surface-3); transform: none; box-shadow: none; }
+body .map-bottom-sheet { padding: 0 0.75rem 0.75rem; }
+body .map-bottom-sheet .event-details:is(.event-details--filled, .event-details--empty) { padding: 0; }
+body .map-bottom-sheet .map-bottom-sheet__count, body .map-bottom-sheet .map-bottom-sheet__count.is-updated { background: var(--m-surface-2); color: var(--m-muted); border: 0; transform: none; }
+body .map-bottom-sheet .event-details__preview-title { color: var(--m-text); font: 600 0.95rem/1.25 var(--m-font-display); }
+body .map-bottom-sheet :is(.event-details__preview-artist, .event-details__preview-meta) { color: var(--m-muted); font: 400 0.82rem/1.35 var(--m-font-body); }
+body .map-bottom-sheet .event-details__preview-main { gap: 0.1rem; }
+body .map-bottom-sheet .event-details__preview-cta { min-height: 36px; padding: 0 0.9rem; border: 0; border-radius: 999px; background: var(--m-accent); color: var(--m-accent-ink); font: 700 0.82rem/1 var(--m-font-body); display: inline-flex; align-items: center; gap: 0.35rem; box-shadow: none; }
+body .map-section { background: var(--m-bg); background-image: none; }
+body .marker-pin { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+body .marker-pin--active { animation: none; box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45); }
+body .map-bottom-sheet .map-bottom-sheet__count, body .map-bottom-sheet .map-bottom-sheet__count.is-updated { box-shadow: none; animation: none; }
+body .map-search-area-cta { white-space: nowrap; }
+body[data-view-mode="map"] .hero-time-rail { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body .map-column, body #map, body .leaflet-container { background-color: var(--m-bg); }
+body .site-footer { border-top: 0; }
