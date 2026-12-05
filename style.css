@@ -5591,3 +5591,22 @@ input, button, select, textarea { font-family: inherit; }
 .field-checkbox--price-free { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; cursor: pointer; }
 .field-checkbox--price-free input { width: 20px; height: 20px; accent-color: var(--m-accent); }
 #formPrice:disabled { opacity: 0.45; }
+
+/* =========================================================================
+   Raster Startseite (Prüfbericht C2): eine Inhaltsbreite, eine linke und
+   eine rechte Kante für Kopfbereich, Filter, Liste und Karte.
+   --m-edge = Abstand zum Bildschirmrand, --m-page-max = größte Inhaltsbreite.
+   ========================================================================= */
+:root { --m-edge: 0.75rem; --m-page-max: 1440px; }
+@media (min-width: 761px) { :root { --m-edge: clamp(1.25rem, 2.5vw, 2.25rem); } }
+
+.hero { padding-left: var(--m-edge); padding-right: var(--m-edge); }
+.hero__content { max-width: var(--m-page-max); }
+.hero__center { max-width: none; margin-left: 0; margin-right: 0; grid-template-columns: minmax(0, 1fr); }
+.hero h1 { max-width: none; margin-left: 0; margin-right: 0; text-align: left; }
+.hero-search { width: 100%; max-width: 44rem; margin-left: 0; margin-right: 0; justify-self: start; }
+
+.app-shell { max-width: calc(var(--m-page-max) + 2 * var(--m-edge)); padding-left: var(--m-edge); padding-right: var(--m-edge); }
+.panel--list { padding-left: 0; padding-right: 0; }
+@media (min-width: 1100px) { .event-list { padding-right: 0; } }
+.hero-time-rail, .quick-category-rail { padding-left: 0; }
