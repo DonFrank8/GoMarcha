@@ -404,6 +404,7 @@ const I18N = {
     price_free_short: "Gratis",
     filter_more: "Mehr Filter",
     filter_time_weekend_short: "Wochenende",
+    list_more: "Mehr Events anzeigen",
     filter_time_tomorrow: "Morgen",
     filter_time_this_weekend: "Dieses Wochenende",
     filter_time_next_weekend: "Nächstes Wochenende",
@@ -722,6 +723,7 @@ const I18N = {
     price_free_short: "Free",
     filter_more: "More filters",
     filter_time_weekend_short: "Weekend",
+    list_more: "Show more events",
     filter_time_tomorrow: "Tomorrow",
     filter_time_this_weekend: "This weekend",
     filter_time_next_weekend: "Next weekend",
@@ -1040,6 +1042,7 @@ const I18N = {
     price_free_short: "Gratis",
     filter_more: "Más filtros",
     filter_time_weekend_short: "Finde",
+    list_more: "Ver más eventos",
     filter_time_tomorrow: "Mañana",
     filter_time_this_weekend: "Este fin de semana",
     filter_time_next_weekend: "Próximo fin de semana",
@@ -7740,8 +7743,10 @@ function createEventCard(event, index = 0) {
   const dateParts = getCardDateParts(event);
   const timePart = String(event.event_time || "").trim().slice(0, 5);
   const metaLine = [placeLine, distanceText].filter(Boolean).join(" · ");
+  // Flyer wird ganz gezeigt; dahinter füllt dasselbe Bild weichgezeichnet die Kachel.
+  const backdropUrl = String(event.image_url || "").replace(/['()\\\s]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
   card.innerHTML = `
-    <div class="event-card__media">
+    <div class="event-card__media"${backdropUrl ? ` style="--card-img: url('${escapeCardText(backdropUrl)}')"` : ""}>
       ${
         event.image_url
           ? `<img class="event-card__image" src="${escapeCardText(event.image_url)}" alt="" loading="${index < 4 ? "eager" : "lazy"}" decoding="async">`
@@ -7759,7 +7764,7 @@ function createEventCard(event, index = 0) {
         aria-label="${escapeCardText(t("card_favorite"))}"
         aria-pressed="${favoriteActive ? "true" : "false"}"
       >
-        ❤
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>
       </button>
       <div class="event-card__tags">
         ${recurrenceLineText ? `<span class="event-card__tag event-card__tag--repeat">↻ ${escapeCardText(recurrenceLineText)}</span>` : ""}
@@ -7903,15 +7908,67 @@ function renderEventList() {
     return;
   }
 
-  listEvents.forEach((event, index) => {
-    if (index === SUBMIT_TEASER_AFTER_CARDS) placeSubmitTeaser(dom.eventList);
+  // Liste in Tagesgruppen ("Heute · Samstag, 5. Dezember") und in Portionen ("Mehr Events anzeigen").
+  const sortedByDay = listEvents.every((event, index) =>
+    index === 0 || String(listEvents[index - 1].event_date || "") <= String(event.event_date || ""));
+  listRenderState = { events: listEvents, shown: 0, lastDay: null, groups: 0, grouped: sortedByDay && !state.savedOnly, teaserPlaced: false };
+  appendEventListPage();
+}
+
+const LIST_PAGE_SIZE = 24;
+let listRenderState = null;
+
+function formatListDayHeading(isoDay) {
+  const date = isoDay ? new Date(`${isoDay}T12:00:00`) : null;
+  if (!date || Number.isNaN(date.getTime())) return "";
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const dayDiff = Math.round((date.getTime() - today.getTime()) / 86400000);
+  const longDate = new Intl.DateTimeFormat(getLocale(), { weekday: "long", day: "numeric", month: "long" }).format(date);
+  if (dayDiff === 0) return `${t("filter_time_today")} · ${longDate}`;
+  if (dayDiff === 1) return `${t("filter_time_tomorrow")} · ${longDate}`;
+  return longDate.charAt(0).toUpperCase() + longDate.slice(1);
+}
+
+function appendEventListPage() {
+  const list = listRenderState;
+  if (!list || !dom.eventList) return;
+  dom.eventList.querySelector(".event-list__more")?.remove();
+  const end = Math.min(list.events.length, list.shown + LIST_PAGE_SIZE);
+  for (let index = list.shown; index < end; index += 1) {
+    const event = list.events[index];
+    const dayKey = String(event.event_date || "").slice(0, 10);
+    if (list.grouped && dayKey !== list.lastDay) {
+      // Hinweis für Veranstalter zwischen zwei Tagen, nie mitten in einem Tag.
+      if (list.groups === 1 && !list.teaserPlaced) {
+        placeSubmitTeaser(dom.eventList);
+        list.teaserPlaced = true;
+      }
+      const heading = document.createElement("h4");
+      heading.className = "event-list__day";
+      heading.textContent = formatListDayHeading(dayKey);
+      dom.eventList.append(heading);
+      list.lastDay = dayKey;
+      list.groups += 1;
+    } else if (!list.grouped && index === SUBMIT_TEASER_AFTER_CARDS) {
+      placeSubmitTeaser(dom.eventList);
+    }
     const card = createEventCard(event, index);
     card.classList.add("event-card--enter");
-    card.style.setProperty("--card-index", String(index));
+    card.style.setProperty("--card-index", String(index - list.shown));
     if (event.id === state.selectedEventId) card.classList.add("event-card--active");
     dom.eventList.append(card);
     window.requestAnimationFrame(() => card.classList.add("is-ready"));
-  });
+  }
+  list.shown = end;
+  if (end < list.events.length) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "event-list__more";
+    more.textContent = `${t("list_more")} (${list.events.length - end})`;
+    more.addEventListener("click", appendEventListPage);
+    dom.eventList.append(more);
+  }
 }
 
 function renderMapSheetEmptyState() {
