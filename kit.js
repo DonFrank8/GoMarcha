@@ -276,7 +276,7 @@
   // Video (.mp4) statt Bild: Player anzeigen (stumm, mit Steuerung)
   const isVideo = (url) => /\.mp4(\?|$)/i.test(String(url));
   function media(url, alt, cls, lazy) {
-    if (isVideo(url)) return el("video", { src: url, class: cls || null, muted: "", playsinline: "", loop: "", controls: "", preload: "metadata" });
+    if (isVideo(url)) return el("video", { src: url, poster: String(url).replace(/\.mp4(\?.*)?$/i, "-poster.jpg"), class: cls || null, muted: "", playsinline: "", loop: "", controls: "", preload: "none" });
     return el("img", { src: url, alt, loading: lazy ? "lazy" : null, class: cls || null });
   }
 
