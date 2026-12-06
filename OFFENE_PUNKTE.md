@@ -14,6 +14,12 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
 
+## ✅ 6.12.2026: Yuris Startseiten-Design LIVE (Freigabe Frank 6.12.)
+Branch `yuri/design-raster-startseite` (6 Commits von Yuri, 5.12.) in `main` gemergt, Cache v27: einheitliches Raster, ruhigere Oberfläche, Tagesüberschriften + „Mehr Events anzeigen“ (24 pro Portion), Flyer unbeschnitten, SVG-Icons statt Emojis, Kartenansicht und Einreich-Formular aufgeräumt, Kopfbereich mit Flyern als Hintergrund, Suchknopf, „N Events heute“.
+- Nicht live: Branch `yuri/hero-varianten` (Commit „vier Hero-Entwürfe ?hero=1..4, nur Testumgebung“) – Vergleichs-Werkzeug mit Umschaltleiste, laut Yuri nicht für live gedacht. Alle anderen Commits darin sind identisch mit dem gemergten Branch.
+- [ ] Frank: gomarcha.com am Handy + Desktop prüfen (Liste, Karte, Suche, Event einreichen). Falls etwas nicht passt: Rückgängig ist mit einem Schritt möglich (Stand vorher = Commit `1834caf`).
+- Hinweis: Yuri hat Commits als „Entwurf“ markiert – Rückmeldung an Yuri, dass es live ist.
+
 ## 💤 Zurückgestellt (Frank 5.12.): Startseite lädt langsam
 Messung 5.12. (simuliertes Mittelklasse-Handy): ca. 3,3 s bis Events sichtbar = ~1,0 s Dateien laden + ~1,1 s Datenbank (223 Events, nur 73 KB) + ~1,1 s alle 189 Karten auf einmal aufbauen. Vorschlag (nicht umgesetzt): A) nur erste 20–30 Termine anzeigen + Knopf „Weitere Events anzeigen“ (Daten weiter komplett laden, sonst fehlen Suche/Filter/Karte/Serien), B) Events vom letzten Besuch auf dem Handy merken und sofort zeigen. Nebenbefund: `app.js`/`style.css` werden wegen Zeitstempel (`?v=Date.now()` in `index.html`) bei jedem Besuch neu geladen. Frank: „erstmal so lassen“.
 
