@@ -267,10 +267,17 @@
 
   // ── Bilder teilen / speichern ──────────────────────────────────────────────
   function fileName(item, kind, url) {
-    const ext = (String(url).match(/\.(jpe?g|png|webp)(\?|$)/i) || [, "jpg"])[1].toLowerCase();
+    const ext = (String(url).match(/\.(jpe?g|png|webp|mp4)(\?|$)/i) || [, "jpg"])[1].toLowerCase();
     const slug = String(item.title || "flyer").normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40) || "flyer";
     return `${item.event_date || "flyer"}-${slug}-${kind}.${ext}`;
+  }
+
+  // Video (.mp4) statt Bild: Player anzeigen (stumm, mit Steuerung)
+  const isVideo = (url) => /\.mp4(\?|$)/i.test(String(url));
+  function media(url, alt, cls, lazy) {
+    if (isVideo(url)) return el("video", { src: url, class: cls || null, muted: "", playsinline: "", loop: "", controls: "", preload: "metadata" });
+    return el("img", { src: url, alt, loading: lazy ? "lazy" : null, class: cls || null });
   }
 
   // Bilder vorab laden: iOS erlaubt „Teilen“ nur direkt nach dem Tippen, ohne lange Wartezeit.
@@ -287,7 +294,7 @@
     const r = await fetch(url, { mode: "cors" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const blob = await r.blob();
-    return new File([blob], fileName(item, kind, url), { type: blob.type || "image/jpeg" });
+    return new File([blob], fileName(item, kind, url), { type: blob.type || (isVideo(url) ? "video/mp4" : "image/jpeg") });
   }
 
   async function copyText(text, silent) {
@@ -436,7 +443,7 @@
     ]);
     const urgent = task.due && task.due <= data.today;
     const card = el("article", { class: `task task--${kind}${urgent ? " task--urgent" : ""}` }, [
-      el("img", { src: url, alt: KIND[kind], loading: "lazy", class: "task__img" }), body
+      media(url, KIND[kind], "task__img", true), body
     ]);
     if (kind === "post") { const cap = captionBlock(item, ref); if (cap) card.append(cap); card.append(collabTip()); }
     else card.append(storyTip(item));
@@ -472,7 +479,7 @@
 
   // ── Publicados (zum Wiederholen) ───────────────────────────────────────────
   function imageBlock(item, kind, url, ref) {
-    const img = el("img", { src: url, alt: KIND[kind], loading: "lazy" });
+    const img = media(url, KIND[kind], null, true);
     const b1 = el("button", { type: "button", class: "primary", text: t("postAgain") });
     const b2 = el("button", { type: "button", class: "ghost", text: t("save") });
     b1.addEventListener("click", () => share(item, kind, url, ref.get(), b1));
