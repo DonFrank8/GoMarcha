@@ -85,6 +85,8 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Rincón-Pakete #11/#12 📤 senden.
 - [ ] **Mi 9.12.: Pakete #11 und #12 archivieren** (status → `draft`, Wunsch Frank). Erinnerung für Claude ist eingeplant (9.12., 10:00).
 - [ ] Frank: neue Fotos der Rincón-Musiker anfordern (v. a. Alain, Yoel: dunkel/Studio) → Claude baut Flyer neu und tauscht Bilder/Pakete aus. Klären: spielt der Rincón am 25.12. (Weihnachten)?
+- **6.12. Rincón: Weihnachts-Reel** (26 s, 9:16, stumm) `assets/flyers/2026-12-06-rincon-navidad-reel.mp4` – nur im Branch `claude/gracious-mccarthy-d7ghrw`, nicht live. Inhalt: Logo + „¡Feliz Navidad! con sabor cubano“, Musiker (Yoel/Yailo & Chepe/Alain), Comida cubana, Cócteles, „Abiertos TODOS LOS DÍAS – también en Navidad y festivos · 08:30–02:00“ (Zeiten aus Rincón-Instagram-Bio), Reservas 600 08 54 83. Essen/Cocktails sind **gezeichnete Grafiken** (keine echten Fotos vorhanden). Skript `render.py` nur im Scratchpad.
+- [ ] Frank: echte Fotos Essen/Cocktails vom Rincón besorgen → Claude tauscht sie im Reel aus. Öffnungszeiten an 24./25./31.12. + 1.1. bestätigen lassen. Musik beim Hochladen in der Insta/FB-App hinzufügen.
 
 ## 💶 2.12.2026: Lola's Bar (Fuengirola) – erster zahlender Kunde? (Frank trifft Alejandro, Besitzer)
 - **Erledigt:** Flyer Miss Gin (Do 3.12., 23:30) im Lola's-Stil mit neuem Leopard-Logo + Miss-Gin-Logo (vektorisiert). Event #213 aktualisiert (Flyer v3 als Bild, @missgincoverband, Genre „Rock & Pop Covers“). Alejandro gefällt der Stil.
