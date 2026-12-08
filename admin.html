@@ -141,6 +141,10 @@
             <span class="admin-nav-item__icon" aria-hidden="true">€</span>
             Kunden
           </button>
+          <button type="button" class="admin-nav-item" data-admin-nav="accounting">
+            <span class="admin-nav-item__icon" aria-hidden="true">≡</span>
+            Buchhaltung
+          </button>
           <button type="button" class="admin-nav-item" data-admin-nav="analytics">
             <span class="admin-nav-item__icon" aria-hidden="true">◇</span>
             Analytics
@@ -344,6 +348,15 @@
           </div>
         </section>
 
+        <section id="adminViewAccounting" class="admin-view" data-admin-extra-view="accounting" hidden>
+          <div class="card card--glass">
+            <h2 class="admin-view__h">📒 Buchhaltung</h2>
+            <p class="card__intro">Einnahmen kommen automatisch aus den bestätigten Kunden-Zahlungen. Hier trägst du Ausgaben mit Beleg ein.</p>
+            <p id="adminAccountingFeedback" class="feedback" hidden></p>
+            <div id="adminAccountingList" class="admin-org-list"></div>
+          </div>
+        </section>
+
         <section id="adminViewAnalytics" class="admin-view" hidden>
           <div class="card card--glass">
             <h2 class="admin-view__h">Analytics</h2>
@@ -398,6 +411,7 @@
   <script src="./admin-social-week.js?v=2026.12.02-reel-1"></script>
   <script src="./admin-share-kit.js?v=2026.12.01-foto-1"></script>
   <script src="./admin-clients.js?v=2026.12.04-kunden-4"></script>
+  <script src="./admin-accounting.js?v=2026.12.08-buchhaltung-1"></script>
   <script src="./social-post-image.js?v=2026.05.25-social-queue-legacy-merge-ui"></script>
   <script>
     (function () {
