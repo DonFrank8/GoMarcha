@@ -1,6 +1,6 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 25.11.2026.
+Merkliste für die nächsten Sessions. Stand: 8.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
@@ -74,7 +74,10 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - **Erledigt:** Lola's Bar als erster Kunde angelegt, Pakete José Molina (4.12.) + Zayas (7.12.) mit Post, Story und Text ES/EN. Lola's bleibt **inaktiv**, bis die erste Zahlung bestätigt ist.
 - [ ] Frank: Admin → Kunden → Lola's → ✏️ Kontakt- und Rechnungsdaten ergänzen, 💶 Zahlung bestätigen, dann 📤 Senden.
 - [ ] Frank: Angebot für Lola's entscheiden (Preis, Absenderdaten) → dann Angebot als PDF (ES) + WhatsApp-Text.
-- [ ] Frank: Schritt 2 Buchhaltung (Ausgaben, Gewinn pro Monat, Export für Gestor) – Plan vorgelegt, wartet auf Freigabe.
+- **Buchhaltung Teil 2 gebaut (8.12., Freigabe Frank, NOCH NICHT LIVE):** Admin → „📒 Buchhaltung“ (`admin-accounting.js`): Ausgaben mit Beleg (Foto/PDF, privater Speicher), monatlich wiederkehrende Kosten, Monatsübersicht Einnahmen/Ausgaben/Gewinn + IVA, Export je Quartal als CSV auf Spanisch für den Gestor (Belege als Links, 7 Tage gültig). Commit `bdd650e` auf Branch `claude/elegant-hypatia-6re7wf`.
+  - [ ] Frank: Freigabe SQL #39 (`supabase-buchhaltung.sql`) ausführen (oder Claude ausdrücklich beauftragen).
+  - [ ] Frank: Freigabe „live“ (Branch auf `main`) → dann Admin → Buchhaltung testen: Ausgabe mit Beleg anlegen, Beleg öffnen, Q4 2026 herunterladen.
+  - [ ] Frank: laufende Kosten eintragen (Postiz, Domain, Claude, OpenAI, Handy-SIM …) mit Belegen.
 - **Stufe A live (4.12., SQL #37 ausgeführt):** Kundenportal mit „Por publicar“ (was laut Posting-Plan ansteht), „📲 Publicar ahora“, „✓ Hecho“, „Publicados“ (zum Wiederholen), „Mi plan“ (Kunde stellt Zeiten selbst ein; Standard Post 3 Tage vorher 12:00, Story Eventtag 13:00). Admin: „🔔 Heute fällig“ mit WhatsApp-Erinnerung, Status je Paket, „➕ Paket ohne Event“ (Restaurants ohne Marcha-Events).
 - [ ] Frank: eigene Marcha-WhatsApp-Nummer (WhatsApp Business App) besorgen.
   - 5.12. Recherche: Samsung A07 hat **keine eSIM**, aber 2 SIM-Plätze (2. Platz teilt sich mit Speicherkarte) → jetzt normale Prepaid-SIM, beim iPhone-Wechsel kostenlos auf eSIM umstellen (Simyo, Digi, Lowi: gratis). Vorschlag: Digi Prepago (5 GB, 3 €/Monat, Laden vor Ort) oder Simyo (15 GB + Flat 5 €/Monat, auch ohne Grundgebühr möglich, online). Keine Reise-eSIMs (Holafly, Airalo …) – die haben keine Telefonnummer. Danach: WhatsApp Business App einrichten, Claude baut Nummer in Admin/Kundenportal ein.
