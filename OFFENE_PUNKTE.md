@@ -95,6 +95,7 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Rincón-Paket #13 (Video) 📤 senden. Auf dem Handy testen, ob „Publicar ahora“ das Video an Instagram übergibt.
 - [ ] Frank: echte Fotos Essen/Cocktails vom Rincón besorgen → Claude tauscht sie im Reel aus. Öffnungszeiten an 24./25./31.12. + 1.1. bestätigen lassen. Musik beim Hochladen in der Insta/FB-App hinzufügen.
 - **8.12. Rincón: Fiestas-Menüs** – live (Freigabe Frank 8.12.). Aus Franks PDF-Vorlagen neu im Rincón-/Latino-Stil: Menú Navidad Latina 25.12. (59 €), British Christmas 24./25.12. ES+EN (59 €), Menú Gala Nochevieja Latina 31.12. (120 €, Vorlage ist vom Rincón laut Frank) – je Post 4:5 + Story 9:16 unter `assets/flyers/2026-12-08-rincon-menu-*`; dazu Story-Video „¿Todavía sin plan para las fiestas?“ (27 s, stumm) `2026-12-08-rincon-fiestas-story.mp4` + Poster. **Pakete #14–#17** im Rincón-Portal (ohne Datum, Text ES/EN). Werbezeilen („Sabor cubano, alma navideña…“, „con sabor latino“) und Titel „… Latina“ von Claude ergänzt. Skripte nur im Scratchpad.
+- 8.12. (Freigabe Frank): Bilder + Video #14–#17 mit gut sichtbarem Marcha-Feld (aktuelles M-Logo, „Agenda en gomarcha.com · @gomarcha“; Post unten, Story/Video oben wegen Insta-Antwortfeld), Texte mit fester Marcha-Zeile + #GoMarcha.
 - [ ] Frank: Rincón-Pakete #14–#17 📤 senden. Musik (Salsa/Bachata) beim Hochladen des Videos in der Insta/FB-App hinzufügen.
 
 ## 💶 2.12.2026: Lola's Bar (Fuengirola) – erster zahlender Kunde? (Frank trifft Alejandro, Besitzer)
