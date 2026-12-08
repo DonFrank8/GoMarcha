@@ -99,6 +99,10 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Bilder nach `main` freigeben → danach Paket #18 auf `https://www.gomarcha.com/assets/flyers/2026-12-08-lolas-gracias-puente-{post,story}.jpg` umstellen. WhatsApp an Alejandro (Text im Chat 8.12.) senden.
 - **8.12. Lola's: Flyer Fran Alba** (Sa 12.12., 20:30, Flamenquito · Rumba · Pop, @franalbamusic) mit seinem eigenen Logo (kein Foto: bodas.net-Fotos wegen Bildrechten nicht genutzt). Marcha-**Event #377** „Fran Alba en directo“ (gratis angenommen) + **Paket #19** im Lola's-Portal (Post Mi 9.12. 12:00, Story Sa 13:00 laut Plan). Bilder im Branch (Commit 76caa76), Event und Paket zeigen vorerst auf raw.githubusercontent.com.
 - [ ] Frank: Fran um 1–2 Fotos bitten → Flyer mit Foto neu bauen. Eintritt prüfen (0 € angenommen). Fran-Alba-Bilder ebenfalls nach `main` und Event #377 + Paket #19 auf gomarcha.com-URLs umstellen.
+- **8.12. Marcha-Story „¡Gracias Costa del Sol!“** (Ende Puente: 66 Konzerte · 25 Lokale · 11 Orte, Flyer-Wand, „36 planes este finde“ → gomarcha.com) an Frank geschickt, Frank postet selbst in der App. Bild nur im Branch (`assets/flyers/2026-12-08-marcha-gracias-puente-story.jpg`).
+- **8.12. @go.marcha auf Creator-Konto umgestellt** (Frank), damit die volle Instagram-Musik verfügbar ist – funktioniert laut Frank. Reels über Postiz bleiben ohne Ton; Musik von Hand in der App.
+- [ ] Prüfen: Läuft Postiz mit dem Creator-Konto? Erster Test = Highlight Mi 9.12. 20:30 (Blue Stompers). Bei Fehler Instagram in Postiz neu verbinden (notfalls zurück auf Unternehmenskonto).
+- Freitags-Reel W50 geprüft (8.12.): Auswahl aktuell (10 Events, alle gültig), Neu-Rendern unnötig. Fran Alba nicht drin – nur auf Wunsch von Hand tauschen.
 - 8.12. (Freigabe Frank): Bilder + Video #14–#17 mit gut sichtbarem Marcha-Feld (aktuelles M-Logo, „Agenda en gomarcha.com · @gomarcha“; Post unten, Story/Video oben wegen Insta-Antwortfeld), Texte mit fester Marcha-Zeile + #GoMarcha.
 - [ ] Frank: Rincón-Pakete #14–#17 📤 senden. Musik (Salsa/Bachata) beim Hochladen des Videos in der Insta/FB-App hinzufügen.
 
