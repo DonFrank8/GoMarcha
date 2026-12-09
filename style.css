@@ -5970,3 +5970,23 @@ body .site-footer .site-footer__copy { margin: 0; padding: 0 0 1.5rem; color: va
   .site-footer__word::before { width: 146%; margin-top: -8.6%; margin-left: -41.5%; }
 }
 body[data-view-mode="map"] .site-footer { display: none; }
+
+/* =========================================================================
+   Übergang Kopfbereich zur Liste ohne Kante; Hintergrund hinter den Events
+   mit sehr schwachen warmen Lichtflächen und Körnung über die ganze Seite.
+   ========================================================================= */
+.hero-flyers { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 38%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(180deg, #000 0%, #000 38%, rgba(0, 0, 0, 0) 100%); }
+.hero-flyers::after { background: rgba(15, 14, 13, 0.8); }
+@media (max-width: 760px) { .hero-flyers::after { background: rgba(15, 14, 13, 0.86); } }
+
+body {
+  position: relative;
+  background-image:
+    radial-gradient(1100px 520px at 10% -120px, rgba(255, 107, 53, 0.13), rgba(255, 107, 53, 0) 68%),
+    radial-gradient(900px 460px at 94% -160px, rgba(255, 186, 110, 0.07), rgba(255, 186, 110, 0) 66%),
+    radial-gradient(820px 660px at -4% 34%, rgba(255, 107, 53, 0.095), rgba(255, 107, 53, 0) 70%),
+    radial-gradient(900px 720px at 104% 80%, rgba(255, 186, 110, 0.07), rgba(255, 186, 110, 0) 70%);
+  background-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
+  background-size: auto, auto, 100% 2400px, 100% 2400px;
+}
+body::after { inset: 0; height: auto; opacity: 0.045; -webkit-mask-image: none; mask-image: none; }
