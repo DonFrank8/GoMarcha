@@ -1,6 +1,6 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 8.12.2026.
+Merkliste für die nächsten Sessions. Stand: 9.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
@@ -13,6 +13,13 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). Offen: Plakat sagt „desde las 21H“, im Event steht 21:30 → Frank entscheidet, ob auf 21:00 ändern.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
+
+## 📸 9.12.2026: Instagram-Skills (ig-*) dauerhaft installiert (Auftrag Frank)
+13 Skills aus `Jakeschincariol/instagram-agent-skill` (vorher geprüft: nur Text-Anleitungen + kleine Python-Textwerkzeuge, kein Internet, keine Zugangsdaten): `/ig-reel`, `/ig-caption`, `/ig-carousel`, `/ig-story`, `/ig-plan`, `/ig-profile`, `/ig-audit`, `/ig-viral`, `/ig-repurpose`, `/ig-comment`, `/ig-reply`, `/ig-dm`, `/ig-human`.
+- Start-Skript der Cloud-Umgebung „GoMarcha“ ergänzt (Freigabe Frank auf der Karte): installiert die Skills bei jeder neuen Sitzung, fest auf den geprüften Stand `d03c56b` (Updates des Autors kommen nicht ungeprüft rein).
+- Stilprofil `.claude/instagram/voice.md` (Spanisch + EN-Zeile, @go.marcha, Regeln aus Leitfaden/Konzept) liegt seit 9.12. auf `main` (Freigabe Frank); das Start-Skript kopiert es bei jeder neuen Sitzung automatisch.
+- [ ] Frank: Stilprofil einmal lesen und ergänzen (Abschnitt „Proof I can use“: echte Zahlen; Abschnitt „My positions“).
+- [ ] Nächste neue Sitzung: prüfen, ob `/ig-reel` usw. ohne Zutun da sind.
 
 ## ✅ 6.12.2026: Yuris Startseiten-Design LIVE (Freigabe Frank 6.12.)
 Branch `yuri/design-raster-startseite` (6 Commits von Yuri, 5.12.) in `main` gemergt, Cache v27: einheitliches Raster, ruhigere Oberfläche, Tagesüberschriften + „Mehr Events anzeigen“ (24 pro Portion), Flyer unbeschnitten, SVG-Icons statt Emojis, Kartenansicht und Einreich-Formular aufgeräumt, Kopfbereich mit Flyern als Hintergrund, Suchknopf, „N Events heute“.
