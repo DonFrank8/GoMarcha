@@ -30,7 +30,10 @@
   let client = null;
   let loading = false;
   let data = { clients: [], payments: [], kits: [], events: [], posts: [] };
-  const open = { form: null }; // welches Formular gerade offen ist (z. B. "pay:3")
+  const open = { form: null }; // welches Formular gerade offen ist (z. B. "pay:3", "payedit:7")
+  const expanded = new Set();  // aufgeklappte Kunden-Karten (Kunden-ID)
+  const view = { q: "", filter: "all" }; // Suche + Status-Filter der Kundenliste
+  const EXPIRE_SOON_DAYS = 14;  // „läuft bald ab“ = aktiv und höchstens so viele Tage übrig
 
   function getClient() {
     if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -97,7 +100,12 @@
       sentSaveFail: "„Gesendet“ speichern fehlgeschlagen: {e}",
       paymentsSummary: "💶 Zahlungen ({n}) · gesamt {s} netto", noPayment: "Noch keine Zahlung.", delPayment: "Zahlung löschen",
       delPayConfirm: "Zahlung {a} vom {d} löschen? „Bezahlt bis“ wird neu berechnet.", payDeleted: "Zahlung gelöscht.",
-      net: "netto", noVatPart: " (ohne IVA)", forPeriod: "für {from} – {to}", deleteFail: "Löschen fehlgeschlagen: {e}"
+      net: "netto", noVatPart: " (ohne IVA)", forPeriod: "für {from} – {to}", deleteFail: "Löschen fehlgeschlagen: {e}",
+      editPayment: "Zahlung bearbeiten", editPayIntro: "Zahlung von „{name}“ ändern. „Bezahlt bis“ wird danach neu berechnet.",
+      paySaveEditBtn: "✓ Änderung speichern", payUpdated: "Zahlung geändert – „{name}“ ist bezahlt bis {d}.",
+      searchPh: "🔍 Kunde suchen (Name, Lokal, Kontakt)", fAll: "Alle", fActive: "Aktiv", fInactive: "Inaktiv", fPaused: "Pausiert",
+      noMatch: "Kein Kunde passt zu Suche/Filter.", expiresIn: "⏳ läuft ab in {n} Tagen", expiresToday: "⏳ läuft heute ab",
+      expiresTomorrow: "⏳ läuft morgen ab", dueCount: "🔔 {n} fällig", openDetails: "Details"
     },
     en: {
       viewTitle: "💼 Customers",
@@ -154,7 +162,12 @@
       sentSaveFail: "Saving “sent” failed: {e}",
       paymentsSummary: "💶 Payments ({n}) · total {s} net", noPayment: "No payment yet.", delPayment: "Delete payment",
       delPayConfirm: "Delete payment {a} from {d}? “Paid until” will be recalculated.", payDeleted: "Payment deleted.",
-      net: "net", noVatPart: " (without IVA)", forPeriod: "for {from} – {to}", deleteFail: "Deleting failed: {e}"
+      net: "net", noVatPart: " (without IVA)", forPeriod: "for {from} – {to}", deleteFail: "Deleting failed: {e}",
+      editPayment: "Edit payment", editPayIntro: "Change payment from “{name}”. “Paid until” will be recalculated.",
+      paySaveEditBtn: "✓ Save changes", payUpdated: "Payment changed – “{name}” is paid until {d}.",
+      searchPh: "🔍 Search customer (name, venue, contact)", fAll: "All", fActive: "Active", fInactive: "Inactive", fPaused: "Paused",
+      noMatch: "No customer matches search/filter.", expiresIn: "⏳ expires in {n} days", expiresToday: "⏳ expires today",
+      expiresTomorrow: "⏳ expires tomorrow", dueCount: "🔔 {n} due", openDetails: "Details"
     },
     es: {
       viewTitle: "💼 Clientes",
@@ -211,7 +224,12 @@
       sentSaveFail: "Error al guardar «enviado»: {e}",
       paymentsSummary: "💶 Pagos ({n}) · total {s} neto", noPayment: "Sin pagos todavía.", delPayment: "Borrar pago",
       delPayConfirm: "¿Borrar el pago de {a} del {d}? «Pagado hasta» se recalcula.", payDeleted: "Pago borrado.",
-      net: "neto", noVatPart: " (sin IVA)", forPeriod: "para {from} – {to}", deleteFail: "Error al borrar: {e}"
+      net: "neto", noVatPart: " (sin IVA)", forPeriod: "para {from} – {to}", deleteFail: "Error al borrar: {e}",
+      editPayment: "Editar pago", editPayIntro: "Cambiar el pago de «{name}». «Pagado hasta» se recalcula.",
+      paySaveEditBtn: "✓ Guardar cambios", payUpdated: "Pago cambiado – «{name}» está pagado hasta {d}.",
+      searchPh: "🔍 Buscar cliente (nombre, local, contacto)", fAll: "Todos", fActive: "Activos", fInactive: "Inactivos", fPaused: "Pausados",
+      noMatch: "Ningún cliente coincide con la búsqueda/filtro.", expiresIn: "⏳ vence en {n} días", expiresToday: "⏳ vence hoy",
+      expiresTomorrow: "⏳ vence mañana", dueCount: "🔔 {n} pendiente(s)", openDetails: "Detalles"
     }
   };
   let LANG = (() => { try { const s = localStorage.getItem(ADMIN_LANG_KEY); return I18N[s] ? s : "de"; } catch (_e) { return "de"; } })();
@@ -510,17 +528,63 @@
       return;
     }
     list.append(dueBox());
-    data.clients.forEach((c) => list.append(clientCard(c)));
+
+    // Suche + Filter (Suche baut nur die Liste neu, damit das Eingabefeld den Fokus behält)
+    const box = el("div", { class: "mc-list" });
+    const search = el("input", { type: "search", class: "mc-input mc-search", placeholder: t("searchPh"), value: view.q });
+    search.addEventListener("input", () => { view.q = search.value; fillList(box); });
+    const filters = el("div", { class: "mc-filter", role: "group" });
+    [["all", "fAll"], ["active", "fActive"], ["inactive", "fInactive"], ["paused", "fPaused"]].forEach(([key, label]) => {
+      const n = key === "all" ? data.clients.length : data.clients.filter((c) => statusOf(c).key === key).length;
+      const b = el("button", { type: "button", class: `button ${view.filter === key ? "button--primary" : "button--ghost"}`,
+        text: `${t(label)} (${n})`, "aria-pressed": String(view.filter === key) });
+      b.addEventListener("click", () => { view.filter = key; render(); });
+      filters.append(b);
+    });
+    list.append(el("div", { class: "mc-toolbar" }, [search, filters]), box);
+    fillList(box);
+  }
+
+  // Tage bis „bezahlt bis“ (nur aktive Kunden), sonst null
+  function daysLeft(c) {
+    if (statusOf(c).key !== "active") return null;
+    return Math.round((parseYmd(c.paid_until) - parseYmd(todayYmd())) / 86400000);
+  }
+  // Reihenfolge: läuft bald ab (am dringendsten zuerst) → aktiv → inaktiv → pausiert, jeweils nach Name
+  function sortKey(c) {
+    const left = daysLeft(c);
+    if (left !== null && left <= EXPIRE_SOON_DAYS) return [0, left];
+    return [{ active: 1, inactive: 2, paused: 3 }[statusOf(c).key], 0];
+  }
+  function fillList(box) {
+    box.textContent = "";
+    const q = view.q.trim().toLowerCase();
+    const rows = data.clients
+      .filter((c) => view.filter === "all" || statusOf(c).key === view.filter)
+      .filter((c) => !q || [c.name, c.venue_name, c.contact_name, c.legal_name, c.city, c.venue_instagram]
+        .some((v) => String(v || "").toLowerCase().includes(q)))
+      .sort((a, b) => { const ka = sortKey(a); const kb = sortKey(b);
+        return ka[0] - kb[0] || ka[1] - kb[1] || String(a.name).localeCompare(String(b.name)); });
+    if (!rows.length) { box.append(el("p", { class: "mc-muted", text: t("noMatch") })); return; }
+    rows.forEach((c) => box.append(clientCard(c)));
   }
 
   function clientCard(c) {
     const st = statusOf(c);
-    const head = el("div", { class: "admin-org-card__head" }, [
+    const left = daysLeft(c);
+    const dueN = dueOf(c).length;
+    const badges = el("div", { class: "mc-badges" }, [
+      el("span", { class: `admin-org-status mc-status--${st.key}`, text: st.label }),
+      left !== null && left <= EXPIRE_SOON_DAYS ? el("span", { class: "admin-org-status mc-status--soon",
+        text: left === 0 ? t("expiresToday") : left === 1 ? t("expiresTomorrow") : t("expiresIn", { n: left }) }) : null,
+      dueN ? el("span", { class: "admin-org-status mc-status--paused", text: t("dueCount", { n: dueN }) }) : null
+    ]);
+    const head = el("summary", { class: "admin-org-card__head mc-summary" }, [
       el("div", {}, [
         el("h3", { class: "admin-org-card__name", text: c.name }),
         el("div", { class: "admin-org-card__meta", text: [c.venue_name, c.plan_name, c.monthly_price != null ? t("perMonth", { p: eur(c.monthly_price) }) : ""].filter(Boolean).join(" · ") || "–" })
       ]),
-      el("span", { class: `admin-org-status mc-status--${st.key}`, text: st.label })
+      badges
     ]);
 
     const wa = String(c.whatsapp || "");
@@ -553,7 +617,11 @@
       void updateClient(c, { kit_token: crypto.randomUUID() }, b, t("newLinkDone"));
     });
 
-    const card = el("article", { class: `admin-org-card mc-card mc-card--${st.key}` }, [head, details, actions]);
+    const formHere = open.form && (open.form === `pay:${c.id}` || open.form === `edit:${c.id}` ||
+      (open.form.startsWith("payedit:") && data.payments.some((p) => `payedit:${p.id}` === open.form && p.client_id === c.id)));
+    if (formHere) expanded.add(c.id);
+    const card = el("details", { class: `admin-org-card mc-card mc-card--${st.key}`, open: expanded.has(c.id) ? "open" : null }, [head, details, actions]);
+    card.addEventListener("toggle", () => { if (card.open) expanded.add(c.id); else expanded.delete(c.id); });
     if (open.form === `pay:${c.id}`) card.append(paymentForm(c));
     if (open.form === `edit:${c.id}`) card.append(clientForm(c));
     card.append(kitsSection(c), paymentsSection(c));
@@ -646,15 +714,16 @@
     return f;
   }
 
-  function paymentForm(c) {
+  // p = bestehende Zahlung → Formular bearbeitet sie (statt neue anzulegen)
+  function paymentForm(c, p) {
     const today = todayYmd();
-    const from = c.paid_until && c.paid_until >= addDays(today, -1) ? addDays(c.paid_until, 1) : today;
+    const from = p ? p.period_from : (c.paid_until && c.paid_until >= addDays(today, -1) ? addDays(c.paid_until, 1) : today);
     const f = el("form", { class: "mc-form" });
     const fromI = input("period_from", from, { type: "date", required: "required" });
-    const toI = input("period_to", addMonthsMinusDay(from, 1), { type: "date", required: "required" });
+    const toI = input("period_to", p ? p.period_to : addMonthsMinusDay(from, 1), { type: "date", required: "required" });
     fromI.addEventListener("change", () => { if (fromI.value) toI.value = addMonthsMinusDay(fromI.value, 1); });
-    const amountI = input("amount", c.monthly_price ?? "", { type: "number", min: "0", step: "0.01", required: "required" });
-    const rateI = input("vat_rate", vatRateOf(c), { type: "number", min: "0", max: "30", step: "0.01" });
+    const amountI = input("amount", p ? p.amount : (c.monthly_price ?? ""), { type: "number", min: "0", step: "0.01", required: "required" });
+    const rateI = input("vat_rate", p ? Number(p.vat_rate || 0) : vatRateOf(c), { type: "number", min: "0", max: "30", step: "0.01" });
     const totalLine = el("p", { class: "mc-muted" });
     const calc = () => {
       const net = round2(amountI.value); const vat = round2(net * Number(rateI.value || 0) / 100);
@@ -664,18 +733,18 @@
     amountI.addEventListener("input", calc); rateI.addEventListener("input", calc);
     calc();
     const method = el("select", { name: "method", class: "mc-input" },
-      Object.keys(METHOD_KEY).map((k) => el("option", { value: k, text: methodLabel(k) })));
+      Object.keys(METHOD_KEY).map((k) => el("option", { value: k, text: methodLabel(k), selected: p && p.method === k ? "selected" : null })));
     f.append(
-      el("p", { class: "card__intro", text: t("payIntro", { name: c.name, vat: vatLabel(c) }) }),
+      el("p", { class: "card__intro", text: p ? t("editPayIntro", { name: c.name }) : t("payIntro", { name: c.name, vat: vatLabel(c) }) }),
       field(t("fAmount"), amountI),
       field(t("fVatRate"), rateI),
       totalLine,
-      field(t("fPaidOn"), input("paid_on", today, { type: "date", required: "required" })),
+      field(t("fPaidOn"), input("paid_on", p ? p.paid_on : today, { type: "date", required: "required" })),
       field(t("fFrom"), fromI), field(t("fTo"), toI),
       field(t("fMethod"), method),
-      field(t("fNote"), input("note", "", { maxlength: "500", placeholder: t("phPayNote") }))
+      field(t("fNote"), input("note", p ? (p.note || "") : "", { maxlength: "500", placeholder: t("phPayNote") }))
     );
-    const save = el("button", { type: "submit", class: "button button--primary", text: t("payConfirmBtn") });
+    const save = el("button", { type: "submit", class: "button button--primary", text: p ? t("paySaveEditBtn") : t("payConfirmBtn") });
     const cancel = el("button", { type: "button", class: "button button--ghost", text: t("cancel") });
     cancel.addEventListener("click", () => toggle(open.form));
     f.append(el("div", { class: "admin-org-card__actions" }, [save, cancel]));
@@ -690,11 +759,14 @@
       if (row.period_to < row.period_from) { feedback(t("toBeforeFrom"), "error"); return; }
       save.disabled = true;
       try {
-        const { error } = await getClient().from("marcha_client_payments").insert(row);
+        const tbl = getClient().from("marcha_client_payments");
+        const { error } = p ? await tbl.update(row).eq("id", p.id) : await tbl.insert(row);
         if (error) throw error;
         open.form = null;
         await fetchAll(); render();
-        feedback(t("paySaved", { amt: eur(row.amount + row.vat_amount), name: c.name, d: de(row.period_to) }), "success");
+        const fresh = data.clients.find((x) => x.id === c.id);
+        feedback(p ? t("payUpdated", { name: c.name, d: de(fresh?.paid_until) })
+          : t("paySaved", { amt: eur(row.amount + row.vat_amount), name: c.name, d: de(row.period_to) }), "success");
       } catch (error) {
         feedback(t("paySaveFail", { e: error?.message || error }), "error");
         save.disabled = false;
@@ -857,7 +929,8 @@
   // ── Zahlungen ──────────────────────────────────────────────────────────────
   function paymentsSection(c) {
     const pays = data.payments.filter((p) => p.client_id === c.id);
-    const box = el("details", { class: "mc-section" }, [
+    const editing = pays.some((p) => open.form === `payedit:${p.id}`);
+    const box = el("details", { class: "mc-section", open: editing ? "open" : null }, [
       el("summary", { class: "mc-h", text: t("paymentsSummary", { n: pays.length, s: eur(pays.reduce((sum, p) => sum + Number(p.amount || 0), 0)) }) })
     ]);
     if (!pays.length) box.append(el("p", { class: "mc-muted", text: t("noPayment") }));
@@ -867,10 +940,14 @@
         if (!window.confirm(t("delPayConfirm", { a: eur(p.amount), d: de(p.paid_on) }))) return;
         void removeRow("marcha_client_payments", p.id, del, t("payDeleted"));
       });
+      const edit = el("button", { type: "button", class: "button button--ghost", text: "✏️", title: t("editPayment"), "aria-label": t("editPayment") });
+      edit.addEventListener("click", () => toggle(`payedit:${p.id}`));
+      del.setAttribute("aria-label", t("delPayment"));
       box.append(el("div", { class: "mc-row" }, [
         el("span", { class: "mc-row__main", text: `${de(p.paid_on)} · ${eur(p.amount)} ${t("net")}${Number(p.vat_amount) ? ` + IVA ${eur(p.vat_amount)} = ${eur(p.total)}` : t("noVatPart")} · ${methodLabel(p.method)} · ${t("forPeriod", { from: de(p.period_from), to: de(p.period_to) })}${p.note ? ` · ${p.note}` : ""}` }),
-        del
+        el("span", { class: "mc-row__btns" }, [edit, del])
       ]));
+      if (open.form === `payedit:${p.id}`) box.append(paymentForm(c, p));
     });
     return box;
   }
@@ -914,6 +991,18 @@
     .mc-status--active { background: rgba(95,211,141,.18); color: #5fd38d; }
     .mc-status--inactive { background: rgba(255,107,107,.18); color: #ff6b6b; }
     .mc-status--paused { background: rgba(255,200,87,.18); color: #ffc857; }
+    .mc-status--soon { background: rgba(255,159,67,.2); color: #ff9f43; }
+    .mc-toolbar { display: grid; gap: 8px; margin: 12px 0; }
+    .mc-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mc-filter .button { min-height: 36px; padding: 4px 12px; font-size: .85rem; }
+    .mc-list { display: grid; gap: 10px; }
+    details.mc-card > summary.mc-summary { cursor: pointer; list-style: none; }
+    details.mc-card > summary.mc-summary::-webkit-details-marker { display: none; }
+    details.mc-card > summary.mc-summary h3::before { content: "▸ "; opacity: .6; }
+    details.mc-card[open] > summary.mc-summary h3::before { content: "▾ "; }
+    details.mc-card:not([open]) { padding-bottom: 12px; }
+    .mc-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .mc-row__btns { display: flex; gap: 6px; flex-shrink: 0; }
     .mc-card--inactive { border-color: rgba(255,107,107,.35); }
     .mc-section { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
     .mc-h { margin: 0 0 8px; font-size: .98rem; cursor: default; }
