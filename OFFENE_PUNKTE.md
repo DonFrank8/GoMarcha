@@ -17,8 +17,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 ## 📸 9.12.2026: Instagram-Skills (ig-*) dauerhaft installiert (Auftrag Frank)
 13 Skills aus `Jakeschincariol/instagram-agent-skill` (vorher geprüft: nur Text-Anleitungen + kleine Python-Textwerkzeuge, kein Internet, keine Zugangsdaten): `/ig-reel`, `/ig-caption`, `/ig-carousel`, `/ig-story`, `/ig-plan`, `/ig-profile`, `/ig-audit`, `/ig-viral`, `/ig-repurpose`, `/ig-comment`, `/ig-reply`, `/ig-dm`, `/ig-human`.
 - Start-Skript der Cloud-Umgebung „GoMarcha“ ergänzt (Freigabe Frank auf der Karte): installiert die Skills bei jeder neuen Sitzung, fest auf den geprüften Stand `d03c56b` (Updates des Autors kommen nicht ungeprüft rein).
-- Stilprofil `.claude/instagram/voice.md` (Spanisch + EN-Zeile, @go.marcha, Regeln aus Leitfaden/Konzept) liegt im Branch `claude/busy-fermi-w9w8j6`. Das Start-Skript kopiert es automatisch, **sobald es auf `main` liegt**.
-- [ ] Frank: Freigabe, `voice.md` auf `main` zu bringen (Hinweis: Dateien auf `main` sind über gomarcha.com öffentlich abrufbar; die Datei enthält nur Stilregeln, keine Geheimnisse).
+- Stilprofil `.claude/instagram/voice.md` (Spanisch + EN-Zeile, @go.marcha, Regeln aus Leitfaden/Konzept) liegt seit 9.12. auf `main` (Freigabe Frank); das Start-Skript kopiert es bei jeder neuen Sitzung automatisch.
 - [ ] Frank: Stilprofil einmal lesen und ergänzen (Abschnitt „Proof I can use“: echte Zahlen; Abschnitt „My positions“).
 - [ ] Nächste neue Sitzung: prüfen, ob `/ig-reel` usw. ohne Zutun da sind.
 
