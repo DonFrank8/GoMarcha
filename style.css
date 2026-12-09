@@ -5962,10 +5962,11 @@ body .site-footer .site-footer__copy { margin: 0; padding: 0 0 1.5rem; color: va
   .site-footer__brand { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
-  body .site-footer { margin-top: 2.5rem !important; padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important; }
+  body .site-footer { margin-top: 2.5rem !important; }
   .site-footer__cta { padding: 1.5rem 1.25rem; border-radius: 16px; }
   .site-footer__cta-button { width: 100%; }
-  .site-footer__word { aspect-ratio: 388 / 82; }
-  .site-footer__word::before { width: 165%; margin-top: -10.2%; margin-left: -3%; }
+  /* Handy: nur der Schriftzug, über die volle Breite, unten angeschnitten */
+  .site-footer__word { aspect-ratio: 388 / 66; }
+  .site-footer__word::before { width: 146%; margin-top: -8.6%; margin-left: -41.5%; }
 }
 body[data-view-mode="map"] .site-footer { display: none; }
