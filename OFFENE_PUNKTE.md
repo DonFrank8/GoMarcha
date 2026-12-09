@@ -14,6 +14,13 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
 
+## 📈 9.12.2026: Instagram-Analyse (Metricool) + Verbesserungen
+Befund (16.11.–9.12.): 290 Follower, wächst kaum. Normale Posts erreichen 10–25 Personen, Reels 6–11 (ohne Ton, 50–75 % wischen weg). **Ausreißer: Collab-Post Miss Gin mit Lola's (3.12.) = 671 Personen** → Gemeinschaftsposts sind der stärkste Hebel. Nur ~25 % der Follower von der Costa (viele Argentinien/Türkei). Beste Zeit laut Metricool: täglich ~20:00, Sa auch 16:00.
+- Code fertig (Branch `claude/vigilant-heisenberg-2wnxic`, Commit `f4a1dd7`, Tests ok, **NICHT deployt**): Uhrzeiten Di 20:00, Do 20:00, Sa 16:00, So 13:00 (Mo/Mi/Fr unverändert); Instagram-Sammelposts nur noch Top 3 + „+ N planes más“, Do mit „Desliza 👉“. Bilderstrecke/Reel/@-Zeile/Facebook weiter bis 10 Events.
+- [ ] Frank: Deploy `social-week-planner` freigeben (+ Merge in `main`).
+- [ ] Frank: mehr Collab-Posts (Bars/Bands Einladung annehmen lassen), Reels von Hand mit Musik posten, Konten weit weg entfolgen (444 gefolgt vs. 292 Follower).
+- [ ] Frank: Profil umstellen (Name-Feld, Kategorie statt „Veranstaltungsort“, Bio, gomarcha.com als erster Link, 3–4 Story-Highlights) – Vorschlag im Chat 9.12.
+
 ## 📸 9.12.2026: Instagram-Skills (ig-*) dauerhaft installiert (Auftrag Frank)
 13 Skills aus `Jakeschincariol/instagram-agent-skill` (vorher geprüft: nur Text-Anleitungen + kleine Python-Textwerkzeuge, kein Internet, keine Zugangsdaten): `/ig-reel`, `/ig-caption`, `/ig-carousel`, `/ig-story`, `/ig-plan`, `/ig-profile`, `/ig-audit`, `/ig-viral`, `/ig-repurpose`, `/ig-comment`, `/ig-reply`, `/ig-dm`, `/ig-human`.
 - Start-Skript der Cloud-Umgebung „GoMarcha“ ergänzt (Freigabe Frank auf der Karte): installiert die Skills bei jeder neuen Sitzung, fest auf den geprüften Stand `d03c56b` (Updates des Autors kommen nicht ungeprüft rein).
