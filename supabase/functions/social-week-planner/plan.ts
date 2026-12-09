@@ -39,14 +39,17 @@ export interface SlotDef {
 }
 
 // 2.12.2026 (Frank): zusätzlich Di-Highlight, Fr-Reel (Video), So-Sammelpost; Do als Bilderstrecke.
+// 9.12.2026 (Frank): Uhrzeiten nach Metricool „beste Zeit“ (Follower am aktivsten ~20:00, Sa auch 16:00).
+//   Mo bleibt 13:30 (sonst fielen Montags-Events vor dem Abend raus), So 13:00 statt 11:00 (Sonntags-Events
+//   zählen nur, wenn sie nach dem Post beginnen), Di/Do 20:00, Sa 16:00.
 export const WEEKLY_SLOTS: SlotDef[] = [
   { id: "mon_collection", weekday: 1, time: "13:30", type: "collection", days: [1, 2, 3, 4], scope: "weekdays" },
-  { id: "tue_highlight", weekday: 2, time: "19:00", type: "single", days: [3, 4] },
+  { id: "tue_highlight", weekday: 2, time: "20:00", type: "single", days: [3, 4] },
   { id: "wed_highlight", weekday: 3, time: "20:30", type: "single", days: [4, 5, 6, 0] },
-  { id: "thu_collection", weekday: 4, time: "13:30", type: "collection", days: [5, 6, 0], scope: "weekend", media: "carousel" },
+  { id: "thu_collection", weekday: 4, time: "20:00", type: "collection", days: [5, 6, 0], scope: "weekend", media: "carousel" },
   { id: "fri_reel", weekday: 5, time: "17:00", type: "reel", days: [5, 6, 0], scope: "reel" },
-  { id: "sat_highlight", weekday: 6, time: "12:00", type: "single", days: [6, 0] },
-  { id: "sun_collection", weekday: 7, time: "11:00", type: "collection", days: [0], scope: "sunday" },
+  { id: "sat_highlight", weekday: 6, time: "16:00", type: "single", days: [6, 0] },
+  { id: "sun_collection", weekday: 7, time: "13:00", type: "collection", days: [0], scope: "sunday" },
 ];
 
 export interface SlotPlan {
@@ -270,6 +273,12 @@ export const MAX_COLLECTION_EVENTS = 10;
 export const MAX_COLLECTION_PER_VENUE = 2;
 /** Weniger als so viele Events → DJ-Sets und Serien-Termine dürfen auffüllen. */
 export const MIN_COLLECTION_EVENTS = 3;
+/**
+ * 9.12.2026 (Frank): Instagram-Text nennt nur die wichtigsten Events (kurz statt Liste), der Rest steht
+ * als „+ N planes más“ da. Bilderstrecke/Reel/@-Zeile nutzen weiter alle ausgewählten Events (bis 10).
+ * Facebook bleibt bei der langen Liste.
+ */
+export const IG_TOP_EVENTS = 3;
 /** Sicherheitsnetz: Instagram-Text inkl. Hashtags (Instagram-Grenze 2.200, Rest für die @-Zeile). */
 export const MAX_COLLECTION_IG_CHARS = 2000;
 
@@ -334,6 +343,7 @@ export function collectionCaption(
   scope: Scope,
   platform: "instagram" | "facebook",
   listed: Occ[] = occs,
+  swipe = 0,             // Bilderstrecke: Anzahl Bilder (nur Instagram, Hinweis „Desliza“)
 ): string {
   const sorted = [...listed].sort((a, b) => a.startMs - b.startMs);
   if (!sorted.length) return "";
@@ -346,6 +356,13 @@ export function collectionCaption(
   const n = Math.max(occs.length, sorted.length);
   const more = n - sorted.length;
   const when = sunday ? "Este domingo hay" : weekend ? "Este finde hay" : "Esta semana hay";
+  const k = sorted.length;
+  const favs = k === 1 ? "Nuestro favorito:" : `Nuestros ${k} favoritos:`;
+  const igIntro = sunday
+    ? `${n} planes de música en directo este domingo. ${favs}`
+    : weekend
+      ? `${n} planes de música en directo del viernes al domingo. ${favs}`
+      : `${n} planes de música en directo esta semana. ${favs}`;
   const intro = n === 1
     ? `${when} música en directo en ${cityText}.`
     : sunday
@@ -378,7 +395,9 @@ export function collectionCaption(
   const enLine = sunday
     ? `EN: Live ${genreText} this Sunday in ${citiesEn}.`
     : weekend ? `EN: Live ${genreText} this weekend in ${citiesEn}.` : `EN: Live ${genreText} this week in ${citiesEn}.`;
-  return [title, intro, lines.join("\n"), cta, enLine].join("\n\n");
+  const igLead = n === 1 || more <= 0 ? intro : igIntro;
+  const swipeLine = swipe > 1 ? `Desliza 👉 ${swipe} planes en fotos` : "";
+  return [title, igLead, lines.join("\n"), swipeLine, cta, enLine].filter(Boolean).join("\n\n");
 }
 
 /** Vorläufiger Text für ein Highlight. Die KI (social-caption-ai, mode "queue") ersetzt ihn danach. */
@@ -480,14 +499,16 @@ export function planWeek(
       const hashtags = hashtagsFor(inScope);
       // Nur die genannten Events (max. 10); Sicherheitsnetz: unwichtigste zuerst raus, bis Instagram passt.
       const picked = selectCollection(inScope, main);
-      const igLength = () => `${collectionCaption(inScope, scope, "instagram", picked)}\n\n${hashtags}`.length;
+      const swipe = def.media === "carousel" ? picked.length : 0;
+      const igCaption = () => collectionCaption(inScope, scope, "instagram", picked.slice(0, IG_TOP_EVENTS), swipe);
+      const igLength = () => `${igCaption()}\n\n${hashtags}`.length;
       while (picked.length > 1 && igLength() > MAX_COLLECTION_IG_CHARS) picked.pop();
       const members = inScope.filter((o) => o !== main && picked.includes(o));
       const mediaKind = def.type === "reel" ? "reel" : def.media;
       slots.push({
         slot_id: def.id, slot_key, type: def.type, scheduled_at, main, members,
         title: SCOPE_TITLE[scope],
-        caption: collectionCaption(inScope, scope, "instagram", picked),
+        caption: igCaption(),
         caption_fb: collectionCaption(inScope, scope, "facebook", picked),
         hashtags,
         image_url: collectionImage(picked, opts.lastCollectionImage || "", weekNo, opts.fallbackImage || ""),
