@@ -14,6 +14,11 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
 
+## 💶 9.12.2026: Rincón-Zahlung korrigiert + Kunden-Admin überarbeiten
+- ERLEDIGT 9.12. (Freigabe Frank): doppelte Rincón-Zahlung (Januar 4.1.–3.2.2027, 249 €) gelöscht; Dezember-Zahlung auf „Überweisung“ gesetzt. Rincón ist jetzt aktiv bis 3.1.2027.
+- Hinweis: Löschen geht im Admin schon selbst (Kunden → Karte → aufklappen „💶 Zahlungen“ → ✕), aber Bearbeiten fehlt.
+- [ ] **Kunden-Admin überarbeiten** (Wunsch Frank 9.12., bei mehr Kunden zu unübersichtlich). Vorschlag (noch nicht freigegeben): Zahlung ✏️ bearbeiten; Kunden als kompakte Liste (Name, Status, bezahlt bis) mit Aufklappen; Suche/Filter (aktiv/inaktiv/pausiert); „läuft bald ab“ oben.
+
 ## 📈 9.12.2026: Instagram-Analyse (Metricool) + Verbesserungen
 Befund (16.11.–9.12.): 290 Follower, wächst kaum. Normale Posts erreichen 10–25 Personen, Reels 6–11 (ohne Ton, 50–75 % wischen weg). **Ausreißer: Collab-Post Miss Gin mit Lola's (3.12.) = 671 Personen** → Gemeinschaftsposts sind der stärkste Hebel. Nur ~25 % der Follower von der Costa (viele Argentinien/Türkei). Beste Zeit laut Metricool: täglich ~20:00, Sa auch 16:00.
 - **LIVE 9.12.** (Freigabe Frank, `social-week-planner` v8, Code in `main`): Uhrzeiten Di 20:00, Do 20:00, Sa 16:00, So 13:00 (Mo/Mi/Fr unverändert); Instagram-Sammelposts nur noch Top 3 + „+ N planes más“, Do mit „Desliza 👉“. Bilderstrecke/Reel/@-Zeile/Facebook weiter bis 10 Events.
