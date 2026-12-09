@@ -17,7 +17,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 ## 💶 9.12.2026: Rincón-Zahlung korrigiert + Kunden-Admin überarbeiten
 - ERLEDIGT 9.12. (Freigabe Frank): doppelte Rincón-Zahlung (Januar 4.1.–3.2.2027, 249 €) gelöscht; Dezember-Zahlung auf „Überweisung“ gesetzt. Rincón ist jetzt aktiv bis 3.1.2027.
 - Hinweis: Löschen geht im Admin schon selbst (Kunden → Karte → aufklappen „💶 Zahlungen“ → ✕), aber Bearbeiten fehlt.
-- [ ] **Kunden-Admin überarbeiten** (Wunsch Frank 9.12., bei mehr Kunden zu unübersichtlich). Vorschlag (noch nicht freigegeben): Zahlung ✏️ bearbeiten; Kunden als kompakte Liste (Name, Status, bezahlt bis) mit Aufklappen; Suche/Filter (aktiv/inaktiv/pausiert); „läuft bald ab“ oben.
+- [ ] **Kunden-Admin überarbeitet – fertig im Branch `claude/quirky-mendel-1r2jv4`, NOCH NICHT LIVE** (Auftrag Frank 9.12.): Zahlung ✏️ bearbeiten; Kunden als zugeklappte Liste (Antippen öffnet Details); Suche + Filter Alle/Aktiv/Inaktiv/Pausiert; „⏳ läuft ab in N Tagen“ (≤ 14 Tage) steht oben; „🔔 N fällig“ an der Karte. Nur `admin-clients.js` + Versionsnummer in `admin.html` (`2026.12.09-kunden-5`), keine Datenbank-Änderung. Wartet auf Franks Freigabe für `main`.
 
 ## 📈 9.12.2026: Instagram-Analyse (Metricool) + Verbesserungen
 Befund (16.11.–9.12.): 290 Follower, wächst kaum. Normale Posts erreichen 10–25 Personen, Reels 6–11 (ohne Ton, 50–75 % wischen weg). **Ausreißer: Collab-Post Miss Gin mit Lola's (3.12.) = 671 Personen** → Gemeinschaftsposts sind der stärkste Hebel. Nur ~25 % der Follower von der Costa (viele Argentinien/Türkei). Beste Zeit laut Metricool: täglich ~20:00, Sa auch 16:00.
