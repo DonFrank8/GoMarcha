@@ -25,7 +25,7 @@
   let client = null;
   let loading = false;
   let data = { payments: [], clients: [], expenses: [] };
-  const ui = { year: null, form: null, month: null }; // form: null | "new" | "edit:<id>" | "mnew:<ym>" | "medit:<ym>:<id>"; month: aufgeklappter Monat "YYYY-MM"
+  const ui = { year: null, form: null, month: null, open: new Set() }; // open: aufgeklappte Bereiche im Monat ("<ym>:inc" / "<ym>:exp") // form: null | "new" | "edit:<id>" | "mnew:<ym>" | "medit:<ym>:<id>"; month: aufgeklappter Monat "YYYY-MM"
 
   function getClient() {
     if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -273,7 +273,7 @@
     list.append(el("div", { class: "admin-org-card__actions" }, [add, yearSel, langSwitch()]));
     if (ui.form === "new") list.append(expenseForm(null));
 
-    list.append(monthTable(), exportBox(), expenseList());
+    list.append(monthTable(), exportBox()); // Ausgaben nur im aufgeklappten Monat (10.12.2026, Wunsch Frank)
   }
 
   function monthTable() {
@@ -349,8 +349,11 @@
     }
 
     const inc = income.filter((b) => b.ym === ym).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    box.append(el("h4", { class: "ma-sub", text: `${t("mIncome")} (${inc.length})` }));
-    if (!inc.length) box.append(el("p", { class: "mc-muted", text: t("mNone") }));
+    const incBox = el("details", { class: "ma-sec", open: ui.open.has(`${ym}:inc`) ? "open" : null }, [el("summary", { class: "ma-sub",
+      text: `${t("mIncome")} (${inc.length}) · ${eur(inc.reduce((sum, b) => sum + b.net, 0))}` })]);
+    incBox.addEventListener("toggle", () => { if (incBox.open) ui.open.add(`${ym}:inc`); else ui.open.delete(`${ym}:inc`); });
+    box.append(incBox);
+    if (!inc.length) incBox.append(el("p", { class: "mc-muted", text: t("mNone") }));
     inc.forEach((b) => {
       const p = b.p;
       const ed = el("button", { type: "button", class: "button button--ghost", text: t("edit"), title: t("mEditPay"), "aria-label": t("mEditPay") });
@@ -359,7 +362,7 @@
         document.querySelector('[data-admin-nav="clients"]')?.click();
       });
       const vat = Number(p.vat_amount) ? ` + IVA ${eur(p.vat_amount)} = ${eur(p.total)}` : "";
-      box.append(el("div", { class: "ma-exp" }, [
+      incBox.append(el("div", { class: "ma-exp" }, [
         el("div", { class: "mc-row__main" }, [
           el("strong", { text: b.client.name || "–" }),
           ` · ${fmtDate(p.paid_on)} · ${eur(p.amount)} ${t("net")}${vat} · ${methodLabel(p.method)}`,
@@ -370,14 +373,18 @@
     });
 
     const exp = expense.filter((b) => b.ym === ym).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    box.append(el("h4", { class: "ma-sub", text: `${t("mExpense")} (${exp.length})` }));
-    if (!exp.length) box.append(el("p", { class: "mc-muted", text: t("mNone") }));
+    const editingHere = exp.some((b) => ui.form === `medit:${ym}:${b.x.id}`);
+    const expBox = el("details", { class: "ma-sec", open: editingHere || ui.open.has(`${ym}:exp`) ? "open" : null }, [el("summary", { class: "ma-sub",
+      text: `${t("mExpense")} (${exp.length}) · ${eur(exp.reduce((sum, b) => sum + b.net, 0))}` })]);
+    expBox.addEventListener("toggle", () => { if (expBox.open) ui.open.add(`${ym}:exp`); else ui.open.delete(`${ym}:exp`); });
+    box.append(expBox);
+    if (!exp.length) expBox.append(el("p", { class: "mc-muted", text: t("mNone") }));
     exp.forEach((b) => {
       const key = `medit:${ym}:${b.x.id}`;
-      box.append(expenseRow(b.x, key, b.date));
+      expBox.append(expenseRow(b.x, key, b.date));
       if (ui.form === key) {
-        if (b.x.monthly) box.append(el("p", { class: "mc-muted", text: t("mRecurring") }));
-        box.append(expenseForm(b.x));
+        if (b.x.monthly) expBox.append(el("p", { class: "mc-muted", text: t("mRecurring") }));
+        expBox.append(expenseForm(b.x));
       }
     });
     return box;
@@ -411,20 +418,6 @@
     ]);
   }
 
-  function expenseList() {
-    const y = String(ui.year);
-    // Einträge, die in diesem Jahr zählen (auch monatliche aus dem Vorjahr, die noch laufen)
-    const xs = data.expenses.filter((x) => expenseMonths(x).some((ym) => ym.startsWith(y)));
-    const box = el("section", { class: "admin-org-card" }, [el("h3", { class: "mc-h", text: `${t("expTitle")} ${y}` })]);
-    if (!xs.length) { box.append(el("p", { class: "mc-muted", text: t("noExpenses", { y }) })); return box; }
-    xs.forEach((x) => {
-      box.append(expenseRow(x, `edit:${x.id}`));
-      if (ui.form === `edit:${x.id}`) box.append(expenseForm(x));
-    });
-    return box;
-  }
-
-  // ── Formular ────────────────────────────────────────────────────────────────
   function input(name, value, attrs) {
     return el("input", Object.assign({ name, class: "mc-input", value: value ?? "" }, attrs || {}));
   }
@@ -627,7 +620,8 @@
     .ma-month:focus-visible { outline: 2px solid #ff7a3d; outline-offset: 2px; }
     .ma-table tr.ma-open th, .ma-table tr.ma-open td { background: rgba(255,122,61,.10); }
     .ma-table tr.ma-detail td { text-align: left; white-space: normal; padding: 10px 8px 14px; background: rgba(255,255,255,.03); }
-    .ma-sub { margin: 12px 0 4px; font-size: .9rem; opacity: .85; }
+    .ma-sub { margin: 12px 0 4px; font-size: .9rem; opacity: .85; cursor: pointer; font-weight: 600; }
+    .ma-sec { margin-top: 4px; }
     .ma-exp { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 8px 0;
       border-bottom: 1px solid rgba(255,255,255,.06); font-size: .9rem; flex-wrap: wrap; }
     .ma-exp .mc-row__actions { margin-top: 0; }
