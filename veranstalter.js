@@ -658,7 +658,7 @@
     try {
       const { error } = await client.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: `${window.location.origin}/veranstalter.html` }
+        options: { emailRedirectTo: `${window.location.origin}/organizadores.html` }
       });
       if (error) throw error;
       show("viewCheckMail");

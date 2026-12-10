@@ -218,7 +218,7 @@ async function handleOrganizerVerified(rec: Record<string, unknown>): Promise<st
   const email = await getUserEmail(str(rec.id, ""));
   if (!email) return "organizer_verified_no_email";
   const name = str(rec.name, "");
-  const link = `${SITE_URL}/veranstalter.html`;
+  const link = `${SITE_URL}/organizadores.html`;
   const body = [
     `¡Hola${name ? " " + name : ""}!`,
     "",
@@ -260,7 +260,7 @@ async function handleEventStatusChange(rec: EventRecord, old: EventRecord | null
 
   const email = await getUserEmail(organizerId);
   if (!email) return "event_status_no_email";
-  const myEvents = `${SITE_URL}/veranstalter.html`;
+  const myEvents = `${SITE_URL}/organizadores.html`;
 
   if (newStatus === "approved") {
     const link = `${SITE_URL}/e/${encodeURIComponent(str(rec.id, ""))}`;

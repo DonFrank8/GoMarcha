@@ -171,7 +171,7 @@
     return `on ${EN_DAY[dow(ymd)]} ${dayNum(ymd)} ${EN_MON[monIdx(ymd)]}`;
   }
   const eventLink = (ev, source) => `${SITE}/e/${encodeURIComponent(ev.id)}?source=${source}`;
-  const orgLink = (source) => `${SITE}/veranstalter.html?source=${source}`;
+  const orgLink = (source) => `${SITE}/organizadores.html?source=${source}`;
 
   /** Mehrere Personen (Duo, Band, „A & B“) → im Spanischen „vosotros“ statt „tú“. */
   const isGroup = (name) => /(&|\+|\s(y|and)\s|\b(duo|dúo|trio|trío|band|banda|quartet|cuarteto|brothers|hermanos|orchestra|orquesta)\b|^the\s)/i.test(name);
