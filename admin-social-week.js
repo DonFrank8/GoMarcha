@@ -336,11 +336,11 @@
     const eventNames = [row.event_id ? names[String(row.event_id)] : null, ...memberIds(row).map((id) => names[id])]
       .filter(Boolean);
     const body = el("div", {}, [
-      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${isCollectionStory(row) ? "Story „Planes de finde“ (zur Bilderstrecke)" : SLOT_LABEL[kind] || row.title || "Post"}` }),
+      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${isCollectionStory(row) ? `Story „${String(row.title || "Planes de finde").replace(/^Story:\s*/, "")}“ (zum Post)` : SLOT_LABEL[kind] || row.title || "Post"}` }),
       el("span", { class: `sw-status sw-status--${st.cls}`, text: st.text }),
       eventNames.length
         ? el("p", { class: "sw-card__events", text: `${eventNames.length === 1 ? "Event" : `${eventNames.length} Events`}: ${eventNames.join(" · ")}` })
-        : el("p", { class: "sw-card__events", text: isCollectionStory(row) ? "Plakate der Wochenend-Events + gomarcha.com" : kind === "story" ? "Story über Marcha (kein Event)" : "" })
+        : el("p", { class: "sw-card__events", text: isCollectionStory(row) ? "Event-Plakate + gomarcha.com (Story zum Post)" : kind === "story" ? "Story über Marcha (kein Event)" : "" })
     ]);
     if (wantsMedia(row) && row.status !== "posted") body.append(renderMedia(row));
     if (kind !== "story" && row.caption) {

@@ -241,9 +241,10 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
     });
     const rows = res.ok ? await res.json() : [];
     slog("media_done", { queue_id: queueId, ok: res.ok, updated: rows.length, images: urls?.length ?? 0, video: Boolean(video) });
-    // Story zur Bilderstrecke (10.12.2026, Freigabe Frank): Entwurf 30 Min. nach dem Post, Freigabe im Admin.
+    // Story zur Bilderstrecke bzw. zum Reel (10.12.2026, Freigabe Frank): Entwurf 30 Min. nach dem Post, Freigabe im Admin.
     let story: Record<string, unknown> | null = null;
-    const storyUrl = body?.story_url ? String(body.story_url) : "";
+    // Reel (Fr): das fertige Video wird zusätzlich als Story-Entwurf angelegt (10.12.2026, Freigabe Frank)
+    const storyUrl = body?.story_url ? String(body.story_url) : (video && String(rows?.[0]?.post_stage || "") === "reel" ? video : "");
     if (res.ok && rows.length === 1 && storyUrl && publicPrefixes.some((p) => storyUrl.startsWith(p))) {
       story = await upsertCollectionStory(rest, rows[0], storyUrl);
     }
