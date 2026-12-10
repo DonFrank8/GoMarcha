@@ -188,6 +188,11 @@
     return key.split(":")[1] || "";
   }
 
+  // Story zur Bilderstrecke „Planes de finde“ (Wochenplaner, slot_key "<Tag>:story:9", 10.12.2026)
+  function isCollectionStory(row) {
+    return /:story:9$/.test(String(row.slot_key || "")) || Boolean(row.postiz_response?._marcha_story?.collection_queue_id);
+  }
+
   function memberIds(row) {
     const ids = Array.isArray(row.collection_event_ids) ? row.collection_event_ids : [];
     return ids.map((x) => String(x).split("::")[0]);
@@ -331,11 +336,11 @@
     const eventNames = [row.event_id ? names[String(row.event_id)] : null, ...memberIds(row).map((id) => names[id])]
       .filter(Boolean);
     const body = el("div", {}, [
-      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${SLOT_LABEL[kind] || row.title || "Post"}` }),
+      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${isCollectionStory(row) ? "Story „Planes de finde“ (zur Bilderstrecke)" : SLOT_LABEL[kind] || row.title || "Post"}` }),
       el("span", { class: `sw-status sw-status--${st.cls}`, text: st.text }),
       eventNames.length
         ? el("p", { class: "sw-card__events", text: `${eventNames.length === 1 ? "Event" : `${eventNames.length} Events`}: ${eventNames.join(" · ")}` })
-        : el("p", { class: "sw-card__events", text: kind === "story" ? "Story über Marcha (kein Event)" : "" })
+        : el("p", { class: "sw-card__events", text: isCollectionStory(row) ? "Plakate der Wochenend-Events + gomarcha.com" : kind === "story" ? "Story über Marcha (kein Event)" : "" })
     ]);
     if (wantsMedia(row) && row.status !== "posted") body.append(renderMedia(row));
     if (kind !== "story" && row.caption) {
@@ -353,6 +358,11 @@
     if (st.canEdit && kind !== "story") btn("✏️ Text ändern", "btn-pill--soft", () => editText(row, body));
     const canva = row.postiz_response?._marcha_story?.canva_url;
     if (canva) actions.append(el("a", { class: "btn-pill btn-pill--soft", href: canva, target: "_blank", rel: "noopener", text: "🎨 In Canva ansehen" }));
+    // Story herunterladen (10.12.2026): zum Ansehen in groß oder zum Posten von Hand (Link-Sticker, Markierungen)
+    if (kind === "story" && /^https:\/\//i.test(img)) {
+      actions.append(el("a", { class: "btn-pill btn-pill--soft", href: img, target: "_blank", rel: "noopener", text: "🔍 Groß ansehen" }));
+      actions.append(el("a", { class: "btn-pill btn-pill--soft", href: `${img.split("?")[0]}?download=marcha-story-${String(row.occurrence_date || "").slice(0, 10) || "marcha"}.jpg`, text: "⬇️ Story herunterladen" }));
+    }
     if (kind !== "story" && ["pending", "draft", "sent_to_postiz"].includes(row.status)) {
       btn("🔄 Neu berechnen", "btn-pill--soft", () => recompute(row));
     }

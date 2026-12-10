@@ -6,6 +6,7 @@ Eingabe: JSON-Datei (siehe build_input in fetch-and-render.py oder Beispiel unte
   carousel-01.jpg … carousel-NN.jpg  (1080×1350, Instagram 4:5; Bild 1 = Titel)
   reel.mp4                            (1080×1920, 9:16, H.264 + AAC; optional mit Musik)
   story.jpg                           (1080×1920, Titelbild als Story, optional)
+  story-grid.jpg                      (1080×1920, Story mit bis zu 9 Plakaten, zur Bilderstrecke – 10.12.2026)
 
 Eingabe-JSON:
 {
@@ -299,6 +300,75 @@ def outro_slide(data: dict, size: tuple[int, int], shown: int) -> Image.Image:
     return canvas.convert("RGB")
 
 
+def story_grid(data: dict, loaded: list[tuple[dict, Image.Image]], size: tuple[int, int] = (1080, 1920)) -> Image.Image:
+    """Story zur Bilderstrecke (10.12.2026, Freigabe Frank): Titel, bis zu 9 Plakate mit Tag/Uhrzeit/Name/Ort, Hinweis gomarcha.com."""
+    W, H = size
+    items = loaded[:9]
+    canvas = Image.new("RGB", size, NIGHT).convert("RGBA")
+    sun_glow(canvas, (W // 2, -60), int(W * 0.55), 90)
+    d = ImageDraw.Draw(canvas)
+    kicker = {"weekend": "ESTE FINDE EN LA COSTA", "weekdays": "ESTA SEMANA EN LA COSTA", "sunday": "ESTE DOMINGO"}.get(
+        data.get("scope") or "", "MÚSICA EN DIRECTO")
+    fk = font("xbold", 30)
+    d.text(((W - d.textlength(kicker, font=fk)) / 2, 150), kicker, font=fk, fill=YELLOW)
+    ft, lines = fit_font(d, str(data.get("title") or "Planes de finde").upper(), "black", 104, 64, W - 160, 2)
+    y = 200
+    for ln in lines:
+        d.text(((W - d.textlength(ln, font=ft)) / 2, y), ln, font=ft, fill=CREAM)
+        y += int(ft.size * 1.0)
+    rng = data.get("range", "")
+    if rng:
+        fr = font("xbold", 40)
+        rw = d.textlength(rng, font=fr)
+        y += 18
+        pill(canvas, (int((W - rw) / 2) - 26, y), rng, fr, pad=(26, 10))
+    # Raster 3×3 (bei weniger Plakaten 2 oder 1 Spalte breiter)
+    n = len(items)
+    cols = 3 if n >= 5 else (2 if n >= 2 else 1)
+    rows = (n + cols - 1) // cols
+    gap, left = 18, 54
+    cw = (W - 2 * left - (cols - 1) * gap) // cols
+    img_h = min(int(cw * 0.78), 300) if cols == 3 else min(int(cw * 0.9), 420)
+    text_h = 108
+    top = 500
+    avail = H - top - 260
+    while rows * (img_h + text_h) + (rows - 1) * gap > avail and img_h > 120:
+        img_h -= 10
+    f_date, f_name, f_place = font("xbold", 21), font("black", 24), font("semi", 19)
+    for k, (it, im) in enumerate(items):
+        r, c = divmod(k, cols)
+        x = left + c * (cw + gap)
+        yy = top + r * (img_h + text_h + gap)
+        card = Image.new("RGBA", (cw, img_h + text_h), (255, 255, 255, 16))
+        card.paste(ImageOps.fit(im, (cw, img_h), Image.LANCZOS, centering=(0.5, 0.3)), (0, 0))
+        card = rounded(card.convert("RGB"), 16)
+        canvas.paste(card, (x, yy), card)
+        overlay = Image.new("RGBA", (cw, text_h), (255, 255, 255, 18))
+        om = Image.new("L", (cw, text_h), 0)
+        ImageDraw.Draw(om).rounded_rectangle([0, -20, cw - 1, text_h - 1], 16, fill=255)
+        canvas.paste(Image.new("RGBA", (cw, text_h), (24, 20, 36, 255)), (x, yy + img_h), om)
+        ty = yy + img_h + 12
+        d.text((x + 14, ty), date_label(it["ymd"], it.get("time", "")), font=f_date, fill=ORANGE)
+        d.text((x + 14, ty + 30), wrap(d, it.get("name") or "", f_name, cw - 28, 1)[0], font=f_name, fill=CREAM)
+        venue, city = (it.get("venue") or "").strip(), (it.get("city") or "").strip()
+        place = " · ".join([p for p in [venue, city if city and city.lower() not in venue.lower() else ""] if p])
+        if place:
+            d.text((x + 14, ty + 64), wrap(d, place, f_place, cw - 28, 1)[0], font=f_place, fill=(205, 200, 220))
+    # Unten: Zahl + gomarcha.com
+    total = int(data.get("total") or n)
+    fb = font("xbold", 36)
+    line = f"{total} planes de música en directo" if total > 1 else "Música en directo"
+    by = H - 250
+    d.text(((W - d.textlength(line, font=fb)) / 2, by), line, font=fb, fill=CREAM)
+    fu = font("black", 44)
+    brand = "gomarcha.com"
+    bw = d.textlength(brand, font=fu)
+    bx, bh = int((W - bw) / 2) - 44, 88
+    d.rounded_rectangle([bx, by + 62, bx + bw + 88, by + 62 + bh], bh // 2, fill=CREAM)
+    d.text((bx + 44, by + 62 + 18), brand, font=fu, fill=NIGHT)
+    return canvas.convert("RGB")
+
+
 # ── Video ───────────────────────────────────────────────────────────────────────
 def make_video(frames: list[tuple[Image.Image, float]], out_path: str, music: str | None, fps: int = 30):
     """Standbilder mit leichtem Zoom und Überblendung → MP4 (H.264, AAC)."""
@@ -356,6 +426,9 @@ def render(data: dict, out: str, music: str | None = None, max_slides: int = 10,
             event_slide(it, im, sq, f"{i}/{n_pages}").save(p := os.path.join(out, f"carousel-{i:02d}.jpg"), quality=90)
             files.append(p)
     result = {"carousel": files, "events_shown": [it.get("ref") or it.get("name") for it, _ in loaded]}
+    if carousel:
+        story_grid(data, loaded).save(p := os.path.join(out, "story-grid.jpg"), quality=90)
+        result["story_grid"] = p
     if video:
         tall = (1080, 1920)
         cover = title_slide(data, [im for _, im in loaded], tall, shown)
