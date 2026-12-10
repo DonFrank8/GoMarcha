@@ -119,7 +119,9 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
     - ✅ Postiz eingetragen (10.12., Angabe Frank): Mai, Juni, November je 29 $ ≈ 24,94 € (ohne IVA). Juli nicht bezahlt (Rechnung storniert). Belege = Franks PDFs vom 10.12. (hochladen).
     - Cloudflare ist Gratis-Tarif → Domain liegt vermutlich bei Namecheap.
     - ✅ Domain eingetragen: Namecheap 11.04.2026, 11,48 $ ≈ 9,87 € (Order 242730760), gültig bis 12.04.2027, Auto-Renew an. [ ] Beleg aus Namecheap → Billing History → Details hochladen.
-    - [ ] Claude-Abo: Betrag + seit wann. Privat (nicht eintragen): DIGI (Internet zuhause), Threema, Google One, Grok (Test).
+    - ✅ Claude-Abo eingetragen: 27.05., 01.06. (24,20 €), 27.06., 16.10., 16.11. – je 21,78 € inkl. 21 % IVA (laut claude.ai → Abrechnung). Juli–Sept. keine Rechnung (Abo pausiert?). Nächste ca. 16.12. → dann im Admin ergänzen. [ ] Belege dort als PDF laden.
+    - Stand 10.12.: 11 Ausgaben, 193,89 € netto + 22,94 € IVA = 216,83 €.
+    Privat (nicht eintragen): DIGI (Internet zuhause), Threema, Google One, Grok (Test).
   - [ ] Offen Musik: Videos automatisch mit eingebauter lizenzfreier Musik (Download ohne Musik) – Plan im Chat 10.12., Entscheidung Frank offen (IG ist jetzt Creator-Konto → von Hand fast alle Songs wählbar).
   - [ ] Frank: Admin → Buchhaltung testen: Ausgabe mit Beleg anlegen, „📎 Beleg“ öffnen, Q4 2026 herunterladen und in Excel öffnen.
   - [ ] Frank: laufende Kosten eintragen (Postiz, Domain, Claude, OpenAI, Handy-SIM …) mit Belegen.
