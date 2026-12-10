@@ -113,6 +113,9 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Admin → Kunden → Lola's → ✏️ Kontakt- und Rechnungsdaten ergänzen, 💶 Zahlung bestätigen, dann 📤 Senden.
 - [ ] Frank: Angebot für Lola's entscheiden (Preis, Absenderdaten) → dann Angebot als PDF (ES) + WhatsApp-Text.
 - ✅ **Buchhaltung Teil 2 LIVE (8.12., Freigabe Frank, SQL #39 ausgeführt und geprüft):** Admin → „📒 Buchhaltung“ (`admin-accounting.js`): Ausgaben mit Beleg (Foto/PDF, privater Speicher `marcha-receipts`), monatlich wiederkehrende Kosten, Monatsübersicht Einnahmen/Ausgaben/Gewinn + IVA, Export je Quartal als CSV auf Spanisch für den Gestor (Belege als Links, 7 Tage gültig).
+  - ✅ **Monatsansicht LIVE 10.12.** (Freigabe Frank): Monat antippen → alle Posten; Ausgaben direkt ✏️/➕ im Monat; ✏️ an Einnahme springt zu Kunden → Zahlung. Nur `admin-accounting.js` + Sprung-Hilfe in `admin-clients.js`.
+  - [ ] Bisherige Kosten erfassen (Frank schickt Liste oder trägt selbst ein, Belege per ✏️). Stand 10.12.: noch 0 Ausgaben in der Datenbank.
+  - [ ] Offen Musik: Videos automatisch mit eingebauter lizenzfreier Musik (Download ohne Musik) – Plan im Chat 10.12., Entscheidung Frank offen (IG ist jetzt Creator-Konto → von Hand fast alle Songs wählbar).
   - [ ] Frank: Admin → Buchhaltung testen: Ausgabe mit Beleg anlegen, „📎 Beleg“ öffnen, Q4 2026 herunterladen und in Excel öffnen.
   - [ ] Frank: laufende Kosten eintragen (Postiz, Domain, Claude, OpenAI, Handy-SIM …) mit Belegen.
 - **Stufe A live (4.12., SQL #37 ausgeführt):** Kundenportal mit „Por publicar“ (was laut Posting-Plan ansteht), „📲 Publicar ahora“, „✓ Hecho“, „Publicados“ (zum Wiederholen), „Mi plan“ (Kunde stellt Zeiten selbst ein; Standard Post 3 Tage vorher 12:00, Story Eventtag 13:00). Admin: „🔔 Heute fällig“ mit WhatsApp-Erinnerung, Status je Paket, „➕ Paket ohne Event“ (Restaurants ohne Marcha-Events).
