@@ -14,6 +14,10 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
 
+## 📅 11.12.2026: Reel + Story von Hand posten (Entscheidung Frank 10.12.)
+- Frank gibt Reel (17:00) und Story (17:30) im Admin **nicht** frei, lädt sie herunter und postet sie von Hand mit Musik. Erinnerung steht in seinem Kalender (16:45 + 17:00).
+- Damit gibt es am 11.12. noch keinen Test einer automatischen Video-Story. Die nächsten Video-Story-Entwürfe sind am 17.12. (20:30) und 18.12. (17:30).
+
 ## ✅ 10.12.2026: Postiz-Fehler (erledigt – Frank hat von Hand gepostet) – Bilderstrecke Do 10.12. auf Instagram fehlgeschlagen
 - Sammel-Bilderstrecke „Planes de finde · 11–13 dic“ (10 Bilder, 20:00): **Facebook erschienen**, **Instagram = ERROR („Unknown Error“)**.
 - Bilder geprüft: alle 10 korrekt 1080×1350, normale Größe – genau wie die Strecke vom 3.12., die geklappt hat. Ursache sehr wahrscheinlich vorübergehende Instagram-Störung.
