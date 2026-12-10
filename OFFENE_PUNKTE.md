@@ -18,8 +18,11 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 **Regel (Frank, 10.12.):** Gibt es eine Bilderstrecke oder ein Video, wird **immer auch eine Story** dazu im Admin angelegt (Social → „Diese Woche“), damit Frank direkt aus dem Admin posten kann (✅ Freigeben → Postiz) oder sie herunterlädt (⬇️).
 - LIVE: Do-Bilderstrecke → automatisch **Story-Video** (Titel, je Event ein Bild, Abschluss, ca. 30 s, ohne Musik), Entwurf 30 Min. nach dem Post (`<Tag>:story:9`). Fr-Reel → dasselbe Video zusätzlich als Story-Entwurf 30 Min. später.
 - Code: `scripts/social-media/render.py` (story_grid, story-video.mp4), `fetch-and-render.py` (story_url), `social-week-planner` media_done → `upsertCollectionStory` (ersetzt nur offene Entwürfe), Admin zeigt Video-Vorschau + Download `.mp4`.
-- 10.12. von Hand: Story-Video „Planes de finde 11–13 dic“ als Entwurf für 20:30 angelegt (queue `11c4c52f…`). [ ] Prüfen, ob Postiz Video-Stories annimmt (Karte „✅ in Postiz eingeplant“?).
-- Bekannt: täglicher Story-Agent („Hoy en la Costa“) hat seit 20.11. keine Story mehr angelegt → [ ] Ursache prüfen.
+- 10.12. von Hand: Story-Video „Planes de finde 11–13 dic“ als Entwurf für 20:30 angelegt (queue `11c4c52f…`) – wurde **nicht freigegeben**, Zeit ist vorbei → wird übersprungen. Video-Story also noch nie an Postiz gegangen.
+  - Geprüft 10.12. abends (nur gelesen): Technik passt – der Versender lädt `.mp4` zu Postiz hoch (derselbe Weg hat beim Reel 4.12. funktioniert) und schickt es als Instagram-Story. Offen ist nur, ob Instagram/Postiz das Video als Story annimmt.
+  - [ ] **Erster echter Test: Fr 11.12.** – Frank gibt im Admin (Social → „Diese Woche“) das Reel (17:00) **und** die Story „Este finde en la Costa“ (17:30) **vor 17:00** frei. Danach Karte prüfen: „✅ in Postiz eingeplant“ oder Fehlertext → Claude Bescheid geben.
+  - Weitere Video-Story-Entwürfe liegen bereit: Do 17.12. 20:30, Fr 18.12. 17:30.
+- ✅ Geklärt 10.12.: täglicher Story-Agent („Hoy en la Costa“) legt seit 20.11. nichts an, weil er **absichtlich abgeschaltet** ist (geplante Aufgabe „Marcha Tages-Story“ am 24.11. deaktiviert: Canva-Guthaben leer + Rat „niedrigste Priorität“). Kein Fehler. Wieder einschalten nur auf Franks Wunsch – dann besser ohne Canva (Bilder wie die Story-Videos über GitHub erzeugen).
 - Fußzeile von Yuri live (10.12., Cache v28). Yuris 3. Änderung (Übergang Kopfbereich/Hintergrund, Commit 71503f2 auf `yuri/design-raster-startseite`) **noch nicht live** – wartet auf Franks Entscheidung.
 
 ## 🎄 10.12.2026: Lola's Flyer
