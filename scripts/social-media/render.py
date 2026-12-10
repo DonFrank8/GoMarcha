@@ -7,6 +7,7 @@ Eingabe: JSON-Datei (siehe build_input in fetch-and-render.py oder Beispiel unte
   reel.mp4                            (1080×1920, 9:16, H.264 + AAC; optional mit Musik)
   story.jpg                           (1080×1920, Titelbild als Story, optional)
   story-grid.jpg                      (1080×1920, Story mit bis zu 9 Plakaten, zur Bilderstrecke – 10.12.2026)
+  story-video.mp4                     (1080×1920, Story-Video zur Bilderstrecke, ca. 30 s, ohne Musik – 10.12.2026)
 
 Eingabe-JSON:
 {
@@ -429,6 +430,13 @@ def render(data: dict, out: str, music: str | None = None, max_slides: int = 10,
     if carousel:
         story_grid(data, loaded).save(p := os.path.join(out, "story-grid.jpg"), quality=90)
         result["story_grid"] = p
+        # Story-Video zur Bilderstrecke (10.12.2026, Freigabe Frank): Titel, je Event ein Bild, Abschluss – ca. 30 s, ohne Musik
+        tall = (1080, 1920)
+        sframes = [(title_slide(data, [im for _, im in loaded], tall, shown), 3.0)]
+        sframes += [(event_slide(it, im, tall, None), 2.6) for it, im in loaded]
+        sframes.append((outro_slide(data, tall, shown), 3.2))
+        make_video(sframes, p := os.path.join(out, "story-video.mp4"), None)
+        result["story_video"] = p
     if video:
         tall = (1080, 1920)
         cover = title_slide(data, [im for _, im in loaded], tall, shown)

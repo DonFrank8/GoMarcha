@@ -11,7 +11,8 @@ Ablauf (alles über die Edge Function social-week-planner, nur mit Secret):
   2. render.py         → Bilder (1080×1350) bzw. Video (1080×1920, MP4)
   3. media_upload_url  → signierte Upload-Adresse je Datei (Bucket event-images/social-media/), PUT der Datei
   4. media_done        → URLs + Auswahl-Kennung am Eintrag speichern; bei der Bilderstrecke zusätzlich
-                          Story-Bild (story_url) → Story-Entwurf im Admin (30 Min. nach dem Post)
+                          Story-Video (story_url) → Story-Entwurf im Admin (30 Min. nach dem Post);
+                          beim Reel wird das Video selbst als Story-Entwurf angelegt (im Wochenplaner)
 Veröffentlicht nichts. Freigabe und Übergabe an Postiz bleiben im Admin.
 Musik: liegt eine Datei in scripts/social-media/music/ (mp3/m4a, lizenzfrei), wird sie unter das Video gelegt.
 Hinweis: Das Repo ist öffentlich → keine Secrets oder signierten Adressen ausgeben.
@@ -78,8 +79,10 @@ def main() -> int:
                     done["video_url"] = upload(qid, res["reel"])
                 else:
                     done["media_urls"] = [upload(qid, p) for p in res["carousel"]]
-                    if res.get("story_grid"):  # Story zur Bilderstrecke (10.12.2026) → Entwurf im Admin
-                        done["story_url"] = upload(qid, res["story_grid"])
+                    # Story zur Bilderstrecke (10.12.2026) → Entwurf im Admin: bevorzugt als Video, sonst als Bild
+                    story_file = res.get("story_video") or res.get("story_grid")
+                    if story_file:
+                        done["story_url"] = upload(qid, story_file)
                 out = call(done)
                 print(f"  ok: {len(done.get('media_urls', [])) or 1} Datei(en), gespeichert={out.get('ok')}")
         except BaseException as e:  # noqa: BLE001 – auch SystemExit aus render()
