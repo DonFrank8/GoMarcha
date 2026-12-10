@@ -113,6 +113,7 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - [ ] Frank: Admin → Kunden → Lola's → ✏️ Kontakt- und Rechnungsdaten ergänzen, 💶 Zahlung bestätigen, dann 📤 Senden.
 - [ ] Frank: Angebot für Lola's entscheiden (Preis, Absenderdaten) → dann Angebot als PDF (ES) + WhatsApp-Text.
 - ✅ **Buchhaltung Teil 2 LIVE (8.12., Freigabe Frank, SQL #39 ausgeführt und geprüft):** Admin → „📒 Buchhaltung“ (`admin-accounting.js`): Ausgaben mit Beleg (Foto/PDF, privater Speicher `marcha-receipts`), monatlich wiederkehrende Kosten, Monatsübersicht Einnahmen/Ausgaben/Gewinn + IVA, Export je Quartal als CSV auf Spanisch für den Gestor (Belege als Links, 7 Tage gültig).
+  - ✅ **Aufgeräumt LIVE 10.12.** (Freigabe Frank): keine Jahresliste der Ausgaben mehr; im Monat „Einnahmen“/„Ausgaben“ je aufklappbar mit Summe.
   - ✅ **Monatsansicht LIVE 10.12.** (Freigabe Frank): Monat antippen → alle Posten; Ausgaben direkt ✏️/➕ im Monat; ✏️ an Einnahme springt zu Kunden → Zahlung. Nur `admin-accounting.js` + Sprung-Hilfe in `admin-clients.js`.
   - Kosten erfassen (10.12.): ✅ eingetragen (Freigabe Frank): Anthropic API 13.11. und OpenAI API 25.04. (je 12,10 $ ≈ 8,60 € + 1,81 € IVA, Kurs ungefähr 0,86 – an Kontoauszug anpassen).
     - [ ] Frank: Belege hochladen (Anthropic-PDFs im Chat 10.12.; OpenAI aus platform.openai.com → Billing).
