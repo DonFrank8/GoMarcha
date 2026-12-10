@@ -3,10 +3,11 @@
 Merkliste für die nächsten Sessions. Stand: 10.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
-## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – NICHT LIVE
-- Branch `claude/sweet-johnson-d2o34q`, Commit `8ced1bd`: `veranstalter.html` → **`organizadores.html`**; alte Adresse leitet weiter (inkl. `?source=…` und Login-Link). Geändert: WhatsApp-Texte im Admin, Fußzeile, Formular-Hinweis, Login-Mail-Rücksprung, Sitemap, E-Mail-Funktion, Teilen-Vorschau. Supabase-Login braucht keine Änderung (alle gomarcha.com-Adressen erlaubt, geprüft).
-- [ ] Frank: Freigabe für `main` (dann live).
-- [ ] Danach mit Freigabe: `notify-new-event` neu deployen + Cloudflare-Worker `event-share` neu deployen (bis dahin zeigen Mails/Vorschau auf die alte Adresse – funktioniert dank Weiterleitung).
+## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – LIVE
+- **Live seit 10.12. (Freigabe Frank):** `veranstalter.html` → **`organizadores.html`**; alte Adresse leitet weiter (inkl. `?source=…` und Login-Link) – auf gomarcha.com geprüft. Geändert: WhatsApp-Texte im Admin, Fußzeile, Formular-Hinweis, Login-Mail-Rücksprung, Sitemap. Supabase-Login braucht keine Änderung (alle gomarcha.com-Adressen erlaubt).
+- ✅ `notify-new-event` Version 13 deployt (Mails an Veranstalter verlinken `organizadores.html`).
+- [ ] Cloudflare-Worker `event-share` noch **nicht** neu deployt (kein Cloudflare-Zugang in der Session): Fußzeilen-Link der Teilen-Vorschau zeigt noch `veranstalter.html` – funktioniert per Weiterleitung. Beim nächsten Worker-Deploy (`wrangler deploy` in `workers/event-share/`) automatisch mit erledigt.
+- [ ] Frank: am Handy `gomarcha.com/veranstalter.html` öffnen → Adresszeile zeigt `organizadores.html`.
 - Rest von B1 (z. B. `privacy.html`, `data-deletion.html`, App-Link) bleibt zurückgestellt (bei Meta/Google Play eingetragen).
 
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
