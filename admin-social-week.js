@@ -62,7 +62,7 @@
       .sw-day { margin:14px 0 6px; font-weight:800; opacity:.85; }
       .sw-card { display:grid; grid-template-columns:96px 1fr; gap:12px; padding:12px; border-radius:14px;
         border:1px solid rgba(148,163,184,.25); background:rgba(15,23,42,.45); margin-bottom:10px; }
-      .sw-card img { width:96px; height:120px; object-fit:cover; border-radius:10px; background:#111; }
+      .sw-card img, .sw-card > video { width:96px; height:120px; object-fit:cover; border-radius:10px; background:#111; }
       .sw-card__title { font-weight:800; margin:0 0 2px; }
       .sw-card__meta { font-size:.85rem; opacity:.8; margin:0 0 6px; }
       .sw-card__events { font-size:.85rem; margin:0 0 6px; }
@@ -81,7 +81,7 @@
       .sw-media { display:flex; gap:4px; overflow-x:auto; margin:4px 0 6px; }
       .sw-media img { width:48px; height:60px; object-fit:cover; border-radius:6px; flex:0 0 auto; }
       .sw-media-note { font-size:.85rem; margin:0 0 6px; opacity:.9; }
-      @media (max-width:560px){ .sw-card { grid-template-columns:72px 1fr; } .sw-card img { width:72px; height:90px; } }
+      @media (max-width:560px){ .sw-card { grid-template-columns:72px 1fr; } .sw-card img, .sw-card > video { width:72px; height:90px; } }
     `;
     document.head.append(style);
   }
@@ -361,14 +361,18 @@
     // Story herunterladen (10.12.2026): zum Ansehen in groß oder zum Posten von Hand (Link-Sticker, Markierungen)
     if (kind === "story" && /^https:\/\//i.test(img)) {
       actions.append(el("a", { class: "btn-pill btn-pill--soft", href: img, target: "_blank", rel: "noopener", text: "🔍 Groß ansehen" }));
-      actions.append(el("a", { class: "btn-pill btn-pill--soft", href: `${img.split("?")[0]}?download=marcha-story-${String(row.occurrence_date || "").slice(0, 10) || "marcha"}.jpg`, text: "⬇️ Story herunterladen" }));
+      const ext = /\.mp4(\?|$)/i.test(img) ? "mp4" : "jpg";
+      actions.append(el("a", { class: "btn-pill btn-pill--soft", href: `${img.split("?")[0]}?download=marcha-story-${String(row.occurrence_date || "").slice(0, 10) || "marcha"}.${ext}`, text: "⬇️ Story herunterladen" }));
     }
     if (kind !== "story" && ["pending", "draft", "sent_to_postiz"].includes(row.status)) {
       btn("🔄 Neu berechnen", "btn-pill--soft", () => recompute(row));
     }
     if (row.status !== "posted") btn("↩︎ Zurückziehen", "btn-pill--soft btn-pill--danger", () => withdraw(row));
     body.append(actions);
-    const thumb = img ? el("img", { src: img, alt: "", loading: "lazy" }) : el("div");
+    // Story als Video (10.12.2026): Vorschau als stummes Video statt Bild
+    const thumb = !img ? el("div")
+      : /\.mp4(\?|$)/i.test(img) ? el("video", { src: img, muted: "", playsinline: "", preload: "metadata", controls: "" })
+      : el("img", { src: img, alt: "", loading: "lazy" });
     return el("div", { class: "sw-card", "data-queue-id": row.id, "data-scheduled-at": row.scheduled_at || "" }, [thumb, body]);
   }
 
