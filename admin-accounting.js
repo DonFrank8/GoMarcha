@@ -25,7 +25,7 @@
   let client = null;
   let loading = false;
   let data = { payments: [], clients: [], expenses: [] };
-  const ui = { year: null, form: null }; // form: null | "new" | "edit:<id>"
+  const ui = { year: null, form: null, month: null }; // form: null | "new" | "edit:<id>" | "mnew:<ym>" | "medit:<ym>:<id>"; month: aufgeklappter Monat "YYYY-MM"
 
   function getClient() {
     if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -45,7 +45,9 @@
       colVatIn: "IVA eingenommen", colVatOut: "IVA bezahlt", sumYear: "Summe {y}", netNote: "Alle Beträge netto (ohne IVA).",
       exportTitle: "⬇️ Export für den Gestor", exportIntro: "CSV-Datei (öffnet in Excel) mit Einnahmen, Ausgaben und Zusammenfassung des Quartals – auf Spanisch. Belege sind als Links drin (7 Tage gültig).",
       exportBtn: "⬇️ {q} herunterladen", exportDone: "Export {q} erstellt.", exportFail: "Export fehlgeschlagen: {e}",
-      expTitle: "Ausgaben", newExpense: "➕ Ausgabe erfassen", noExpenses: "Noch keine Ausgaben in {y}.",
+      expTitle: "Ausgaben", newExpense: "➕ Ausgabe erfassen",
+      monthHint: "Monat antippen → alle Posten sehen und bearbeiten.", mIncome: "Einnahmen", mExpense: "Ausgaben", mNone: "keine",
+      mNewExpense: "➕ Ausgabe im {m}", mEditPay: "Zahlung bearbeiten (öffnet „Kunden“)", mRecurring: "🔁 monatlich – Änderung gilt für alle Monate", noExpenses: "Noch keine Ausgaben in {y}.",
       monthlyTag: "🔁 monatlich", monthlyUntil: "bis {d}", monthlyRunning: "läuft",
       receipt: "📎 Beleg", noReceipt: "kein Beleg", edit: "✏️", del: "✕", delConfirm: "Ausgabe „{v}“ ({a}) löschen? Der Beleg wird mit gelöscht.",
       deleted: "Ausgabe gelöscht.", saved: "Ausgabe gespeichert.", saveFail: "Speichern fehlgeschlagen: {e}", deleteFail: "Löschen fehlgeschlagen: {e}",
@@ -68,7 +70,9 @@
       colVatIn: "VAT collected", colVatOut: "VAT paid", sumYear: "Total {y}", netNote: "All amounts net (without VAT).",
       exportTitle: "⬇️ Export for the accountant", exportIntro: "CSV file (opens in Excel) with the quarter's income, expenses and summary – in Spanish. Receipts are included as links (valid 7 days).",
       exportBtn: "⬇️ Download {q}", exportDone: "Export {q} created.", exportFail: "Export failed: {e}",
-      expTitle: "Expenses", newExpense: "➕ Add expense", noExpenses: "No expenses in {y} yet.",
+      expTitle: "Expenses", newExpense: "➕ Add expense",
+      monthHint: "Tap a month → see and edit all entries.", mIncome: "Income", mExpense: "Expenses", mNone: "none",
+      mNewExpense: "➕ Expense in {m}", mEditPay: "Edit payment (opens “Customers”)", mRecurring: "🔁 monthly – changes apply to all months", noExpenses: "No expenses in {y} yet.",
       monthlyTag: "🔁 monthly", monthlyUntil: "until {d}", monthlyRunning: "running",
       receipt: "📎 Receipt", noReceipt: "no receipt", edit: "✏️", del: "✕", delConfirm: "Delete expense “{v}” ({a})? The receipt is deleted too.",
       deleted: "Expense deleted.", saved: "Expense saved.", saveFail: "Saving failed: {e}", deleteFail: "Deleting failed: {e}",
@@ -91,7 +95,9 @@
       colVatIn: "IVA repercutido", colVatOut: "IVA soportado", sumYear: "Total {y}", netNote: "Todos los importes sin IVA.",
       exportTitle: "⬇️ Exportar para el gestor", exportIntro: "Archivo CSV (se abre en Excel) con ingresos, gastos y resumen del trimestre. Los justificantes van como enlaces (válidos 7 días).",
       exportBtn: "⬇️ Descargar {q}", exportDone: "Exportación {q} creada.", exportFail: "Error al exportar: {e}",
-      expTitle: "Gastos", newExpense: "➕ Añadir gasto", noExpenses: "Aún no hay gastos en {y}.",
+      expTitle: "Gastos", newExpense: "➕ Añadir gasto",
+      monthHint: "Toca un mes → ver y editar todos los apuntes.", mIncome: "Ingresos", mExpense: "Gastos", mNone: "ninguno",
+      mNewExpense: "➕ Gasto en {m}", mEditPay: "Editar pago (abre «Clientes»)", mRecurring: "🔁 mensual – el cambio vale para todos los meses", noExpenses: "Aún no hay gastos en {y}.",
       monthlyTag: "🔁 mensual", monthlyUntil: "hasta {d}", monthlyRunning: "activo",
       receipt: "📎 Justificante", noReceipt: "sin justificante", edit: "✏️", del: "✕", delConfirm: "¿Borrar el gasto «{v}» ({a})? También se borra el justificante.",
       deleted: "Gasto borrado.", saved: "Gasto guardado.", saveFail: "Error al guardar: {e}", deleteFail: "Error al borrar: {e}",
@@ -281,21 +287,32 @@
       if (ym > nowYm) break; // keine leeren Zukunftsmonate
       const i = sumBy(income, ym); const e = sumBy(expense, ym);
       tot.inc += i.net; tot.exp += e.net; tot.vin += i.vat; tot.vout += e.vat;
-      rows.push([monthName(ym), i.net, e.net, i.vat, e.vat]);
+      rows.push([ym, i.net, e.net, i.vat, e.vat]);
     }
-    const tr = (cells, cls) => el("tr", { class: cls }, cells.map((c, idx) => {
-      if (idx === 0) return el("th", { scope: "row", text: c });
+    const tr = (cells, cls, ym) => el("tr", { class: cls }, cells.map((c, idx) => {
+      if (idx === 0) {
+        if (!ym) return el("th", { scope: "row", text: c });
+        const b = el("button", { type: "button", class: "ma-month", "aria-expanded": ui.month === ym ? "true" : "false",
+          text: `${ui.month === ym ? "▾" : "▸"} ${c}` });
+        b.addEventListener("click", () => { ui.month = ui.month === ym ? null : ym; ui.form = null; render(); });
+        return el("th", { scope: "row" }, [b]);
+      }
       const profit = idx === 3;
       return el("td", { class: profit ? (c < 0 ? "ma-neg" : "ma-pos") : null, text: eur(c) });
     }));
     const table = el("table", { class: "ma-table" }, [
       el("thead", {}, [el("tr", {}, [t("colMonth"), t("colIncome"), t("colExpense"), t("colProfit"), t("colVatIn"), t("colVatOut")]
         .map((h) => el("th", { scope: "col", text: h })))]),
-      el("tbody", {}, rows.map(([mName, inc, exp, vin, vout]) => tr([mName, inc, exp, inc - exp, vin, vout]))),
+      el("tbody", {}, rows.flatMap(([ym, inc, exp, vin, vout]) => {
+        const row = tr([monthName(ym), inc, exp, inc - exp, vin, vout], ui.month === ym ? "ma-open" : null, ym);
+        if (ui.month !== ym) return [row];
+        return [row, el("tr", { class: "ma-detail" }, [el("td", { colspan: "6" }, [monthDetail(ym, income, expense)])])];
+      })),
       el("tfoot", {}, [tr([t("sumYear", { y }), tot.inc, tot.exp, tot.inc - tot.exp, tot.vin, tot.vout], "ma-total")])
     ]);
     return el("section", { class: "admin-org-card" }, [
       el("h3", { class: "mc-h", text: t("monthTitle", { y }) }),
+      el("p", { class: "mc-muted", text: t("monthHint") }),
       el("div", { class: "ma-scroll" }, [table]),
       el("p", { class: "mc-muted", text: t("netNote") })
     ]);
@@ -320,6 +337,80 @@
     ]);
   }
 
+  // Aufgeklappter Monat (10.12.2026, Wunsch Frank): alle Posten des Monats, Ausgaben direkt bearbeiten
+  function monthDetail(ym, income, expense) {
+    const box = el("div", { class: "ma-month-box" });
+    const add = el("button", { type: "button", class: "button button--primary", text: t("mNewExpense", { m: monthName(ym) }) });
+    add.addEventListener("click", () => { ui.form = ui.form === `mnew:${ym}` ? null : `mnew:${ym}`; render(); });
+    box.append(el("div", { class: "admin-org-card__actions" }, [add]));
+    if (ui.form === `mnew:${ym}`) {
+      const nowYmd = todayYmd();
+      box.append(expenseForm(null, ymOf(nowYmd) === ym ? nowYmd : `${ym}-01`));
+    }
+
+    const inc = income.filter((b) => b.ym === ym).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    box.append(el("h4", { class: "ma-sub", text: `${t("mIncome")} (${inc.length})` }));
+    if (!inc.length) box.append(el("p", { class: "mc-muted", text: t("mNone") }));
+    inc.forEach((b) => {
+      const p = b.p;
+      const ed = el("button", { type: "button", class: "button button--ghost", text: t("edit"), title: t("mEditPay"), "aria-label": t("mEditPay") });
+      ed.addEventListener("click", () => {
+        if (window.MarchaClients?.openPayment) window.MarchaClients.openPayment(p.id);
+        document.querySelector('[data-admin-nav="clients"]')?.click();
+      });
+      const vat = Number(p.vat_amount) ? ` + IVA ${eur(p.vat_amount)} = ${eur(p.total)}` : "";
+      box.append(el("div", { class: "ma-exp" }, [
+        el("div", { class: "mc-row__main" }, [
+          el("strong", { text: b.client.name || "–" }),
+          ` · ${fmtDate(p.paid_on)} · ${eur(p.amount)} ${t("net")}${vat} · ${methodLabel(p.method)}`,
+          p.note ? el("div", { class: "mc-muted", text: p.note }) : null
+        ]),
+        el("div", { class: "mc-row__actions" }, [ed])
+      ]));
+    });
+
+    const exp = expense.filter((b) => b.ym === ym).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    box.append(el("h4", { class: "ma-sub", text: `${t("mExpense")} (${exp.length})` }));
+    if (!exp.length) box.append(el("p", { class: "mc-muted", text: t("mNone") }));
+    exp.forEach((b) => {
+      const key = `medit:${ym}:${b.x.id}`;
+      box.append(expenseRow(b.x, key, b.date));
+      if (ui.form === key) {
+        if (b.x.monthly) box.append(el("p", { class: "mc-muted", text: t("mRecurring") }));
+        box.append(expenseForm(b.x));
+      }
+    });
+    return box;
+  }
+
+  function expenseRow(x, formKey, shownDate) {
+    const actions = el("div", { class: "mc-row__actions" });
+    if (x.receipt_path) {
+      const r = el("button", { type: "button", class: "button button--ghost", text: t("receipt") });
+      r.addEventListener("click", () => void openReceipt(x, r));
+      actions.append(r);
+    }
+    const ed = el("button", { type: "button", class: "button button--ghost", text: t("edit"), title: "Bearbeiten" });
+    ed.addEventListener("click", () => { ui.form = ui.form === formKey ? null : formKey; render(); });
+    const del = el("button", { type: "button", class: "button button--ghost", text: t("del") });
+    del.addEventListener("click", () => {
+      if (!window.confirm(t("delConfirm", { v: x.vendor, a: eur(x.total) }))) return;
+      void removeExpense(x, del);
+    });
+    actions.append(ed, del);
+    const monthly = x.monthly ? ` · ${t("monthlyTag")} ${x.monthly_until ? t("monthlyUntil", { d: fmtDate(x.monthly_until) }) : `(${t("monthlyRunning")})`}` : "";
+    const vat = Number(x.vat_amount) ? ` + IVA ${eur(x.vat_amount)} = ${eur(x.total)}` : "";
+    return el("div", { class: "ma-exp" }, [
+      el("div", { class: "mc-row__main" }, [
+        el("strong", { text: x.vendor }),
+        ` · ${fmtDate(shownDate || x.spent_on)} · ${eur(x.amount)} ${t("net")}${vat} · ${catLabel(x.category)} · ${methodLabel(x.method)}${monthly}`,
+        x.description ? el("div", { class: "mc-muted", text: x.description }) : null,
+        !x.receipt_path ? el("div", { class: "mc-muted", text: `⚠️ ${t("noReceipt")}` }) : null
+      ]),
+      actions
+    ]);
+  }
+
   function expenseList() {
     const y = String(ui.year);
     // Einträge, die in diesem Jahr zählen (auch monatliche aus dem Vorjahr, die noch laufen)
@@ -327,32 +418,7 @@
     const box = el("section", { class: "admin-org-card" }, [el("h3", { class: "mc-h", text: `${t("expTitle")} ${y}` })]);
     if (!xs.length) { box.append(el("p", { class: "mc-muted", text: t("noExpenses", { y }) })); return box; }
     xs.forEach((x) => {
-      const actions = el("div", { class: "mc-row__actions" });
-      if (x.receipt_path) {
-        const r = el("button", { type: "button", class: "button button--ghost", text: t("receipt") });
-        r.addEventListener("click", () => void openReceipt(x, r));
-        actions.append(r);
-      }
-      const ed = el("button", { type: "button", class: "button button--ghost", text: t("edit"), title: "Bearbeiten" });
-      ed.addEventListener("click", () => { ui.form = ui.form === `edit:${x.id}` ? null : `edit:${x.id}`; render(); });
-      const del = el("button", { type: "button", class: "button button--ghost", text: t("del") });
-      del.addEventListener("click", () => {
-        if (!window.confirm(t("delConfirm", { v: x.vendor, a: eur(x.total) }))) return;
-        void removeExpense(x, del);
-      });
-      actions.append(ed, del);
-      const monthly = x.monthly ? ` · ${t("monthlyTag")} ${x.monthly_until ? t("monthlyUntil", { d: fmtDate(x.monthly_until) }) : `(${t("monthlyRunning")})`}` : "";
-      const vat = Number(x.vat_amount) ? ` + IVA ${eur(x.vat_amount)} = ${eur(x.total)}` : "";
-      const row = el("div", { class: "ma-exp" }, [
-        el("div", { class: "mc-row__main" }, [
-          el("strong", { text: x.vendor }),
-          ` · ${fmtDate(x.spent_on)} · ${eur(x.amount)} ${t("net")}${vat} · ${catLabel(x.category)} · ${methodLabel(x.method)}${monthly}`,
-          x.description ? el("div", { class: "mc-muted", text: x.description }) : null,
-          !x.receipt_path ? el("div", { class: "mc-muted", text: `⚠️ ${t("noReceipt")}` }) : null
-        ]),
-        actions
-      ]);
-      box.append(row);
+      box.append(expenseRow(x, `edit:${x.id}`));
       if (ui.form === `edit:${x.id}`) box.append(expenseForm(x));
     });
     return box;
@@ -365,7 +431,7 @@
   function field(label, control) {
     return el("label", { class: "mc-field" }, [el("span", { text: label }), control]);
   }
-  function expenseForm(x) {
+  function expenseForm(x, defaultDate) {
     const f = el("form", { class: "mc-form" });
     const amountI = input("amount", x ? x.amount : "", { type: "number", min: "0", step: "0.01", required: "required", inputmode: "decimal" });
     const rateI = input("vat_rate", x ? x.vat_rate : 21, { type: "number", min: "0", max: "30", step: "0.01" });
@@ -388,8 +454,8 @@
     monthlyI.addEventListener("change", syncMonthly); syncMonthly();
     const fileI = el("input", { type: "file", name: "receipt", class: "mc-input", accept: "image/*,application/pdf" });
 
-    f.append(
-      field(t("fDate"), input("spent_on", x ? x.spent_on : todayYmd(), { type: "date", required: "required" })),
+    f.append(...[
+      field(t("fDate"), input("spent_on", x ? x.spent_on : (defaultDate || todayYmd()), { type: "date", required: "required" })),
       field(t("fVendor"), input("vendor", x?.vendor, { required: "required", maxlength: "120", placeholder: t("phVendor") })),
       field(t("fCategory"), cat),
       field(t("fDesc"), input("description", x?.description, { maxlength: "300", placeholder: t("phDesc") })),
@@ -403,7 +469,7 @@
       field(t("fReceipt"), fileI),
       x?.receipt_path ? el("p", { class: "mc-muted", text: `📎 ${t("fReceiptKeep")}` }) : null,
       field(t("fNote"), input("note", x?.note, { maxlength: "500" }))
-    );
+    ].filter(Boolean)); // ohne Filter würde „null“ als Text erscheinen
     const save = el("button", { type: "submit", class: "button button--primary", text: t("save") });
     const cancel = el("button", { type: "button", class: "button button--ghost", text: t("cancel") });
     cancel.addEventListener("click", () => { ui.form = null; render(); });
@@ -557,6 +623,11 @@
     .ma-table thead th { opacity: .7; font-weight: 600; }
     .ma-table .ma-total th, .ma-table .ma-total td { font-weight: 700; border-top: 1px solid rgba(255,255,255,.2); border-bottom: 0; }
     .ma-pos { color: #5fd38d; } .ma-neg { color: #ff6b6b; }
+    .ma-month { all: unset; cursor: pointer; text-transform: capitalize; font-weight: 600; padding: 4px 0; }
+    .ma-month:focus-visible { outline: 2px solid #ff7a3d; outline-offset: 2px; }
+    .ma-table tr.ma-open th, .ma-table tr.ma-open td { background: rgba(255,122,61,.10); }
+    .ma-table tr.ma-detail td { text-align: left; white-space: normal; padding: 10px 8px 14px; background: rgba(255,255,255,.03); }
+    .ma-sub { margin: 12px 0 4px; font-size: .9rem; opacity: .85; }
     .ma-exp { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 8px 0;
       border-bottom: 1px solid rgba(255,255,255,.06); font-size: .9rem; flex-wrap: wrap; }
     .ma-exp .mc-row__actions { margin-top: 0; }

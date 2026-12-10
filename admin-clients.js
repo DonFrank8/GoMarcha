@@ -30,7 +30,8 @@
   let client = null;
   let loading = false;
   let data = { clients: [], payments: [], kits: [], events: [], posts: [] };
-  const open = { form: null }; // welches Formular gerade offen ist (z. B. "pay:3", "payedit:7")
+let scrollToForm = false; // nach Sprung aus der Buchhaltung zur Zahlung scrollen
+    const open = { form: null }; // welches Formular gerade offen ist (z. B. "pay:3", "payedit:7")
   const expanded = new Set();  // aufgeklappte Kunden-Karten (Kunden-ID)
   const view = { q: "", filter: "all" }; // Suche + Status-Filter der Kundenliste
   const EXPIRE_SOON_DAYS = 14;  // „läuft bald ab“ = aktiv und höchstens so viele Tage übrig
@@ -543,6 +544,11 @@
     });
     list.append(el("div", { class: "mc-toolbar" }, [search, filters]), box);
     fillList(box);
+    if (scrollToForm) {
+      scrollToForm = false;
+      const f = box.querySelector("details[open] form");
+      if (f) setTimeout(() => f.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+    }
   }
 
   // Tage bis „bezahlt bis“ (nur aktive Kunden), sonst null
@@ -1047,5 +1053,7 @@
   });
 
   // Für Tests in der Konsole (z. B. Text-Vorlage prüfen)
-  window.MarchaClients = { buildCaptions, reload: load };
+  // Aus der Buchhaltung (10.12.2026): Zahlung zum Bearbeiten öffnen, bevor „Kunden“ geladen wird
+  function openPayment(paymentId) { open.form = `payedit:${paymentId}`; view.filter = "all"; view.q = ""; scrollToForm = true; }
+  window.MarchaClients = { buildCaptions, reload: load, openPayment };
 })();
