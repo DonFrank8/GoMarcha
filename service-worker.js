@@ -1,4 +1,4 @@
-const CACHE_VERSION = "marcha-beta-v27";
+const CACHE_VERSION = "marcha-beta-v28";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
