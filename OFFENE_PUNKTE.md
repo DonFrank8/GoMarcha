@@ -14,6 +14,12 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
 
+## ⚠️ 10.12.2026: Postiz-Fehler – Bilderstrecke Do 10.12. auf Instagram fehlgeschlagen
+- Sammel-Bilderstrecke „Planes de finde · 11–13 dic“ (10 Bilder, 20:00): **Facebook erschienen**, **Instagram = ERROR („Unknown Error“)**.
+- Bilder geprüft: alle 10 korrekt 1080×1350, normale Größe – genau wie die Strecke vom 3.12., die geklappt hat. Ursache sehr wahrscheinlich vorübergehende Instagram-Störung.
+- Lösung für Frank: in Postiz den Instagram-Post öffnen → erneut senden/duplizieren, oder Bilder im Admin laden und von Hand in der IG-App posten (dann auch mit Musik).
+- Wenn es nächsten Donnerstag wieder passiert: Ursache genauer suchen (Text/Hashtags, Anzahl Bilder).
+
 ## 🎬 10.12.2026: Stories immer mit in den Admin (Regel Frank)
 **Regel (Frank, 10.12.):** Gibt es eine Bilderstrecke oder ein Video, wird **immer auch eine Story** dazu im Admin angelegt (Social → „Diese Woche“), damit Frank direkt aus dem Admin posten kann (✅ Freigeben → Postiz) oder sie herunterlädt (⬇️).
 - LIVE: Do-Bilderstrecke → automatisch **Story-Video** (Titel, je Event ein Bild, Abschluss, ca. 30 s, ohne Musik), Entwurf 30 Min. nach dem Post (`<Tag>:story:9`). Fr-Reel → dasselbe Video zusätzlich als Story-Entwurf 30 Min. später.
