@@ -3,6 +3,12 @@
 Merkliste für die nächsten Sessions. Stand: 10.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
+## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – NICHT LIVE
+- Branch `claude/sweet-johnson-d2o34q`, Commit `8ced1bd`: `veranstalter.html` → **`organizadores.html`**; alte Adresse leitet weiter (inkl. `?source=…` und Login-Link). Geändert: WhatsApp-Texte im Admin, Fußzeile, Formular-Hinweis, Login-Mail-Rücksprung, Sitemap, E-Mail-Funktion, Teilen-Vorschau. Supabase-Login braucht keine Änderung (alle gomarcha.com-Adressen erlaubt, geprüft).
+- [ ] Frank: Freigabe für `main` (dann live).
+- [ ] Danach mit Freigabe: `notify-new-event` neu deployen + Cloudflare-Worker `event-share` neu deployen (bis dahin zeigen Mails/Vorschau auf die alte Adresse – funktioniert dank Weiterleitung).
+- Rest von B1 (z. B. `privacy.html`, `data-deletion.html`, App-Link) bleibt zurückgestellt (bei Meta/Google Play eingetragen).
+
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
 
 1. **Queen of Magic per Instagram anschreiben** (@queenofmagictributo, keine WhatsApp-Nummer): Admin → Social → Teil-Pakete → Queen of Magic → Story-Bild speichern + Text „Band (Spanisch) – Tribute-Show“ kopieren und als Instagram-Nachricht senden. Hinweis: sie bekommen Mitautor-Einladungen für die Posts – bitte annehmen.
