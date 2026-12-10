@@ -569,7 +569,7 @@ function pageTop(siteUrl) {
 function pageFooter(siteUrl) {
   const home = escapeHtml(siteUrl);
   return `<footer>
-    <p>Marcha – música en directo y fiestas en la Costa del Sol. <a href="${home}/">Ver todos los eventos</a> · <a href="${home}/veranstalter.html">Para organizadores</a> · <a href="${home}/legal.html">Aviso legal</a> · <a href="${home}/privacy.html">Privacidad</a></p>
+    <p>Marcha – música en directo y fiestas en la Costa del Sol. <a href="${home}/">Ver todos los eventos</a> · <a href="${home}/organizadores.html">Para organizadores</a> · <a href="${home}/legal.html">Aviso legal</a> · <a href="${home}/privacy.html">Privacidad</a></p>
   </footer>`;
 }
 

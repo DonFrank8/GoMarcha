@@ -216,7 +216,7 @@
       const org = document.createElement("p");
       org.className = "submit-ai__org";
       org.id = "submitAiOrg";
-      org.innerHTML = `<strong data-ai-t="org_q"></strong> <span data-ai-t="org"></span> <a href="./veranstalter.html" data-ai-t="org_link"></a>`;
+      org.innerHTML = `<strong data-ai-t="org_q"></strong> <span data-ai-t="org"></span> <a href="./organizadores.html" data-ai-t="org_link"></a>`;
       box.before(org);
       org.querySelectorAll("[data-ai-t]").forEach((n) => { n.textContent = t(n.getAttribute("data-ai-t")); });
     });
