@@ -106,6 +106,55 @@ export function mediaKey(row: Record<string, any>): string {
   return `${MEDIA_VERSION}|${row?.event_id ?? ""}@${row?.occurrence_date ?? ""}|${members.join(",")}`;
 }
 
+/** Story-Platz zur Bilderstrecke: slot_key "<Tag>:story:9" (1–3 nutzt der Story-Agent). Ersetzt nur offene Entwürfe. */
+const COLLECTION_STORY_INDEX = 9;
+const COLLECTION_STORY_DELAY_MS = 30 * 60_000;
+async function upsertCollectionStory(
+  rest: (path: string, init?: RequestInit) => Promise<Response>,
+  // deno-lint-ignore no-explicit-any
+  post: Record<string, any>,
+  imageUrl: string,
+): Promise<Record<string, unknown>> {
+  const at = new Date(Date.parse(String(post.scheduled_at)) + COLLECTION_STORY_DELAY_MS);
+  if (!Number.isFinite(at.getTime()) || at.getTime() < Date.now() + 5 * 60_000) return { ok: false, reason: "zu spät" };
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+  const slotKey = `${ymd}:story:${COLLECTION_STORY_INDEX}`;
+  const title = `Story: ${String(post.title || "Planes de finde")}`.slice(0, 200);
+  const fields = {
+    event_id: null,
+    platform: "instagram",
+    platforms: ["instagram"],
+    scheduled_at: at.toISOString(),
+    slot_key: slotKey,
+    title,
+    caption: "",
+    image_url: imageUrl,
+    resolved_image_url: imageUrl,
+    post_stage: "story",
+    occurrence_date: ymd,
+    event_date: ymd,
+    postiz_response: { _marcha_story: { source_image: imageUrl, collection_queue_id: String(post.id) } },
+    updated_at: new Date().toISOString(),
+  };
+  const exRes = await rest(`social_queue?select=id,status,admin_confirmed_at&slot_key=eq.${encodeURIComponent(slotKey)}&status=neq.skipped`);
+  const existing = exRes.ok ? (await exRes.json())?.[0] : null;
+  if (existing) {
+    if (!["pending", "draft"].includes(String(existing.status)) || existing.admin_confirmed_at) {
+      return { ok: false, reason: "schon freigegeben", queue_id: existing.id };
+    }
+    const r = await rest(`social_queue?id=eq.${existing.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(fields) });
+    slog("collection_story", { action: "replace", queue_id: existing.id, slot_key: slotKey, ok: r.ok });
+    return { ok: r.ok, action: "replaced", queue_id: existing.id };
+  }
+  const r = await rest("social_queue", {
+    method: "POST", headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ ...fields, status: "pending", retry_count: 0 }),
+  });
+  const created = r.ok ? (await r.json())?.[0] : null;
+  slog("collection_story", { action: "insert", queue_id: created?.id, slot_key: slotKey, ok: r.ok });
+  return { ok: r.ok, action: "created", queue_id: created?.id ?? null };
+}
+
 // deno-lint-ignore no-explicit-any
 async function handleMediaAction(body: any, base: string, service: string): Promise<Response> {
   const headers = { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" };
@@ -192,7 +241,13 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
     });
     const rows = res.ok ? await res.json() : [];
     slog("media_done", { queue_id: queueId, ok: res.ok, updated: rows.length, images: urls?.length ?? 0, video: Boolean(video) });
-    return json({ ok: res.ok && rows.length === 1, updated: rows.length }, res.ok ? 200 : 502);
+    // Story zur Bilderstrecke (10.12.2026, Freigabe Frank): Entwurf 30 Min. nach dem Post, Freigabe im Admin.
+    let story: Record<string, unknown> | null = null;
+    const storyUrl = body?.story_url ? String(body.story_url) : "";
+    if (res.ok && rows.length === 1 && storyUrl && publicPrefixes.some((p) => storyUrl.startsWith(p))) {
+      story = await upsertCollectionStory(rest, rows[0], storyUrl);
+    }
+    return json({ ok: res.ok && rows.length === 1, updated: rows.length, story }, res.ok ? 200 : 502);
   }
   return json({ error: "unbekannte Aktion" }, 400);
 }
