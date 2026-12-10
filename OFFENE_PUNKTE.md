@@ -10,7 +10,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 3. **Bild Event 136** (Facebook-Screenshot) durch Original-Plakat ersetzen.
 4. Weitere Bands/Lokale anschreiben (Teil-Pakete + „✉️ Einladung an neue Veranstalter“), Instagram-Namen im Event-Editor nachtragen.
 5. Danach: Wochenend-Sammelpost als Bilderstrecke (Karussell).
-6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). Offen: Plakat sagt „desde las 21H“, im Event steht 21:30 → Frank entscheidet, ob auf 21:00 ändern.
+6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). ✅ Geprüft 10.12.: Event steht bereits auf 21:00 (wie Plakat), nichts mehr zu tun.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
 
@@ -23,7 +23,8 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
   - [ ] **Erster echter Test: Fr 11.12.** – Frank gibt im Admin (Social → „Diese Woche“) das Reel (17:00) **und** die Story „Este finde en la Costa“ (17:30) **vor 17:00** frei. Danach Karte prüfen: „✅ in Postiz eingeplant“ oder Fehlertext → Claude Bescheid geben.
   - Weitere Video-Story-Entwürfe liegen bereit: Do 17.12. 20:30, Fr 18.12. 17:30.
 - ✅ Geklärt 10.12.: täglicher Story-Agent („Hoy en la Costa“) legt seit 20.11. nichts an, weil er **absichtlich abgeschaltet** ist (geplante Aufgabe „Marcha Tages-Story“ am 24.11. deaktiviert: Canva-Guthaben leer + Rat „niedrigste Priorität“). Kein Fehler. Wieder einschalten nur auf Franks Wunsch – dann besser ohne Canva (Bilder wie die Story-Videos über GitHub erzeugen).
-- Fußzeile von Yuri live (10.12., Cache v28). Yuris 3. Änderung (Übergang Kopfbereich/Hintergrund, Commit 71503f2 auf `yuri/design-raster-startseite`) **noch nicht live** – wartet auf Franks Entscheidung.
+- Fußzeile von Yuri live (10.12., Cache v28). ✅ Yuris 3. Änderung (Übergang Kopfbereich/Hintergrund, nur `style.css`) **live seit 10.12. abends** (Freigabe Frank, Cache v29). Rückgängig: Commit `4818806` zurücknehmen. Nicht live: `yuri/hero-varianten` (Test-Werkzeug ?hero=1..4, laut Yuri nicht für live).
+  - [ ] Frank: gomarcha.com am Handy prüfen – keine Kante mehr unter den Filtern, leichte warme Lichtflächen im Hintergrund.
 
 ## 🎄 10.12.2026: Lola's Flyer
 - Nochebuena (Kit 22, Event **379** „Nochebuena en Lola's con DJ Chaves“, 24.12. 13:00, freigegeben): Flyer schwarz-gold mit echtem Sektkübel-Foto (Produktfoto von Lola's – Bildrechte-Risiko trägt der Kunde lt. Frank) + neuem Foto DJ Chaves. Gläser-Foto Unsplash `ilxBTfnmzIg`.
