@@ -1,6 +1,6 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 9.12.2026.
+Merkliste für die nächsten Sessions. Stand: 10.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
@@ -13,6 +13,18 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). Offen: Plakat sagt „desde las 21H“, im Event steht 21:30 → Frank entscheidet, ob auf 21:00 ändern.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
+
+## 🎬 10.12.2026: Stories immer mit in den Admin (Regel Frank)
+**Regel (Frank, 10.12.):** Gibt es eine Bilderstrecke oder ein Video, wird **immer auch eine Story** dazu im Admin angelegt (Social → „Diese Woche“), damit Frank direkt aus dem Admin posten kann (✅ Freigeben → Postiz) oder sie herunterlädt (⬇️).
+- LIVE: Do-Bilderstrecke → automatisch **Story-Video** (Titel, je Event ein Bild, Abschluss, ca. 30 s, ohne Musik), Entwurf 30 Min. nach dem Post (`<Tag>:story:9`). Fr-Reel → dasselbe Video zusätzlich als Story-Entwurf 30 Min. später.
+- Code: `scripts/social-media/render.py` (story_grid, story-video.mp4), `fetch-and-render.py` (story_url), `social-week-planner` media_done → `upsertCollectionStory` (ersetzt nur offene Entwürfe), Admin zeigt Video-Vorschau + Download `.mp4`.
+- 10.12. von Hand: Story-Video „Planes de finde 11–13 dic“ als Entwurf für 20:30 angelegt (queue `11c4c52f…`). [ ] Prüfen, ob Postiz Video-Stories annimmt (Karte „✅ in Postiz eingeplant“?).
+- Bekannt: täglicher Story-Agent („Hoy en la Costa“) hat seit 20.11. keine Story mehr angelegt → [ ] Ursache prüfen.
+- Fußzeile von Yuri live (10.12., Cache v28). Yuris 3. Änderung (Übergang Kopfbereich/Hintergrund, Commit 71503f2 auf `yuri/design-raster-startseite`) **noch nicht live** – wartet auf Franks Entscheidung.
+
+## 🎄 10.12.2026: Lola's Flyer
+- Nochebuena (Kit 22, Event **379** „Nochebuena en Lola's con DJ Chaves“, 24.12. 13:00, freigegeben): Flyer schwarz-gold mit echtem Sektkübel-Foto (Produktfoto von Lola's – Bildrechte-Risiko trägt der Kunde lt. Frank) + neuem Foto DJ Chaves. Gläser-Foto Unsplash `ilxBTfnmzIg`.
+- [ ] Offen: Petra-Passwort (welches Konto?), Event 217 umbenennen/Bild?, DJ Chaves am 24.12. bestätigt?
 
 ## 💶 9.12.2026: Rincón-Zahlung korrigiert + Kunden-Admin überarbeiten
 - ERLEDIGT 9.12. (Freigabe Frank): doppelte Rincón-Zahlung (Januar 4.1.–3.2.2027, 249 €) gelöscht; Dezember-Zahlung auf „Überweisung“ gesetzt. Rincón ist jetzt aktiv bis 3.1.2027.
