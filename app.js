@@ -614,6 +614,10 @@ const I18N = {
     form_label_contact_email: "Kontakt E-Mail",
     form_label_contact_email_remember: "E-Mail auf diesem Gerät merken",
     footer_organizers: "Für Veranstalter",
+    footer_tagline: "Livemusik, DJs und Partys an der Costa del Sol. Alle Termine an einem Ort.",
+    footer_col_discover: "Entdecken",
+    footer_col_legal: "Rechtliches",
+    footer_account: "Veranstalter-Konto",
     footer_privacy: "Datenschutz",
     footer_legal: "Impressum",
     footer_data_deletion: "Datenlöschung",
@@ -935,6 +939,10 @@ const I18N = {
     form_label_contact_email: "Contact email",
     form_label_contact_email_remember: "Remember email on this device",
     footer_organizers: "For organizers",
+    footer_tagline: "Live music, DJs and parties on the Costa del Sol. Every date in one place.",
+    footer_col_discover: "Discover",
+    footer_col_legal: "Legal",
+    footer_account: "Organizer account",
     footer_privacy: "Privacy policy",
     footer_legal: "Legal notice",
     footer_data_deletion: "Data deletion",
@@ -1256,6 +1264,10 @@ const I18N = {
     form_label_contact_email: "Correo de contacto",
     form_label_contact_email_remember: "Recordar el correo en este dispositivo",
     footer_organizers: "Para organizadores",
+    footer_tagline: "Música en directo, DJs y fiestas en la Costa del Sol. Todas las fechas en un solo lugar.",
+    footer_col_discover: "Descubrir",
+    footer_col_legal: "Legal",
+    footer_account: "Cuenta de organizador",
     footer_privacy: "Política de privacidad",
     footer_legal: "Aviso legal",
     footer_data_deletion: "Eliminación de datos",
@@ -8953,6 +8965,22 @@ function bindEvents() {
   updateInstallUiVisibility();
   dom.filtersForm.addEventListener("submit", (event) => event.preventDefault());
   if (dom.heroSearchForm) {
+    // Fußzeile: Schnellwahl nutzt die vorhandenen Knöpfe (Zeit-Chips, Karte, Einreichen).
+    document.querySelector(".site-footer")?.addEventListener("click", (event) => {
+      const action = event.target.closest("[data-footer-action]")?.dataset.footerAction;
+      if (!action) return;
+      if (action === "submit") {
+        (document.querySelector(".hero-submit-top") || dom.openSubmitModalHero)?.click();
+        return;
+      }
+      if (action === "map") {
+        (window.matchMedia("(max-width: 760px)").matches ? document.getElementById("bottomNavMap") : document.getElementById("viewToggleMap"))?.click();
+      } else {
+        const chip = document.querySelector(`#heroTimeRail [data-date-preset="${action}"]`);
+        if (chip && !chip.classList.contains("is-active")) chip.click();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
     // „Suchen“: gefiltert wird schon beim Tippen, der Knopf führt zur Liste.
     dom.heroSearchForm.addEventListener("submit", (event) => {
       event.preventDefault();

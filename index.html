@@ -386,18 +386,52 @@
         </section>
       </div>
     </section>
-
-    <footer class="site-footer" aria-label="Legal">
-      <nav class="site-footer__links">
-        <a href="./veranstalter.html" data-i18n="footer_organizers">Für Veranstalter</a>
-        <a href="./privacy.html" data-i18n="footer_privacy">Datenschutz</a>
-        <a href="./legal.html" data-i18n="footer_legal">Impressum</a>
-        <a href="./data-deletion.html" data-i18n="footer_data_deletion">Datenlöschung</a>
-      </nav>
-      <p class="site-footer__copy">&copy; <span id="footerYear"></span> Marcha</p>
-    </footer>
   </main>
-
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__cta">
+        <div>
+          <p class="site-footer__cta-title" data-i18n="submit_teaser_title">Du veranstaltest Livemusik?</p>
+          <p class="site-footer__cta-text" data-i18n="submit_teaser_text">Locations, Bars und Bands tragen ihre Events selbst ein – kostenlos. Wir prüfen jedes Event vor der Veröffentlichung.</p>
+        </div>
+        <button type="button" class="site-footer__cta-button" data-footer-action="submit" data-i18n="submit_cta">Event eintragen</button>
+      </div>
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a href="./" aria-label="Marcha"><img src="./assets/logo-v5.svg" alt="Marcha" width="148" height="38" loading="lazy"></a>
+          <p data-i18n="footer_tagline">Livemusik, DJs und Partys an der Costa del Sol. Alle Termine an einem Ort.</p>
+          <div class="site-footer__social">
+            <a href="https://www.instagram.com/go.marcha/" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.6"/></svg>
+            </a>
+            <a href="mailto:info@gomarcha.com" aria-label="E-Mail">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>
+            </a>
+          </div>
+        </div>
+        <nav class="site-footer__col" aria-labelledby="footerColDiscover">
+          <p id="footerColDiscover" class="site-footer__head" data-i18n="footer_col_discover">Entdecken</p>
+          <button type="button" data-footer-action="today" data-i18n="filter_time_today">Heute</button>
+          <button type="button" data-footer-action="tomorrow" data-i18n="filter_time_tomorrow">Morgen</button>
+          <button type="button" data-footer-action="this-weekend" data-i18n="filter_time_weekend_short">Wochenende</button>
+          <button type="button" data-footer-action="map" data-i18n="nav_map">Karte</button>
+        </nav>
+        <nav class="site-footer__col" aria-labelledby="footerColOrganizers">
+          <p id="footerColOrganizers" class="site-footer__head" data-i18n="footer_organizers">Für Veranstalter</p>
+          <button type="button" data-footer-action="submit" data-i18n="submit_cta">Event eintragen</button>
+          <a href="./veranstalter.html" data-i18n="footer_account">Veranstalter-Konto</a>
+        </nav>
+        <nav class="site-footer__col" aria-labelledby="footerColLegal">
+          <p id="footerColLegal" class="site-footer__head" data-i18n="footer_col_legal">Rechtliches</p>
+          <a href="./legal.html" data-i18n="footer_legal">Impressum</a>
+          <a href="./privacy.html" data-i18n="footer_privacy">Datenschutz</a>
+          <a href="./data-deletion.html" data-i18n="footer_data_deletion">Datenlöschung</a>
+        </nav>
+      </div>
+      <p class="site-footer__copy">&copy; <span id="footerYear"></span> Marcha · Costa del Sol</p>
+    </div>
+    <div class="site-footer__word" aria-hidden="true"></div>
+  </footer>
   <div id="eventDetailOverlay" class="event-detail-overlay" role="dialog" aria-modal="true" aria-label="Event" hidden></div>
   <nav class="bottom-nav" aria-label="Primary">
     <a id="bottomNavDiscover" class="bottom-nav__item is-active" href="#discoverSection" data-nav-mode="list">

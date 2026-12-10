@@ -52,8 +52,8 @@ p = planWeek([ev("a", "2026-11-24")], "2026-11-23", { tz: TZ, nowMs: now });
 r = reconcile(p.slots, p.slotTimes, [pendingThu], p.occurrences);
 eq("kein Event mehr → empty", kinds(r).find((k) => k.startsWith("thu")), "thu_collection:empty");
 
-// 8) Event nach allen Posts (So 10:30 – vor dem So-Sammelpost um 11:00, angelegt am Sa 13:00) → nur Story
-const satNoon = wallToUtcMs("2026-11-28", "13:00", TZ);
+// 8) Event nach allen Posts (So 10:30 – vor dem So-Sammelpost um 13:00, angelegt am Sa 17:00 nach dem Sa-Highlight 16:00) → nur Story
+const satNoon = wallToUtcMs("2026-11-28", "17:00", TZ);
 p = planWeek([ev("z", "2026-11-29", { event_time: "10:30" })], "2026-11-23", { tz: TZ, nowMs: satNoon });
 r = reconcile(p.slots, p.slotTimes, [], p.occurrences);
 eq("zu spät → Story-Liste", r.uncovered.map((o) => o.ref), ["z"]);

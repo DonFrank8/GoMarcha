@@ -1,6 +1,6 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 25.11.2026.
+Merkliste für die nächsten Sessions. Stand: 9.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
@@ -13,6 +13,28 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 6. **Event 117 Yailo & Chepe (Sa, Rincón de Cuba):** neues Original-Plakat ist seit 3.12. Hauptbild (alte Bilder bleiben als Zusatzbilder). Offen: Plakat sagt „desde las 21H“, im Event steht 21:30 → Frank entscheidet, ob auf 21:00 ändern.
 7. ✅ Bilderstrecke Do 3.12. + Reel Fr 4.12.: laut Frank (5.12.) in Instagram sichtbar, hat geklappt.
 8. Frank: Collab-Einladungen **an** @gomarcha (von Kunden-Posts) sind bis 5.12. noch keine gekommen – kommen erst, wenn Lola's/Rincón in ihren eigenen Posts @gomarcha einladen.
+
+## 💶 9.12.2026: Rincón-Zahlung korrigiert + Kunden-Admin überarbeiten
+- ERLEDIGT 9.12. (Freigabe Frank): doppelte Rincón-Zahlung (Januar 4.1.–3.2.2027, 249 €) gelöscht; Dezember-Zahlung auf „Überweisung“ gesetzt. Rincón ist jetzt aktiv bis 3.1.2027.
+- Hinweis: Löschen geht im Admin schon selbst (Kunden → Karte → aufklappen „💶 Zahlungen“ → ✕), aber Bearbeiten fehlt.
+- ✅ **Kunden-Admin überarbeitet – LIVE 9.12.** (Freigabe Frank nach Test der Vorschau): Zahlung ✏️ bearbeiten; Kunden als zugeklappte Liste (Antippen öffnet Details); Suche + Filter Alle/Aktiv/Inaktiv/Pausiert; „⏳ läuft ab in N Tagen“ (≤ 14 Tage) steht oben; „🔔 N fällig“ an der Karte. Nur `admin-clients.js` + Versionsnummer in `admin.html` (`2026.12.09-kunden-5`), keine Datenbank-Änderung.
+- [ ] Frank: im echten Admin → Kunden kurz prüfen (aufklappen, ✏️ an einer Zahlung, Suche).
+
+## 📈 9.12.2026: Instagram-Analyse (Metricool) + Verbesserungen
+Befund (16.11.–9.12.): 290 Follower, wächst kaum. Normale Posts erreichen 10–25 Personen, Reels 6–11 (ohne Ton, 50–75 % wischen weg). **Ausreißer: Collab-Post Miss Gin mit Lola's (3.12.) = 671 Personen** → Gemeinschaftsposts sind der stärkste Hebel. Nur ~25 % der Follower von der Costa (viele Argentinien/Türkei). Beste Zeit laut Metricool: täglich ~20:00, Sa auch 16:00.
+- **LIVE 9.12.** (Freigabe Frank, `social-week-planner` v8, Code in `main`): Uhrzeiten Di 20:00, Do 20:00, Sa 16:00, So 13:00 (Mo/Mi/Fr unverändert); Instagram-Sammelposts nur noch Top 3 + „+ N planes más“, Do mit „Desliza 👉“. Bilderstrecke/Reel/@-Zeile/Facebook weiter bis 10 Events.
+- [ ] Frank: ab ca. 9:10 Admin → Social → „Diese Woche“ prüfen: Do-Post 20:00, nur 3 Events im Text. (Bereits an Postiz übergebene Posts bleiben wie sie sind.)
+- [ ] Frank: mehr Collab-Posts (Bars/Bands Einladung annehmen lassen), Reels von Hand mit Musik posten, Konten weit weg entfolgen (444 gefolgt vs. 292 Follower).
+- [ ] Frank: Profil umstellen (Name-Feld, Kategorie statt „Veranstaltungsort“, Bio, Link `https://www.gomarcha.com/?source=ig_bio` als ersten Link) – Anleitung im Chat 9.12.
+- [ ] Frank: 4 Story-Highlights anlegen (Hoy, Finde, ¿Qué es?, Locales). Titelbilder im Branch `claude/vigilant-heisenberg-2wnxic` unter `design/ig-highlights/`.
+- [ ] Nächster Schritt mit Claude: Instagram aufräumen (Screenshots „Gefolgt“-Liste + Raster).
+
+## 📸 9.12.2026: Instagram-Skills (ig-*) dauerhaft installiert (Auftrag Frank)
+13 Skills aus `Jakeschincariol/instagram-agent-skill` (vorher geprüft: nur Text-Anleitungen + kleine Python-Textwerkzeuge, kein Internet, keine Zugangsdaten): `/ig-reel`, `/ig-caption`, `/ig-carousel`, `/ig-story`, `/ig-plan`, `/ig-profile`, `/ig-audit`, `/ig-viral`, `/ig-repurpose`, `/ig-comment`, `/ig-reply`, `/ig-dm`, `/ig-human`.
+- Start-Skript der Cloud-Umgebung „GoMarcha“ ergänzt (Freigabe Frank auf der Karte): installiert die Skills bei jeder neuen Sitzung, fest auf den geprüften Stand `d03c56b` (Updates des Autors kommen nicht ungeprüft rein).
+- Stilprofil `.claude/instagram/voice.md` (Spanisch + EN-Zeile, @go.marcha, Regeln aus Leitfaden/Konzept) liegt seit 9.12. auf `main` (Freigabe Frank); das Start-Skript kopiert es bei jeder neuen Sitzung automatisch.
+- [ ] Frank: Stilprofil einmal lesen und ergänzen (Abschnitt „Proof I can use“: echte Zahlen; Abschnitt „My positions“).
+- [ ] Nächste neue Sitzung: prüfen, ob `/ig-reel` usw. ohne Zutun da sind.
 
 ## ✅ 6.12.2026: Yuris Startseiten-Design LIVE (Freigabe Frank 6.12.)
 Branch `yuri/design-raster-startseite` (6 Commits von Yuri, 5.12.) in `main` gemergt, Cache v27: einheitliches Raster, ruhigere Oberfläche, Tagesüberschriften + „Mehr Events anzeigen“ (24 pro Portion), Flyer unbeschnitten, SVG-Icons statt Emojis, Kartenansicht und Einreich-Formular aufgeräumt, Kopfbereich mit Flyern als Hintergrund, Suchknopf, „N Events heute“.
@@ -74,7 +96,9 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
 - **Erledigt:** Lola's Bar als erster Kunde angelegt, Pakete José Molina (4.12.) + Zayas (7.12.) mit Post, Story und Text ES/EN. Lola's bleibt **inaktiv**, bis die erste Zahlung bestätigt ist.
 - [ ] Frank: Admin → Kunden → Lola's → ✏️ Kontakt- und Rechnungsdaten ergänzen, 💶 Zahlung bestätigen, dann 📤 Senden.
 - [ ] Frank: Angebot für Lola's entscheiden (Preis, Absenderdaten) → dann Angebot als PDF (ES) + WhatsApp-Text.
-- [ ] Frank: Schritt 2 Buchhaltung (Ausgaben, Gewinn pro Monat, Export für Gestor) – Plan vorgelegt, wartet auf Freigabe.
+- ✅ **Buchhaltung Teil 2 LIVE (8.12., Freigabe Frank, SQL #39 ausgeführt und geprüft):** Admin → „📒 Buchhaltung“ (`admin-accounting.js`): Ausgaben mit Beleg (Foto/PDF, privater Speicher `marcha-receipts`), monatlich wiederkehrende Kosten, Monatsübersicht Einnahmen/Ausgaben/Gewinn + IVA, Export je Quartal als CSV auf Spanisch für den Gestor (Belege als Links, 7 Tage gültig).
+  - [ ] Frank: Admin → Buchhaltung testen: Ausgabe mit Beleg anlegen, „📎 Beleg“ öffnen, Q4 2026 herunterladen und in Excel öffnen.
+  - [ ] Frank: laufende Kosten eintragen (Postiz, Domain, Claude, OpenAI, Handy-SIM …) mit Belegen.
 - **Stufe A live (4.12., SQL #37 ausgeführt):** Kundenportal mit „Por publicar“ (was laut Posting-Plan ansteht), „📲 Publicar ahora“, „✓ Hecho“, „Publicados“ (zum Wiederholen), „Mi plan“ (Kunde stellt Zeiten selbst ein; Standard Post 3 Tage vorher 12:00, Story Eventtag 13:00). Admin: „🔔 Heute fällig“ mit WhatsApp-Erinnerung, Status je Paket, „➕ Paket ohne Event“ (Restaurants ohne Marcha-Events).
 - [ ] Frank: eigene Marcha-WhatsApp-Nummer (WhatsApp Business App) besorgen.
   - 5.12. Recherche: Samsung A07 hat **keine eSIM**, aber 2 SIM-Plätze (2. Platz teilt sich mit Speicherkarte) → jetzt normale Prepaid-SIM, beim iPhone-Wechsel kostenlos auf eSIM umstellen (Simyo, Digi, Lowi: gratis). Vorschlag: Digi Prepago (5 GB, 3 €/Monat, Laden vor Ort) oder Simyo (15 GB + Flat 5 €/Monat, auch ohne Grundgebühr möglich, online). Keine Reise-eSIMs (Holafly, Airalo …) – die haben keine Telefonnummer. Danach: WhatsApp Business App einrichten, Claude baut Nummer in Admin/Kundenportal ein.
