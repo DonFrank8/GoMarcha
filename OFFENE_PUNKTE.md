@@ -116,9 +116,9 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
   - ✅ **Monatsansicht LIVE 10.12.** (Freigabe Frank): Monat antippen → alle Posten; Ausgaben direkt ✏️/➕ im Monat; ✏️ an Einnahme springt zu Kunden → Zahlung. Nur `admin-accounting.js` + Sprung-Hilfe in `admin-clients.js`.
   - Kosten erfassen (10.12.): ✅ eingetragen (Freigabe Frank): Anthropic API 13.11. und OpenAI API 25.04. (je 12,10 $ ≈ 8,60 € + 1,81 € IVA, Kurs ungefähr 0,86 – an Kontoauszug anpassen).
     - [ ] Frank: Belege hochladen (Anthropic-PDFs im Chat 10.12.; OpenAI aus platform.openai.com → Billing).
-    - ✅ Postiz eingetragen (10.12., Angabe Frank): Mai, Juni, November je 29 $ ≈ 24,94 € (ohne IVA). [ ] Juli offen: Frank sagt bezahlt, Rechnung CK46MFFM-0004 ist aber „storniert am 13.11.“ → Kontoauszug prüfen. Belege = Franks PDFs vom 10.12. (hochladen).
+    - ✅ Postiz eingetragen (10.12., Angabe Frank): Mai, Juni, November je 29 $ ≈ 24,94 € (ohne IVA). Juli nicht bezahlt (Rechnung storniert). Belege = Franks PDFs vom 10.12. (hochladen).
     - Cloudflare ist Gratis-Tarif → Domain liegt vermutlich bei Namecheap.
-    - [ ] Domain gomarcha.com: Frank kommt nicht in Namecheap → in Cloudflare „Domain Registration“ prüfen, sonst Namecheap-Passwort zurücksetzen (evtl. andere E-Mail, z. B. GMX). GitHub verkauft keine Domains.
+    - ✅ Domain eingetragen: Namecheap 11.04.2026, 11,48 $ ≈ 9,87 € (Order 242730760), gültig bis 12.04.2027, Auto-Renew an. [ ] Beleg aus Namecheap → Billing History → Details hochladen.
     - [ ] Claude-Abo: Betrag + seit wann. Privat (nicht eintragen): DIGI (Internet zuhause), Threema, Google One, Grok (Test).
   - [ ] Offen Musik: Videos automatisch mit eingebauter lizenzfreier Musik (Download ohne Musik) – Plan im Chat 10.12., Entscheidung Frank offen (IG ist jetzt Creator-Konto → von Hand fast alle Songs wählbar).
   - [ ] Frank: Admin → Buchhaltung testen: Ausgabe mit Beleg anlegen, „📎 Beleg“ öffnen, Q4 2026 herunterladen und in Excel öffnen.
