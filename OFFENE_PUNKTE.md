@@ -10,6 +10,12 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] Frank: am Handy `gomarcha.com/veranstalter.html` öffnen → Adresszeile zeigt `organizadores.html`.
 - Rest von B1 (z. B. `privacy.html`, `data-deletion.html`, App-Link) bleibt zurückgestellt (bei Meta/Google Play eingetragen).
 
+## 🍏 13.12.2026: Apple App Review – iOS-App braucht Infos (Regel 2.1)
+- Mail App Store Connect 13.12.: keine Ablehnung wegen Fehler, Apple will (1) Bildschirmvideo vom iPhone ab App-Start, (2) Antworten auf 7 Fragen (Zweck, Bedienung, externe Dienste, Regionen, Regulierung, In-App-Käufe). Englischer Antwortentwurf steht im Chat vom 13.12.
+- Apple-Pflicht: wer ein Konto anlegen kann, muss es in der App löschen können → **„Konto löschen“ für Veranstalter** gebaut (Entscheidung Frank: Events bleiben online, ohne organizer_id/contact_email/submitted_by). Branch `claude/sweet-johnson-d2o34q`, Commit `ac71549`: Edge Function `delete-account` (Admin-Konten abgelehnt), Knopf auf `organizadores.html`, Hinweis in `data-deletion.html`.
+- [ ] Freigabe Frank: `delete-account` deployen → Test mit Test-Konto → live schalten.
+- [ ] Frank: App per TestFlight aufs iPhone (Einladung 13.12.), Video aufnehmen (inkl. Veranstalter-Login + Konto löschen mit Test-Mail-Adresse), Antwort in App Store Connect + in „Notizen“ der App-Review-Infos.
+
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
 
 1. **Queen of Magic per Instagram anschreiben** (@queenofmagictributo, keine WhatsApp-Nummer): Admin → Social → Teil-Pakete → Queen of Magic → Story-Bild speichern + Text „Band (Spanisch) – Tribute-Show“ kopieren und als Instagram-Nachricht senden. Hinweis: sie bekommen Mitautor-Einladungen für die Posts – bitte annehmen.
