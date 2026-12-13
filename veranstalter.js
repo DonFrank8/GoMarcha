@@ -90,6 +90,11 @@
       msg_saved_review: "Cambios guardados. Revisamos el evento antes de volver a publicarlo.",
       msg_uploading: "Subiendo foto…",
       logout: "Salir",
+      delete_account: "Eliminar cuenta",
+      delete_confirm: "¿Eliminar tu cuenta de organizador? Se borran tu acceso y tus datos de perfil. Tus eventos siguen publicados en Marcha, sin tus datos de contacto. Esta acción no se puede deshacer.",
+      msg_deleting: "Eliminando cuenta…",
+      msg_deleted: "Tu cuenta se ha eliminado.",
+      msg_delete_failed: "No se ha podido eliminar la cuenta. Inténtalo de nuevo o escríbenos a info@gomarcha.com.",
       back_home: "Volver a Marcha",
       privacy: "Privacidad",
       legal: "Aviso legal",
@@ -168,6 +173,11 @@
       msg_saved_review: "Changes saved. We'll review the event before it goes live again.",
       msg_uploading: "Uploading photo…",
       logout: "Sign out",
+      delete_account: "Delete account",
+      delete_confirm: "Delete your organizer account? Your login and profile data will be erased. Your events stay published on Marcha, without your contact details. This cannot be undone.",
+      msg_deleting: "Deleting account…",
+      msg_deleted: "Your account has been deleted.",
+      msg_delete_failed: "The account could not be deleted. Please try again or email info@gomarcha.com.",
       back_home: "Back to Marcha",
       privacy: "Privacy",
       legal: "Legal notice",
@@ -246,6 +256,11 @@
       msg_saved_review: "Änderungen gespeichert. Wir sehen uns das Event an, bevor es wieder online geht.",
       msg_uploading: "Foto wird hochgeladen …",
       logout: "Abmelden",
+      delete_account: "Konto löschen",
+      delete_confirm: "Dein Veranstalter-Konto löschen? Dein Zugang und deine Profildaten werden gelöscht. Deine Events bleiben auf Marcha online, ohne deine Kontaktdaten. Das kann nicht rückgängig gemacht werden.",
+      msg_deleting: "Konto wird gelöscht …",
+      msg_deleted: "Dein Konto wurde gelöscht.",
+      msg_delete_failed: "Das Konto konnte nicht gelöscht werden. Bitte versuche es noch einmal oder schreib an info@gomarcha.com.",
       back_home: "Zurück zu Marcha",
       privacy: "Datenschutz",
       legal: "Impressum",
@@ -706,6 +721,26 @@
       route();
     };
     $("logoutButton").addEventListener("click", logout);
+    // Konto löschen (13.12.2026, App-Store-Pflicht): Server-Funktion delete-account.
+    $("deleteAccountButton").addEventListener("click", async () => {
+      if (!window.confirm(t("delete_confirm"))) return;
+      const button = $("deleteAccountButton");
+      button.disabled = true;
+      message(t("msg_deleting"));
+      try {
+        const { error } = await client.functions.invoke("delete-account", { method: "POST" });
+        if (error) throw error;
+        await client.auth.signOut().catch(() => {});
+        state.session = null;
+        state.organizer = null;
+        route();
+        message(t("msg_deleted"), "success");
+      } catch (_e) {
+        message(t("msg_delete_failed"), "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
     $("adminLogout").addEventListener("click", logout);
   }
 

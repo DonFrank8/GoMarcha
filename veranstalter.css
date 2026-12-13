@@ -87,6 +87,7 @@ a { color: var(--m-accent); }
 .org-events__title { font-weight: 700; }
 .org-events__meta { color: var(--m-muted); font-size: 0.9rem; }
 
+.org-link--danger { color: var(--m-bad); }
 .org-footer-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .org-footer {
   display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
