@@ -51,6 +51,11 @@
     <section id="viewCheckMail" class="org-card" hidden>
       <h2 data-t="check_title"></h2>
       <p data-t="check_text"></p>
+      <form id="codeForm" class="org-form">
+        <label for="loginCode" data-t="code_label"></label>
+        <input id="loginCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="12" required>
+        <button type="submit" class="org-button" data-t="code_button"></button>
+      </form>
       <button type="button" class="org-link" id="backToLogin" data-t="check_back"></button>
     </section>
 
@@ -94,6 +99,9 @@
           <button type="button" class="org-link" id="cancelProfile" data-t="cancel" hidden></button>
         </div>
       </form>
+      <p class="org-footer-actions">
+        <button type="button" class="org-link org-link--danger" id="deleteAccountButtonProfile" data-t="delete_account"></button>
+      </p>
     </section>
 
     <!-- Event bearbeiten (B2) -->
@@ -191,6 +199,6 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="./veranstalter.js?v=2026.12.13-konto-loeschen"></script>
+  <script src="./veranstalter.js?v=2026.12.13-code-login"></script>
 </body>
 </html>

@@ -28,13 +28,16 @@
       lead: "Locales, bares, beach clubs, bandas y DJs: publicad vuestros eventos en Marcha. La cuenta es gratuita.",
       loading: "Cargando…",
       login_title: "Entrar",
-      login_text: "Escribe tu e-mail y te enviamos un enlace para entrar. No necesitas contraseña.",
+      login_text: "Escribe tu e-mail y te enviamos un código para entrar. No necesitas contraseña.",
       email: "E-mail",
-      login_button: "Enviar enlace",
+      login_button: "Enviar código",
       login_privacy: "Usamos tu e-mail solo para tu cuenta de organizador y para avisarte sobre tus eventos.",
       check_title: "Revisa tu correo",
-      check_text: "Te hemos enviado un enlace. Ábrelo en este mismo dispositivo para entrar. Si no llega en unos minutos, mira en la carpeta de spam.",
+      check_text: "Te hemos enviado un código. Escríbelo aquí para entrar (o abre el enlace del correo en este dispositivo). Si no llega en unos minutos, mira en la carpeta de spam.",
       check_back: "Usar otro e-mail",
+      code_label: "Código del correo",
+      code_button: "Entrar",
+      msg_code_invalid: "El código no es válido o ha caducado. Revisa el correo más reciente o pide un código nuevo.",
       profile_title_new: "Tus datos",
       profile_title_edit: "Editar datos",
       profile_text: "Los necesitamos una sola vez. Revisamos cada cuenta a mano; después, tus eventos se publican directamente.",
@@ -111,13 +114,16 @@
       lead: "Venues, bars, beach clubs, bands and DJs: publish your events on Marcha. The account is free.",
       loading: "Loading…",
       login_title: "Sign in",
-      login_text: "Enter your email and we'll send you a sign-in link. No password needed.",
+      login_text: "Enter your email and we'll send you a sign-in code. No password needed.",
       email: "Email",
-      login_button: "Send link",
+      login_button: "Send code",
       login_privacy: "We only use your email for your organizer account and for messages about your events.",
       check_title: "Check your inbox",
-      check_text: "We've sent you a link. Open it on this device to sign in. If it doesn't arrive within a few minutes, check your spam folder.",
+      check_text: "We've sent you a code. Enter it here to sign in (or open the link in the email on this device). If it doesn't arrive within a few minutes, check your spam folder.",
       check_back: "Use a different email",
+      code_label: "Code from the email",
+      code_button: "Sign in",
+      msg_code_invalid: "The code is invalid or has expired. Check the latest email or request a new code.",
       profile_title_new: "Your details",
       profile_title_edit: "Edit details",
       profile_text: "We only need these once. We review every account by hand; after that, your events go live straight away.",
@@ -194,13 +200,16 @@
       lead: "Locations, Bars, Beachclubs, Bands und DJs: Tragt eure Events bei Marcha ein. Das Konto ist kostenlos.",
       loading: "Wird geladen …",
       login_title: "Anmelden",
-      login_text: "Gib deine E-Mail-Adresse ein, wir schicken dir einen Anmelde-Link. Ein Passwort brauchst du nicht.",
+      login_text: "Gib deine E-Mail-Adresse ein, wir schicken dir einen Anmelde-Code. Ein Passwort brauchst du nicht.",
       email: "E-Mail",
-      login_button: "Link senden",
+      login_button: "Code senden",
       login_privacy: "Wir nutzen deine E-Mail nur für dein Veranstalter-Konto und für Nachrichten zu deinen Events.",
       check_title: "Schau in dein Postfach",
-      check_text: "Wir haben dir einen Link geschickt. Öffne ihn auf diesem Gerät, um dich anzumelden. Kommt nach ein paar Minuten nichts an, sieh im Spam-Ordner nach.",
+      check_text: "Wir haben dir einen Code geschickt. Gib ihn hier ein, um dich anzumelden (oder öffne den Link aus der Mail auf diesem Gerät). Kommt nach ein paar Minuten nichts an, sieh im Spam-Ordner nach.",
       check_back: "Andere E-Mail verwenden",
+      code_label: "Code aus der E-Mail",
+      code_button: "Anmelden",
+      msg_code_invalid: "Der Code ist ungültig oder abgelaufen. Nimm die neueste Mail oder fordere einen neuen Code an.",
       profile_title_new: "Deine Angaben",
       profile_title_edit: "Angaben bearbeiten",
       profile_text: "Wir brauchen sie nur einmal. Wir prüfen jedes Konto von Hand – danach gehen deine Events direkt online.",
@@ -676,11 +685,40 @@
         options: { emailRedirectTo: `${window.location.origin}/organizadores.html` }
       });
       if (error) throw error;
+      state.loginEmail = email;
+      $("loginCode").value = "";
       show("viewCheckMail");
+      $("loginCode").focus();
     } catch (error) {
       console.error("Login-Link fehlgeschlagen:", error);
       const rateLimited = error?.status === 429 || /rate|seconds/i.test(String(error?.message || ""));
       message(t(rateLimited ? "msg_rate" : "msg_error"), "error");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // Anmeldung per Code (13.12.2026): bleibt in der iOS-App, statt den Link im Browser zu öffnen.
+  async function verifyLoginCode(event) {
+    event.preventDefault();
+    const token = $("loginCode").value.replace(/\D/g, "");
+    const email = state.loginEmail || $("loginEmail").value.trim().toLowerCase();
+    if (!token || !email) return;
+    const button = event.submitter || $("codeForm").querySelector("button[type=submit]");
+    button.disabled = true;
+    message("");
+    try {
+      const { data, error } = await client.auth.verifyOtp({ email, token, type: "email" });
+      if (error) throw error;
+      // onAuthStateChange übernimmt sonst; zur Sicherheit direkt weiter.
+      if (data?.session && data.session.user?.id !== state.session?.user?.id) {
+        state.session = data.session;
+        state.organizer = null;
+        await route();
+      }
+    } catch (error) {
+      console.error("Code-Anmeldung fehlgeschlagen:", error);
+      message(t("msg_code_invalid"), "error");
     } finally {
       button.disabled = false;
     }
@@ -703,6 +741,7 @@
       btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
     });
     $("loginForm").addEventListener("submit", sendLoginLink);
+    $("codeForm").addEventListener("submit", verifyLoginCode);
     $("backToLogin").addEventListener("click", () => { message(""); show("viewLogin"); });
     $("profileForm").addEventListener("submit", saveProfile);
     $("cancelProfile").addEventListener("click", () => { message(""); show("viewDashboard"); });
@@ -722,9 +761,9 @@
     };
     $("logoutButton").addEventListener("click", logout);
     // Konto löschen (13.12.2026, App-Store-Pflicht): Server-Funktion delete-account.
-    $("deleteAccountButton").addEventListener("click", async () => {
+    const deleteAccount = async (clickEvent) => {
       if (!window.confirm(t("delete_confirm"))) return;
-      const button = $("deleteAccountButton");
+      const button = clickEvent.currentTarget;
       button.disabled = true;
       message(t("msg_deleting"));
       try {
@@ -740,7 +779,9 @@
       } finally {
         button.disabled = false;
       }
-    });
+    };
+    $("deleteAccountButton").addEventListener("click", deleteAccount);
+    $("deleteAccountButtonProfile").addEventListener("click", deleteAccount);
     $("adminLogout").addEventListener("click", logout);
   }
 
