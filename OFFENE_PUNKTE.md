@@ -13,7 +13,8 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 ## 🍏 13.12.2026: Apple App Review – iOS-App braucht Infos (Regel 2.1)
 - Mail App Store Connect 13.12.: keine Ablehnung wegen Fehler, Apple will (1) Bildschirmvideo vom iPhone ab App-Start, (2) Antworten auf 7 Fragen (Zweck, Bedienung, externe Dienste, Regionen, Regulierung, In-App-Käufe). Englischer Antwortentwurf steht im Chat vom 13.12.
 - Apple-Pflicht: wer ein Konto anlegen kann, muss es in der App löschen können → **„Konto löschen“ für Veranstalter** gebaut (Entscheidung Frank: Events bleiben online, ohne organizer_id/contact_email/submitted_by). Branch `claude/sweet-johnson-d2o34q`, Commit `ac71549`: Edge Function `delete-account` (Admin-Konten abgelehnt), Knopf auf `organizadores.html`, Hinweis in `data-deletion.html`.
-- [ ] Freigabe Frank: `delete-account` deployen → Test mit Test-Konto → live schalten.
+- ✅ 13.12. (Freigabe Frank): `delete-account` Version 1 deployt, getestet (Test-Konto derhilgersfrank+marchatest@gmail.com angelegt, Profil angelegt, gelöscht → Login + Profil weg, 2 echte Konten unberührt), live auf `organizadores.html`. Nicht mit echtem Event getestet (Events-Teil lief mit 0 Events).
+- Video 13.12. von Frank geprüft: Ablauf gut, aber neu aufnehmen – Konto anlegen/löschen fehlt, SMS-Code + Kontakte/Gruppennamen im Teilen-Menü sichtbar („Nicht stören“ an, nur Marchas eigenes Teilen-Menü), Original statt WhatsApp-Version hochladen.
 - [ ] Frank: App per TestFlight aufs iPhone (Einladung 13.12.), Video aufnehmen (inkl. Veranstalter-Login + Konto löschen mit Test-Mail-Adresse), Antwort in App Store Connect + in „Notizen“ der App-Review-Infos.
 
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
