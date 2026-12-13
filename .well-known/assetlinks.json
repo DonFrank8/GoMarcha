@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.gomarcha.app",
-    "sha256_cert_fingerprints": ["93:74:5E:67:B6:27:42:2E:16:82:57:E9:B9:45:1F:B1:D8:12:72:21:C1:79:6D:A0:8A:7B:B0:E1:A1:A7:C5:CD"]
+    "sha256_cert_fingerprints": [
+      "93:74:5E:67:B6:27:42:2E:16:82:57:E9:B9:45:1F:B1:D8:12:72:21:C1:79:6D:A0:8A:7B:B0:E1:A1:A7:C5:CD",
+      "83:A6:FC:D1:C8:41:92:B7:98:AB:9D:6E:E7:1E:54:A3:C6:1F:C9:B4:2D:9E:B6:F6:87:AB:97:3E:94:7C:88:8C"
+    ]
   }
 }]
