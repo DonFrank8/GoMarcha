@@ -1410,6 +1410,97 @@ async function processStoryRow(
   return { queue_id: row.id, ok: true, story: true, postiz_post_ids: ids, post_type: postType };
 }
 
+/**
+ * Eigener Post (14.12.2026, Freigabe Frank): im Admin von Hand angelegt (slot_key "manual:…"),
+ * ohne Event. Text + eigene Medien (Bild, Bilderstrecke oder Video) aus media_urls. Stories laufen
+ * weiter über processStoryRow. Freigegeben im Admin → fest eingeplant, sonst Entwurf.
+ */
+function isManualRow(row: QueueRow): boolean {
+  return String((row as { slot_key?: string | null }).slot_key || "").startsWith("manual:");
+}
+
+async function processManualRow(
+  supabase: SupabaseClient,
+  row: QueueRow,
+  cfg: { postizBase: string; postizKey: string; intIg: string; intFb: string; requireApproval: boolean }
+): Promise<Record<string, unknown>> {
+  const now = () => new Date().toISOString();
+  const fail = async (reason: string, retry = true) => {
+    await supabase
+      .from("social_queue")
+      .update({
+        status: retry ? "failed" : "skipped",
+        last_error: reason.slice(0, 400),
+        retry_count: retry ? (row.retry_count || 0) + 1 : row.retry_count,
+        updated_at: now()
+      })
+      .eq("id", row.id);
+    slog("manual_failed", { queue_id: row.id, reason, retry });
+    return { queue_id: row.id, ok: false, manual: true, reason };
+  };
+  const scheduledMs = Date.parse(row.scheduled_at);
+  if (!Number.isFinite(scheduledMs) || scheduledMs <= Date.now() + 60_000) return fail("manual:time_passed", false);
+  const caption = [String(row.caption || "").trim(), String(row.hashtags || "").trim()].filter(Boolean).join("\n\n");
+  if (caption.replace(/\s+/g, " ").trim().length < 10) {
+    return fail("caption_empty: Kein Text – nicht an Postiz geschickt. Bitte Text im Admin ergänzen.");
+  }
+  const sources = (Array.isArray(row.media_urls) && row.media_urls.length ? row.media_urls : [row.video_url || row.image_url])
+    .map((u) => String(u || "").trim())
+    .filter((u) => /^https:\/\//i.test(u))
+    .slice(0, 10);
+  if (!sources.length) return fail("manual:media_missing", false);
+  if (String(row.post_stage || "") === "reel" && !isVideoUrl(sources[0])) return fail("manual:reel_needs_video", false);
+  const targets = integrationTargetsForRow(row, cfg.intIg, cfg.intFb);
+  if (!targets.length) return fail("manual:missing_integration");
+  const media: PostizMedia[] = [];
+  for (const src of sources) {
+    const up = await ensurePostizHostedMedia({ apiBase: cfg.postizBase, apiKey: cfg.postizKey, queueId: row.id, sourceUrl: src });
+    if (!up.ok) return fail(`manual:upload:${up.error}`);
+    media.push(up.media);
+  }
+  const postType: PostizRootType = cfg.requireApproval && row.admin_confirmed_at ? "schedule" : "draft";
+  const common = {
+    base: cfg.postizBase,
+    apiKey: cfg.postizKey,
+    scheduledIso: row.scheduled_at,
+    postType,
+    caption,
+    image: media[0],
+    images: media,
+    queueId: row.id
+  };
+  const res = targets.length === 1
+    ? await createPostizPost({ ...common, integrationId: targets[0].integrationId, platform: targets[0].platform })
+    : await createPostizPostMulti({ ...common, targets });
+  const ids = res.ok ? extractPostIdsFromCreateResponse(res.body) : [];
+  if (!res.ok || !ids.length) {
+    const errText = typeof res.body === "string" ? res.body : JSON.stringify(res.body);
+    return fail(`manual:postiz_${res.status}:${String(errText).slice(0, 300)}`);
+  }
+  const prev = row.postiz_response && typeof row.postiz_response === "object" ? row.postiz_response : {};
+  await supabase
+    .from("social_queue")
+    .update({
+      status: "sent_to_postiz",
+      resolved_image_url: media[0].path,
+      postiz_post_id: ids[0],
+      postiz_synced_at: now(),
+      postiz_response: {
+        ...prev,
+        _marcha_postiz_post_ids: ids,
+        _marcha_platforms: targets.map((t) => t.platform),
+        _marcha_postiz_mode: postType,
+        _marcha_handoff_message: postType === "schedule" ? "Eigener Post im Admin freigegeben – in Postiz fest eingeplant." : "Eigener Post als Entwurf an Postiz."
+      },
+      last_error: null,
+      posted_at: now(),
+      updated_at: now()
+    })
+    .eq("id", row.id);
+  slog("manual_ok", { queue_id: row.id, postiz_post_ids: ids, post_type: postType, media: media.length });
+  return { queue_id: row.id, ok: true, manual: true, postiz_post_ids: ids, post_type: postType };
+}
+
 async function claimRow(supabase: SupabaseClient, rowId: string): Promise<QueueRow | null> {
   const now = new Date().toISOString();
   const { data, error } = await supabase
@@ -1934,7 +2025,7 @@ Deno.serve(async (req) => {
       continue;
     }
     // Reel (2.12.2026): ohne passendes Video nicht anfassen – das Video erzeugt scripts/social-media.
-    if (String(row.post_stage || "").trim() === "reel" && !(row.video_url && mediaMatches(row))) {
+    if (String(row.post_stage || "").trim() === "reel" && !isManualRow(row) && !(row.video_url && mediaMatches(row))) {
       results.push({ queue_id: row.id, skipped: true, reason: "reel_video_missing" });
       continue;
     }
@@ -1945,6 +2036,10 @@ Deno.serve(async (req) => {
     }
     if (String(claimed.post_stage || "").trim() === "story") {
       results.push(await processStoryRow(supabase, claimed, { postizBase, postizKey, igIntegrationId: intIg, requireApproval }));
+      continue;
+    }
+    if (isManualRow(claimed)) {
+      results.push(await processManualRow(supabase, claimed, { postizBase, postizKey, intIg, intFb, requireApproval }));
       continue;
     }
     // Collection-post detection — used for logging and image fallback warning below.

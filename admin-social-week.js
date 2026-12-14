@@ -9,6 +9,8 @@
  *   🔄 Neu berechnen → Wochenplaner neu rechnen lassen (bzw. Postiz-Entwurf erneuern)
  *   ↩︎ Zurückziehen  → aus Postiz löschen, Eintrag „skipped“
  *   🛑 Not-Aus       → social_planner_settings.paused (Planer + Versender stoppen)
+ *   ➕ Eigener Post  → eigenes Bild/Bilder/Video hochladen (Bucket social-media/manual/, nur Admins, SQL #41)
+ *                      und als Post, Reel oder Story einplanen (slot_key „manual:…“, 14.12.2026)
  * ⚠️ Hinweis an freigegebenen Posts, wenn seitdem neue Events dazugekommen sind (Button „Neu anlegen“).
  * Darunter: Events, die diese/nächste Woche in keinem Post stehen (nur Story/Website).
  * Rechte: nur angemeldete Admins (RLS + Admin-Prüfung in den Edge Functions). Kein Secret im Browser.
@@ -78,6 +80,16 @@
       .sw-missing { margin:6px 0; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,191,103,.6); background:rgba(255,191,103,.12); font-size:.88rem; }
       .sw-missing p { margin:0 0 6px; }
       .sw-uncovered { margin-top:12px; font-size:.9rem; }
+      .sw-new { margin:10px 0; padding:12px; border-radius:14px; border:1px solid rgba(148,163,184,.35); background:rgba(15,23,42,.55); display:grid; gap:8px; }
+      .sw-new label { display:grid; gap:4px; font-size:.88rem; font-weight:700; }
+      .sw-new input, .sw-new select, .sw-new textarea { font:inherit; font-size:15px; border-radius:10px; padding:8px; box-sizing:border-box; width:100%; }
+      .sw-new textarea { min-height:140px; }
+      .sw-new__row { display:flex; flex-wrap:wrap; gap:10px; }
+      .sw-new__row > label { flex:1 1 140px; }
+      .sw-new__checks { display:flex; gap:14px; font-weight:700; font-size:.9rem; }
+      .sw-new__checks label { display:flex; gap:6px; align-items:center; }
+      .sw-new__checks input { width:auto; }
+      .sw-new__hint { font-size:.82rem; opacity:.8; margin:0; }
       .sw-media { display:flex; gap:4px; overflow-x:auto; margin:4px 0 6px; }
       .sw-media img { width:48px; height:60px; object-fit:cover; border-radius:6px; flex:0 0 auto; }
       .sw-media-note { font-size:.85rem; margin:0 0 6px; opacity:.9; }
@@ -99,13 +111,18 @@
           <h2 class="admin-view__h">📅 Diese Woche</h2>
           <p class="card__intro">Alle Posts und Stories dieser und nächster Woche. Nur was du hier freigibst, geht raus – Postiz musst du nicht mehr öffnen.</p>
         </div>
-        <label class="sw-kill" id="adminSocialWeekKillLabel"><input type="checkbox" id="adminSocialWeekKill"> 🛑 Not-Aus</label>
+        <div class="sw-actions">
+          <button type="button" class="btn-pill btn-pill--hero" id="adminSocialWeekNew">➕ Eigener Post</button>
+          <label class="sw-kill" id="adminSocialWeekKillLabel"><input type="checkbox" id="adminSocialWeekKill"> 🛑 Not-Aus</label>
+        </div>
       </div>
+      <div id="adminSocialWeekNewBox"></div>
       <p id="adminSocialWeekFeedback" class="feedback" role="status" hidden></p>
       <div id="adminSocialWeekList"><p class="card__intro">Lade …</p></div>
       <div id="adminSocialWeekUncovered" class="sw-uncovered"></div>`;
     view.prepend(box);
     $("adminSocialWeekKill").addEventListener("change", (e) => setKill(e.target.checked));
+    $("adminSocialWeekNew").addEventListener("click", () => toggleNewForm());
     return box;
   }
 
@@ -157,13 +174,13 @@
   function statusOf(row) {
     const s = String(row.status || "");
     const mode = row.postiz_response?._marcha_postiz_mode;
-    if ((s === "pending" || s === "draft") && row.post_stage === "reel" && !(row.video_url && mediaOk(row))) {
+    if ((s === "pending" || s === "draft") && row.post_stage === "reel" && !isManual(row) && !(row.video_url && mediaOk(row))) {
       return { text: "🎬 Video wird erstellt (stündlich) – danach freigeben", cls: "wait", canEdit: true };
     }
     if (s === "pending" || s === "draft") return { text: "⏳ wartet auf deine Freigabe", cls: "wait", canApprove: true, canEdit: true };
     if (s === "ready_for_postiz" || s === "processing") return { text: "🚀 freigegeben – wird eingeplant", cls: "ok" };
     if (s === "sent_to_postiz" && mode === "schedule") return { text: "✅ freigegeben – in Postiz eingeplant", cls: "ok" };
-    if (s === "sent_to_postiz") return { text: "📝 noch Entwurf in Postiz – hier freigeben", cls: "wait", canApprove: Boolean(row.slot_key) && !String(row.slot_key).includes(":story") };
+    if (s === "sent_to_postiz") return { text: "📝 noch Entwurf in Postiz – hier freigeben", cls: "wait", canApprove: Boolean(row.slot_key) && !String(row.slot_key).includes(":story") && !isManual(row) };
     if (s === "posted") return { text: "✔️ veröffentlicht", cls: "ok" };
     if (s === "failed") return { text: `⚠️ Fehler: ${String(row.last_error || "").slice(0, 80)}`, cls: "err", canApprove: Boolean(row.admin_confirmed_at) };
     return { text: s, cls: "" };
@@ -180,6 +197,15 @@
   }
   function wantsMedia(row) {
     return Boolean(row.postiz_response?._marcha_media);
+  }
+
+  // Eigener Post (14.12.2026): im Admin von Hand angelegt, slot_key „manual:<Datum>:<Zufall>“
+  function isManual(row) {
+    return String(row.slot_key || "").startsWith("manual:");
+  }
+  const MANUAL_LABEL = { post: "✍️ Eigener Post", reel: "🎬 Eigenes Reel", story: "✍️ Eigene Story" };
+  function manualKind(row) {
+    return row.post_stage === "story" ? "story" : row.post_stage === "reel" ? "reel" : "post";
   }
 
   function slotKind(row) {
@@ -336,11 +362,11 @@
     const eventNames = [row.event_id ? names[String(row.event_id)] : null, ...memberIds(row).map((id) => names[id])]
       .filter(Boolean);
     const body = el("div", {}, [
-      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${isCollectionStory(row) ? `Story „${String(row.title || "Planes de finde").replace(/^Story:\s*/, "")}“ (zum Post)` : SLOT_LABEL[kind] || row.title || "Post"}` }),
+      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${isManual(row) ? MANUAL_LABEL[manualKind(row)] : isCollectionStory(row) ? `Story „${String(row.title || "Planes de finde").replace(/^Story:\s*/, "")}“ (zum Post)` : SLOT_LABEL[kind] || row.title || "Post"}` }),
       el("span", { class: `sw-status sw-status--${st.cls}`, text: st.text }),
       eventNames.length
         ? el("p", { class: "sw-card__events", text: `${eventNames.length === 1 ? "Event" : `${eventNames.length} Events`}: ${eventNames.join(" · ")}` })
-        : el("p", { class: "sw-card__events", text: isCollectionStory(row) ? "Event-Plakate + gomarcha.com (Story zum Post)" : kind === "story" ? "Story über Marcha (kein Event)" : "" })
+        : el("p", { class: "sw-card__events", text: isManual(row) ? manualMediaLabel(row) : isCollectionStory(row) ? "Event-Plakate + gomarcha.com (Story zum Post)" : kind === "story" ? "Story über Marcha (kein Event)" : "" })
     ]);
     if (wantsMedia(row) && row.status !== "posted") body.append(renderMedia(row));
     if (kind !== "story" && row.caption) {
@@ -364,7 +390,7 @@
       const ext = /\.mp4(\?|$)/i.test(img) ? "mp4" : "jpg";
       actions.append(el("a", { class: "btn-pill btn-pill--soft", href: `${img.split("?")[0]}?download=marcha-story-${String(row.occurrence_date || "").slice(0, 10) || "marcha"}.${ext}`, text: "⬇️ Story herunterladen" }));
     }
-    if (kind !== "story" && ["pending", "draft", "sent_to_postiz"].includes(row.status)) {
+    if (kind !== "story" && !isManual(row) && ["pending", "draft", "sent_to_postiz"].includes(row.status)) {
       btn("🔄 Neu berechnen", "btn-pill--soft", () => recompute(row));
     }
     if (row.status !== "posted") btn("↩︎ Zurückziehen", "btn-pill--soft btn-pill--danger", () => withdraw(row));
@@ -374,6 +400,12 @@
       : /\.mp4(\?|$)/i.test(img) ? el("video", { src: img, muted: "", playsinline: "", preload: "metadata", controls: "" })
       : el("img", { src: img, alt: "", loading: "lazy" });
     return el("div", { class: "sw-card", "data-queue-id": row.id, "data-scheduled-at": row.scheduled_at || "" }, [thumb, body]);
+  }
+
+  function manualMediaLabel(row) {
+    const urls = Array.isArray(row.media_urls) ? row.media_urls : [];
+    if (row.video_url || urls.some((u) => /\.mp4(\?|$)/i.test(String(u)))) return "🎬 Eigenes Video";
+    return urls.length > 1 ? `🖼️ ${urls.length} eigene Bilder (Bilderstrecke)` : "🖼️ Eigenes Bild";
   }
 
   function renderMedia(row) {
@@ -404,6 +436,146 @@
       box.append(el("p", { class: "sw-media-note", text: row.media_error ? `⚠️ Bilderstrecke-Fehler: ${String(row.media_error).slice(0, 120)} – es geht dann ein Einzelbild raus.` : "⏳ Bilderstrecke wird erstellt (stündlich). Gibst du vorher frei, geht ein Einzelbild raus." }));
     }
     return box;
+  }
+
+  // ── Eigener Post (14.12.2026) ─────────────────────────────────────────────────
+  const MAX_VIDEO_MB = 80;
+  const MAX_IMAGE_MB = 10;
+
+  // Datum + Uhrzeit in Madrid → Zeitpunkt (UTC), auch über Sommer-/Winterzeit hinweg
+  function madridToIso(ymd, hm) {
+    const [y, mo, d] = ymd.split("-").map(Number);
+    const [h, mi] = hm.split(":").map(Number);
+    const guess = Date.UTC(y, mo - 1, d, h, mi);
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+        .formatToParts(new Date(guess)).map((p) => [p.type, p.value])
+    );
+    const asMadrid = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+    return new Date(guess - (asMadrid - guess)).toISOString();
+  }
+
+  function toggleNewForm() {
+    const box = $("adminSocialWeekNewBox");
+    if (!box) return;
+    if (box.firstChild) { box.innerHTML = ""; return; }
+    const form = el("div", { class: "sw-new" });
+    form.innerHTML = `
+      <p class="card__intro" style="margin:0">Eigenes Bild oder Video hochladen und einplanen. Es geht erst raus, wenn du danach unten auf „✅ Freigeben“ klickst.</p>
+      <div class="sw-new__row">
+        <label>Art
+          <select id="swNewKind">
+            <option value="reel">🎬 Reel (Video, beste Reichweite)</option>
+            <option value="post">🖼️ Post (Bild, Bilderstrecke oder Video)</option>
+            <option value="story">📱 Story (Instagram, 1 Bild oder Video)</option>
+          </select>
+        </label>
+        <label>Tag<input type="date" id="swNewDate"></label>
+        <label>Uhrzeit (Spanien)<input type="time" id="swNewTime" value="19:00"></label>
+      </div>
+      <div class="sw-new__checks" id="swNewPlatforms">
+        <label><input type="checkbox" id="swNewIg" checked> Instagram</label>
+        <label><input type="checkbox" id="swNewFb" checked> Facebook</label>
+      </div>
+      <label>Datei(en)
+        <input type="file" id="swNewFiles" accept="video/mp4,image/jpeg,image/png" multiple>
+      </label>
+      <p class="sw-new__hint" id="swNewHint"></p>
+      <label id="swNewTextLabel">Text (Spanisch, mit Hashtags)
+        <textarea id="swNewText" placeholder="Texto del post …"></textarea>
+      </label>
+      <div class="sw-actions">
+        <button type="button" class="btn-pill btn-pill--hero" id="swNewSave">💾 Einplanen (wartet auf Freigabe)</button>
+        <button type="button" class="btn-pill btn-pill--soft" id="swNewCancel">Abbrechen</button>
+      </div>`;
+    box.append(form);
+    const tomorrow = new Date(Date.now() + 86400000);
+    $("swNewDate").value = madridYmd(tomorrow);
+    const syncKind = () => {
+      const kind = $("swNewKind").value;
+      const story = kind === "story";
+      $("swNewTextLabel").hidden = story;
+      $("swNewFb").disabled = story;
+      if (story) $("swNewFb").checked = false;
+      $("swNewFiles").multiple = kind === "post";
+      $("swNewFiles").accept = kind === "reel" ? "video/mp4" : "video/mp4,image/jpeg,image/png";
+      $("swNewHint").textContent = kind === "reel"
+        ? `Video als MP4, Hochformat 9:16, bis ${MAX_VIDEO_MB} MB. iPhone-Videos (.mov) bitte vorher als MP4 exportieren.`
+        : kind === "story"
+          ? `Ein Bild (JPG/PNG, bis ${MAX_IMAGE_MB} MB) oder ein Video (MP4, bis ${MAX_VIDEO_MB} MB), Hochformat 9:16. Stories gehen nur auf Instagram.`
+          : `Ein Video (MP4) oder 1–10 Bilder (JPG/PNG, je bis ${MAX_IMAGE_MB} MB) – mehrere Bilder werden eine Bilderstrecke.`;
+    };
+    $("swNewKind").addEventListener("change", syncKind);
+    syncKind();
+    $("swNewCancel").addEventListener("click", () => { box.innerHTML = ""; });
+    const save = $("swNewSave");
+    save.addEventListener("click", () => run(save, async () => {
+      const msg = await saveNewPost();
+      box.innerHTML = "";
+      return msg;
+    }));
+  }
+
+  async function saveNewPost() {
+    const kind = $("swNewKind").value;
+    const ymd = $("swNewDate").value;
+    const hm = $("swNewTime").value;
+    const files = [...($("swNewFiles").files || [])];
+    const caption = kind === "story" ? "" : $("swNewText").value.trim();
+    const platforms = kind === "story" ? ["instagram"] : [$("swNewIg").checked && "instagram", $("swNewFb").checked && "facebook"].filter(Boolean);
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd) || !/^\d{2}:\d{2}$/.test(hm)) throw new Error("Bitte Tag und Uhrzeit angeben.");
+    const scheduledAt = madridToIso(ymd, hm);
+    if (Date.parse(scheduledAt) < Date.now() + 15 * 60 * 1000) throw new Error("Der Zeitpunkt muss mindestens 15 Minuten in der Zukunft liegen.");
+    if (!platforms.length) throw new Error("Bitte mindestens Instagram oder Facebook wählen.");
+    if (!files.length) throw new Error("Bitte eine Datei auswählen.");
+    const isVideo = (f) => f.type === "video/mp4" || /\.mp4$/i.test(f.name);
+    const isImage = (f) => /^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name);
+    for (const f of files) {
+      if (/\.mov$/i.test(f.name) || f.type === "video/quicktime") throw new Error(`„${f.name}“ ist ein .mov-Video. Bitte als MP4 speichern (iPhone: Einstellungen → Kamera → Formate → „Maximale Kompatibilität“).`);
+      if (!isVideo(f) && !isImage(f)) throw new Error(`„${f.name}“: nur MP4-Videos und JPG/PNG-Bilder.`);
+      const maxMb = isVideo(f) ? MAX_VIDEO_MB : MAX_IMAGE_MB;
+      if (f.size > maxMb * 1024 * 1024) throw new Error(`„${f.name}“ ist zu groß (${(f.size / 1048576).toFixed(1)} MB, höchstens ${maxMb} MB).`);
+    }
+    const videos = files.filter(isVideo);
+    if (kind === "reel" && (files.length !== 1 || videos.length !== 1)) throw new Error("Ein Reel braucht genau ein MP4-Video.");
+    if (kind === "story" && files.length !== 1) throw new Error("Eine Story braucht genau eine Datei.");
+    if (videos.length && files.length > 1) throw new Error("Ein Video bitte allein hochladen (nicht zusammen mit Bildern).");
+    if (files.length > 10) throw new Error("Höchstens 10 Bilder.");
+    if (kind !== "story" && caption.length < 10) throw new Error("Bitte einen Text schreiben (mindestens 10 Zeichen).");
+
+    const sb = getClient();
+    const rand = () => Math.random().toString(36).slice(2, 10);
+    const urls = [];
+    for (const [i, f] of files.entries()) {
+      feedback(`Lade hoch … ${i + 1}/${files.length} (${(f.size / 1048576).toFixed(1)} MB)`, "");
+      const ext = isVideo(f) ? "mp4" : /png$/i.test(f.type) || /\.png$/i.test(f.name) ? "png" : "jpg";
+      const path = `manual/${ymd}-${rand()}-${i + 1}.${ext}`;
+      const contentType = ext === "mp4" ? "video/mp4" : ext === "png" ? "image/png" : "image/jpeg";
+      const { error } = await sb.storage.from("social-media").upload(path, f, { contentType, upsert: false });
+      if (error) throw new Error(`Hochladen fehlgeschlagen: ${error.message}`);
+      urls.push(sb.storage.from("social-media").getPublicUrl(path).data.publicUrl);
+    }
+    const video = urls.find((u) => /\.mp4$/i.test(u)) || null;
+    const { data: s } = await sb.auth.getSession();
+    const row = {
+      slot_key: `manual:${ymd}:${rand()}`,
+      status: "pending",
+      post_stage: kind === "post" ? null : kind,
+      platform: platforms[0],
+      platforms,
+      scheduled_at: scheduledAt,
+      title: `${MANUAL_LABEL[kind].replace(/^\S+\s/, "")}${caption ? `: ${caption.split("\n")[0].slice(0, 60)}` : ""}`,
+      caption: caption || null,
+      caption_template_id: "manual",
+      image_url: urls[0],
+      media_urls: urls,
+      video_url: video,
+      postiz_response: { _marcha_manual: { kind, created_at: new Date().toISOString(), created_by: s?.session?.user?.email || "admin" } }
+    };
+    const { error } = await sb.from("social_queue").insert(row);
+    if (error) throw new Error(`Speichern fehlgeschlagen: ${error.message}`);
+    return `Eingeplant für ${dayLabel(scheduledAt)}, ${hm} Uhr. Jetzt unten beim Eintrag auf „✅ Freigeben“ klicken, dann geht er an Postiz.`;
   }
 
   // ── Aktionen ────────────────────────────────────────────────────────────────
