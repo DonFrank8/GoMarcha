@@ -12,3 +12,7 @@ backups/
 .claude-flow/
 .hive-mind/
 .claude/settings.local.json
+
+# Flyer-Vorlagen: Ausgabe (erst nach Freigabe nach assets/flyers/ kopieren)
+scripts/flyers/out/
+__pycache__/

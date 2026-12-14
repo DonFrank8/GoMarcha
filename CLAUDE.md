@@ -57,6 +57,7 @@ Sprachen der Inhalte: Deutsch, Englisch, Spanisch (z. B. `description_de/en/es`)
 - `SUPABASE_BACKUP_RECOVERY.md` — Backup und Wiederherstellung
 - `IMPLEMENTATION_GUIDANCE_STEP10.md` — Frontend-Konventionen (State, Render-Reihenfolge)
 - `MOBILE_WIREFRAME_SPEC.md` — mobiles Layout (Designvorgabe aus dem Redesign)
+- `FLYER_VORLAGEN.md` — Flyer-Werkzeug `scripts/flyers/flyer.py` (Marcha, Rincón, Lola's): Post + Story aus einer Event-Nummer
 
 „VIBEON“ war ein früherer Projektname. Im Code heißen noch die `localStorage`-Schlüssel in `app.js` (`vibeon_*`, `vibeon.*`) so. Nicht umbenennen, sonst verlieren Nutzer Favoriten, Sprache und gespeicherten Standort.
 
