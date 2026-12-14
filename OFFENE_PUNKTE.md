@@ -1,6 +1,6 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 10.12.2026.
+Merkliste für die nächsten Sessions. Stand: 14.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – LIVE
@@ -19,6 +19,13 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] Auf Apples Antwort warten (meist 1–2 Tage) und mit Claude durchgehen. China-Hinweise (Sicherheitsbewertung/AIGC) ignoriert – falls Apple fragt: China unter „Preise und Verfügbarkeit“ abwählen.
 - Video 13.12. von Frank geprüft: Ablauf gut, aber neu aufnehmen – Konto anlegen/löschen fehlt, SMS-Code + Kontakte/Gruppennamen im Teilen-Menü sichtbar („Nicht stören“ an, nur Marchas eigenes Teilen-Menü), Original statt WhatsApp-Version hochladen.
 - [ ] Frank: App per TestFlight aufs iPhone (Einladung 13.12.), Video aufnehmen (inkl. Veranstalter-Login + Konto löschen mit Test-Mail-Adresse), Antwort in App Store Connect + in „Notizen“ der App-Review-Infos.
+
+## 🎬 14.12.2026: Eigene Posts/Videos im Admin + Umzug Metricool → Postiz (Auftrag Frank)
+- Entscheidung Frank: **Posten nur noch über Postiz, Metricool nur zum Auswerten.**
+- Branch `feat/eigener-post-video` (Commit 7ebefa4, NICHT live): Admin „➕ Eigener Post“ (Reel/Post/Story, eigenes Bild/Bilder/MP4-Video bis 80 MB → Bucket `social-media/manual/`), Versender `processManualRow` (eigene Posts ohne Event an Postiz), SQL #41 `supabase-social-eigene-posts.sql` (Upload nur Admins).
+- [ ] Freigabe Frank: SQL #41 ausführen, `social-queue-runner` deployen, Branch auf `main`. Danach testen.
+- [ ] Danach 8 Metricool-Entwürfe als eigene Posts anlegen (16.12. Lola's Cuban Groove, 18.12. Zambomba Fuengirola, 19.12. Rincón Salsa, 23.12. Nochebuena Lola's, 24.12. Feliz Navidad, 25.12. Gospel Marbella, 26.12. Queen of Magic, 27.12. Nochevieja) + Marcha-Video „Semana navideña“ als Reel (Vorschlag 15.12. 19:00). 6 doppelte Metricool-Entwürfe weglassen. Frank löscht danach alle 14 Entwürfe in Metricool.
+- Info: automatische Freitags-Reels haben noch **keine Musik** (`scripts/social-media/music/` leer).
 
 ## 📣 14.12.2026: Reichweite Instagram (Auftrag Frank, A–D) – LIVE (Freigabe Frank 14.12.)
 Branch `claude/sweet-johnson-d2o34q` (Commits 9391fcf, 4501599, 4a77580). Schon vorher vorhanden: @-Zeile für Band+Lokal in jedem Feed-Post/Reel (auch Sammelposts), Collab-Einladung über Postiz (max. 3, an/aus per Secret `MARCHA_IG_COLLABORATORS`), Teil-Paket mit Story-Bild.
