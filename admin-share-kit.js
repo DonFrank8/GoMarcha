@@ -23,7 +23,7 @@
   const DAYS_AHEAD = 8;
   const COLS = "id,name,artist_name,genre,event_date,event_time,location_name,city,image_url,price_text,status," +
     "is_recurring,recurrence_type,recurrence_weekday,recurrence_day_of_month,recurrence_start_date,recurrence_end_date," +
-    "artist_instagram,venue_instagram";
+    "artist_instagram,venue_instagram,contact_email";
 
   const ES_DAY = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   const EN_DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -55,12 +55,12 @@
     }
     const since = new Date(Date.now() - 60 * 86400000).toISOString();
     const { data: clicks, error: clickErr } = await c.from("event_analytics").select("event_id,source")
-      .eq("action", "event_view").in("source", ["wa_band", "wa_venue"]).gte("created_at", since).limit(5000);
+      .eq("action", "event_view").in("source", ["wa_band", "wa_venue", "ig_band", "ig_venue"]).gte("created_at", since).limit(5000);
     if (clickErr) console.warn("[Teil-Pakete] Klicks nicht lesbar", clickErr.message);
     for (const r of clicks || []) {
       const id = String(r.event_id || "").split("::")[0];
       const cur = clickMap.get(id) || { band: 0, venue: 0 };
-      if (r.source === "wa_band") cur.band += 1; else cur.venue += 1;
+      if (String(r.source).endsWith("_band")) cur.band += 1; else cur.venue += 1;
       clickMap.set(id, cur);
     }
   }
@@ -206,6 +206,25 @@
         key: "venue_es", label: "Lokal (Spanisch)",
         text: `¡Hola! Soy Frank, de Marcha (gomarcha.com) 🎶 El concierto de ${name} ${whenEs(ymd)} en ${venue} ya está en nuestra agenda:\n${eventLink(ev, "wa_venue")}\n\nOs he preparado una imagen para vuestra story. Si la compartís y nos etiquetáis ${IG}, llega a más gente.${collabVenue}\n\nVuestra agenda la podéis subir gratis aquí: ${orgLink("wa_venue")}`
       }
+    ];
+  }
+
+  /** Instagram-Direktnachrichten nach Franks Drive-Vorlagen („Vorlage – Nachricht an Bands/Lokale“, 14.12.2026). */
+  function dmTexts(o) {
+    const { ev, ymd } = o;
+    const venue = String(ev.location_name || "").trim() || "vuestro local";
+    const band = who(ev);
+    const t0 = todayYmd();
+    const dayEs = ymd === t0 ? "hoy" : ymd === addDays(t0, 1) ? "mañana" : `el ${whenEs(ymd).replace(/^del /, "")}`;
+    return [
+      { key: "band_dm_es", lang: "es", label: "Instagram-DM Band (Spanisch)",
+        text: `¡Hola! 👋 Soy Frank, de Marcha (${IG}), la agenda gratuita de música en directo de la Costa del Sol.\n\nHemos publicado vuestro concierto ${whenEs(ymd)} en ${venue} 🎶 → ${eventLink(ev, "ig_band")}\n\nSi lo compartís en vuestras stories, os llega a más gente a los dos. Os dejo una imagen lista para subir (formato story) 👇\n\nY si os apetece, os mando una invitación de colaboración para que el post salga también en vuestro perfil, sin hacer nada más.\n\n¡Gracias y mucha suerte en el bolo! 🎸` },
+      { key: "band_dm_en", lang: "en", label: "Instagram-DM Band (Englisch)",
+        text: `Hi! 👋 I'm Frank from Marcha (${IG}), the free live music guide for the Costa del Sol.\n\nWe've just posted your gig ${whenEn(ymd)} at ${venue} 🎶 → ${eventLink(ev, "ig_band")}\n\nIf you share it in your stories, it reaches more people for both of us. Here's a story-ready image you can post straight away 👇\n\nAnd if you like, I can send you a collab invite so the post also shows on your profile, no extra work for you.\n\nThanks and have a great gig! 🎸` },
+      { key: "venue_dm_es", lang: "es", label: "Instagram-DM Lokal (Spanisch) – letzten Absatz bei Kunden löschen",
+        text: `¡Hola! 👋 Soy Frank, de Marcha (${IG}), la agenda gratuita de música en directo de la Costa del Sol.\n\nEsta semana hemos publicado el concierto de ${band} en vuestro local, ${dayEs} 🎶 → ${eventLink(ev, "ig_venue")}\n\nSi lo compartís en vuestras stories, más gente se entera y viene a veros. Aquí tenéis una imagen lista para subir 👇\n\nSi queréis, cada semana os publicamos vuestros conciertos en Marcha y os mandamos las imágenes, sin trabajo para vosotros. ¿Os lo cuento?\n\n¡Gracias! 🍻` },
+      { key: "venue_dm_en", lang: "en", label: "Instagram-DM Lokal (Englisch) – letzten Absatz bei Kunden löschen",
+        text: `Hi! 👋 I'm Frank from Marcha (${IG}), the free live music guide for the Costa del Sol.\n\nThis week we've posted ${band}'s gig at your place ${whenEn(ymd)} 🎶 → ${eventLink(ev, "ig_venue")}\n\nIf you share it in your stories, more people will hear about it and come along. Here's a story-ready image you can post straight away 👇\n\nIf you like, we can post your gigs on Marcha every week and send you the images, no work on your side. Shall I tell you more?\n\nThanks! 🍻` }
     ];
   }
 
@@ -417,7 +436,8 @@
     ctx.font = `700 56px ${head}`;
     ctx.fillStyle = ORANGE;
     y += 78;
-    ctx.fillText(`${genreWord(ev)} en directo${isFree(ev) ? " · gratis" : ""}`, x, y);
+    const priceTxt = isFree(ev) ? " · gratis" : (String(ev.price_text || "").trim() && String(ev.price_text).trim().length <= 14 ? ` · ${String(ev.price_text).trim()}` : "");
+    ctx.fillText(`${genreWord(ev)} en directo${priceTxt}`, x, y);
     ctx.font = `600 50px ${head}`;
     ctx.fillStyle = "#fff";
     y += 80;
@@ -427,8 +447,13 @@
     ctx.fillStyle = "rgba(255,255,255,0.88)";
     y += 64;
     for (const l of wrap(ctx, `📍 ${placeText(ev)}`, maxW).slice(0, 2)) { ctx.fillText(l, x, y); y += 56; }
+    // 14.12.2026 (Auftrag Frank): Absender-Zeile „Encuéntranos en Marcha“
+    ctx.font = `500 36px ${head}`;
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    y += 30;
+    ctx.fillText("Encuéntranos en Marcha", x, y);
     ctx.font = `700 42px ${head}`;
-    y += 34;
+    y += 56;
     ctx.fillStyle = "#fff";
     ctx.fillText("gomarcha.com", x, y);
     const w1 = ctx.measureText("gomarcha.com").width;
@@ -520,7 +545,7 @@
           tags.push(sv ? `✅ Lokal gesendet ${deDate(sv)}` : "⬜ Lokal offen");
         }
         const cl = clickMap.get(String(ev.id));
-        if (cl && cl.band + cl.venue > 0) tags.push(`👆 ${cl.band + cl.venue} Klick${cl.band + cl.venue === 1 ? "" : "s"} aus WhatsApp`);
+        if (cl && cl.band + cl.venue > 0) tags.push(`👆 ${cl.band + cl.venue} Klick${cl.band + cl.venue === 1 ? "" : "s"} aus Nachrichten`);
         const b = el("button", { type: "button", class: "btn-pill btn-pill--hero", text: "📤 Teil-Paket" });
         b.addEventListener("click", () => void openKit(o));
         list.append(el("div", { class: "sk-row" }, [
@@ -576,6 +601,15 @@
     ta.addEventListener("input", updateWa);
     updateWa();
     const actions = [cp, wa];
+    // 14.12.2026: „Per E-Mail schicken“ – nur wenn beim Event eine Kontakt-E-Mail steht; öffnet dein Mailprogramm.
+    let mail = null;
+    if (opts.email) {
+      mail = el("a", { class: "btn-pill btn-pill--soft", text: "✉️ Per E-Mail" });
+      const updateMail = () => mail.setAttribute("href", `mailto:${String(opts.email).replace(/[^A-Za-z0-9._%+\-@]/g, "")}?subject=${encodeURIComponent(opts.subject || "Marcha")}&body=${encodeURIComponent(ta.value)}`);
+      ta.addEventListener("input", updateMail);
+      updateMail();
+      actions.push(mail);
+    }
     const kit = opts.kit;
     if (kit && sentAvailable) {
       const isSent = () => sentMap.has(`${occKey(kit.o)}|${kit.target}`);
@@ -593,9 +627,12 @@
       });
       // WhatsApp-Knopf geöffnet → automatisch als gesendet merken
       wa.addEventListener("click", () => { if (!isSent()) void setSent(kit.o, kit.target, true).then(paint); });
+      if (mail) mail.addEventListener("click", () => { if (!isSent()) void setSent(kit.o, kit.target, true).then(paint); });
       actions.push(btn);
     }
-    return el("div", { class: "sk-text" }, [el("strong", { text: label }), ta, el("div", { class: "sk-actions" }, actions)]);
+    const block = el("div", { class: "sk-text" }, [el("strong", { text: label }), ta, el("div", { class: "sk-actions" }, actions)]);
+    if (opts.lang) block.dataset.lang = opts.lang;
+    return block;
   }
 
   async function openKit(o) {
@@ -605,8 +642,31 @@
     const right = el("div");
     modal.append(el("div", { class: "sk-grid" }, [left, right]));
     left.append(el("p", { class: "card__intro", text: "Bild wird gebaut …" }));
-    const all = texts(o);
-    all.forEach((t) => right.append(textBlock(t.label, t.text, { kit: { o, target: String(t.key).startsWith("venue") ? "venue" : "band" } })));
+    // 14.12.2026: Sprache umschaltbar (ES/EN), Instagram-DM-Vorlagen, E-Mail-Knopf bei Kontakt-E-Mail.
+    const langOf = (t) => t.lang || (/_en$/.test(String(t.key)) ? "en" : "es");
+    const all = [...texts(o), ...dmTexts(o)];
+    const email = String(ev.contact_email || "").trim();
+    const subject = `Marcha · ${who(ev)} · ${dayNum(o.ymd)}/${monIdx(o.ymd) + 1}`;
+    const langBar = el("div", { class: "sk-actions", style: "margin:0 0 10px" });
+    const setLang = (lang) => {
+      right.querySelectorAll(".sk-text[data-lang]").forEach((b) => { b.hidden = b.dataset.lang !== lang; });
+      langBar.querySelectorAll("button").forEach((b) => { b.className = `btn-pill ${b.dataset.lang === lang ? "btn-pill--hero" : "btn-pill--soft"}`; });
+    };
+    [["es", "🇪🇸 Español"], ["en", "🇬🇧 English"]].forEach(([l, txt]) => {
+      const b = el("button", { type: "button", class: "btn-pill btn-pill--soft", text: txt });
+      b.dataset.lang = l;
+      b.addEventListener("click", () => setLang(l));
+      langBar.append(b);
+    });
+    right.append(langBar);
+    if (email) right.append(el("p", { class: "card__intro", text: `✉️ Kontakt-E-Mail: ${email} – „Per E-Mail“ öffnet dein Mailprogramm; das Story-Bild vorher speichern und anhängen.` }));
+    all.forEach((t) => right.append(textBlock(t.label, t.text, {
+      kit: { o, target: String(t.key).startsWith("venue") ? "venue" : "band" },
+      lang: langOf(t),
+      email,
+      subject
+    })));
+    setLang("es");
     const handles = [ev.artist_instagram && `Band: @${ev.artist_instagram}`, ev.venue_instagram && `Lokal: @${ev.venue_instagram}`].filter(Boolean);
     right.append(el("p", { class: "card__intro", text: handles.length ? `Instagram: ${handles.join(" · ")} (Nachricht dort möglich, falls keine WhatsApp-Nummer)` : "Kein Instagram-Name hinterlegt – im Event-Editor eintragen." }));
 
