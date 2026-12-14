@@ -2386,6 +2386,25 @@ Deno.serve(async (req) => {
     const caption = appendMentionLine(captionBuilt.caption, mentions.line);
     const igCollaborators = igCollaboratorsEnabled() ? mentions.collaborators : [];
 
+    // Schutz (14.12.2026): Feed-Post oder Reel ohne Text geht nie an Postiz (am 10.12. erschienen
+    // zwei Instagram-Posts ohne Text). Nur die @-Zeile zählt nicht als Text. Stories laufen
+    // getrennt über processStoryRow und dürfen ohne Text sein.
+    const captionCore = captionBuilt.caption.replace(/\s+/g, " ").trim();
+    if (captionCore.length < 10) {
+      await supabase
+        .from("social_queue")
+        .update({
+          status: "failed",
+          last_error: "caption_empty: Kein Text – nicht an Postiz geschickt. Bitte Text im Admin ergänzen.",
+          retry_count: claimed.retry_count + 1,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", claimed.id);
+      slog("caption_empty_blocked", { queue_id: claimed.id, post_stage: claimed.post_stage ?? null, length: captionCore.length });
+      results.push({ queue_id: claimed.id, ok: false, phase: "caption", error: "caption_empty" });
+      continue;
+    }
+
     slog("post_prepare", {
       queue_id: claimed.id,
       event_id: claimed.event_id,
