@@ -20,6 +20,14 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - Video 13.12. von Frank geprüft: Ablauf gut, aber neu aufnehmen – Konto anlegen/löschen fehlt, SMS-Code + Kontakte/Gruppennamen im Teilen-Menü sichtbar („Nicht stören“ an, nur Marchas eigenes Teilen-Menü), Original statt WhatsApp-Version hochladen.
 - [ ] Frank: App per TestFlight aufs iPhone (Einladung 13.12.), Video aufnehmen (inkl. Veranstalter-Login + Konto löschen mit Test-Mail-Adresse), Antwort in App Store Connect + in „Notizen“ der App-Review-Infos.
 
+## 📣 14.12.2026: Reichweite Instagram (Auftrag Frank, A–D) – GEBAUT, NICHT LIVE
+Branch `claude/sweet-johnson-d2o34q` (Commits 9391fcf, 4501599, 4a77580). Schon vorher vorhanden: @-Zeile für Band+Lokal in jedem Feed-Post/Reel (auch Sammelposts), Collab-Einladung über Postiz (max. 3, an/aus per Secret `MARCHA_IG_COLLABORATORS`), Teil-Paket mit Story-Bild.
+- A: Admin → Social → „📸 Instagram-Namen fehlen“ (Bands/Lokale kommender Events, speichert für alle Events des Namens; Vorschlag aus früheren Events) + Event-Editor schlägt bekannten Namen vor / warnt. Versender: Feed-Post/Reel ohne Text → `failed` mit „caption_empty“, geht nicht an Postiz. Stand 14.12.: nur 17 von 95 kommenden Events mit Band-Instagram, Lokal 81/95.
+- B: 10.12. – Marcha hat nur 1 Post an Postiz übergeben (Sammelpost 734 Zeichen, 20:00); Story nie gesendet. Leere Posts 16:34/22:10 kamen nicht direkt von Marcha (vermutlich Postiz-Neuversuch/Duplikat nach IG-„Unknown Error“). [ ] Frank: Bildschirmfoto Postiz-Liste 10.12.
+- C: Teil-Paket: Instagram-DM-Vorlagen aus Drive (Band/Lokal, ES/EN umschaltbar, `?source=ig_band/ig_venue`), „✉️ Per E-Mail“ bei Kontakt-E-Mail (öffnet Mailprogramm), Story-Bild mit Eintritt + „Encuéntranos en Marcha“.
+- D: Seite `gomarcha.com/app` (Warteliste ES/EN/DE), SQL #40 `supabase-app-waitlist.sql` (noch NICHT ausgeführt), Admin-Karte „📱 App-Warteliste“, Absatz in privacy.html.
+- [ ] Freigabe Frank: live schalten + `social-queue-runner` deployen + SQL #40 ausführen.
+
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
 
 1. **Queen of Magic per Instagram anschreiben** (@queenofmagictributo, keine WhatsApp-Nummer): Admin → Social → Teil-Pakete → Queen of Magic → Story-Bild speichern + Text „Band (Spanisch) – Tribute-Show“ kopieren und als Instagram-Nachricht senden. Hinweis: sie bekommen Mitautor-Einladungen für die Posts – bitte annehmen.
