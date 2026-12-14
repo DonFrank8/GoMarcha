@@ -30,7 +30,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] DB-Hinweis: Sequenz `marcha_client_kits_id_seq` hing hinter max(id) – am 15.12. per setval auf 24 gesetzt. Falls Pakete mit fester id angelegt werden, danach wieder setval.
 - [x] Lola's ALOKADOS **Jueves 17.12., 23:30** (Frank 15.12.): Flyer online (`assets/flyers/2026-12-17-lolas-alokados-*.jpg`, Foto aufgehellt), Event 421, Kit-Paket 27 angelegt. Offen: ggf. Social-Post; Instagram der Band unbekannt.
 - [x] Lola's Meraki 18.12. 19:00: Event 422 angelegt (15.12.) und mit Kit-Paket 23 verknüpft (hatte vorher kein Event). `@go.marcha` in Paket 23 und 24 korrigiert (15.12.).
-- [ ] `@gomarcha` statt `@go.marcha` noch in Kit-Paketen 22 (Nochebuena Lola's), 18 (Lola's Gracias), 14–17 (Rincón Menüs/Video); vergangene 19–21 egal. Frank fragen, ob korrigieren.
+- [x] `@gomarcha` → `@go.marcha` auch in Kit-Paketen 14–18 und 22 korrigiert (15.12.). Nur noch in vergangenen Paketen 19–21 (egal).
 - [ ] Gospel Marbella: optional offizielles Plakat (25 DIC 19h) im 4:5-Format statt Chorfoto.
 - [ ] Erster echter Test: Frank lädt das Weihnachtsvideo im Admin als Reel hoch und gibt frei → prüfen, dass es in Postiz eingeplant ist.
 - [ ] Danach 8 Metricool-Entwürfe als eigene Posts anlegen (16.12. Lola's Cuban Groove, 18.12. Zambomba Fuengirola, 19.12. Rincón Salsa, 23.12. Nochebuena Lola's, 24.12. Feliz Navidad, 25.12. Gospel Marbella, 26.12. Queen of Magic, 27.12. Nochevieja) + Marcha-Video „Semana navideña“ als Reel (Vorschlag 15.12. 19:00). 6 doppelte Metricool-Entwürfe weglassen. Frank löscht danach alle 14 Entwürfe in Metricool.
