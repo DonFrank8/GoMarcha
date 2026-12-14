@@ -22,8 +22,9 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🎬 14.12.2026: Eigene Posts/Videos im Admin + Umzug Metricool → Postiz (Auftrag Frank)
 - Entscheidung Frank: **Posten nur noch über Postiz, Metricool nur zum Auswerten.**
-- Branch `feat/eigener-post-video` (Commit 7ebefa4, NICHT live): Admin „➕ Eigener Post“ (Reel/Post/Story, eigenes Bild/Bilder/MP4-Video bis 80 MB → Bucket `social-media/manual/`), Versender `processManualRow` (eigene Posts ohne Event an Postiz), SQL #41 `supabase-social-eigene-posts.sql` (Upload nur Admins).
-- [ ] Freigabe Frank: SQL #41 ausführen, `social-queue-runner` deployen, Branch auf `main`. Danach testen.
+- Branch `feat/eigener-post-video` (Commit 7ebefa4): Admin „➕ Eigener Post“ (Reel/Post/Story, eigenes Bild/Bilder/MP4-Video bis 80 MB → Bucket `social-media/manual/`), Versender `processManualRow` (eigene Posts ohne Event an Postiz), SQL #41 `supabase-social-eigene-posts.sql` (Upload nur Admins).
+- ✅ 14.12. LIVE (Freigabe Frank): SQL #41 von Claude ausgeführt und geprüft (anon + normaler Nutzer: Upload abgelehnt), `social-queue-runner` Version 40 deployt (mit Repo verglichen, startet), Branch auf `main`, Admin lädt `admin-social-week.js?v=2026.12.14-eigener-post-1`.
+- [ ] Erster echter Test: Frank lädt das Weihnachtsvideo im Admin als Reel hoch und gibt frei → prüfen, dass es in Postiz eingeplant ist.
 - [ ] Danach 8 Metricool-Entwürfe als eigene Posts anlegen (16.12. Lola's Cuban Groove, 18.12. Zambomba Fuengirola, 19.12. Rincón Salsa, 23.12. Nochebuena Lola's, 24.12. Feliz Navidad, 25.12. Gospel Marbella, 26.12. Queen of Magic, 27.12. Nochevieja) + Marcha-Video „Semana navideña“ als Reel (Vorschlag 15.12. 19:00). 6 doppelte Metricool-Entwürfe weglassen. Frank löscht danach alle 14 Entwürfe in Metricool.
 - Info: automatische Freitags-Reels haben noch **keine Musik** (`scripts/social-media/music/` leer).
 
