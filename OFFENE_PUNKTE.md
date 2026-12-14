@@ -30,11 +30,11 @@ Branch `claude/sweet-johnson-d2o34q` (Commits 9391fcf, 4501599, 4a77580). Schon 
 - [ ] Nächste Sitzung: Logs des Versenders (stündlich xx:07) nach dem Deploy kurz prüfen.
 - [ ] Frank: Instagram-Namen der Bands nachtragen (Admin → Social → „📸 Instagram-Namen fehlen“); App-Link ggf. in Instagram-Bio.
 
-## 🎨 14.12.2026: Skill „marcha-flyer“ – auf Branch `feat/flyer-skill`, wartet auf Freigabe
+## 🎨 14.12.2026: Skill „marcha-flyer“ – auf main (Freigabe Frank 14.12.)
 - `.claude/skills/marcha-flyer/` (SKILL.md, render.mjs = HTML→JPG mit Playwright, package.json mit @fontsource-Schriften, Logos Lola's/Rincón/Marcha) + Anthropic-Skill `frontend-design` ins Repo kopiert (`.claude/skills/frontend-design/`, Apache-2.0), damit er in jeder Sitzung da ist (globale Installation geht beim Neustart der Cloud-Umgebung verloren).
 - Captions künftig mit **@go.marcha** (bisherige Pakete schreiben „@gomarcha“ = falsches Konto) – [ ] bestehende Pakete korrigieren (SQL, Freigabe Frank).
 - Python-Flyer-Werkzeug `scripts/flyers/flyer.py` (Branch `claude/sweet-johnson-d2o34q`, Commit f145b84) bewusst NICHT auf main (Entscheidung Frank: nur noch HTML + Playwright).
-- [ ] Frank: SKILL.md lesen, Freigabe für `main`. Original-Logos bei Lola's und Rincón anfragen.
+- [ ] Frank: Original-Logos bei Lola's und Rincón anfragen.
 
 ## ▶ NÄCHSTE SESSION (Stand 5.12.2026)
 
