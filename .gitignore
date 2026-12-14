@@ -12,3 +12,7 @@ backups/
 .claude-flow/
 .hive-mind/
 .claude/settings.local.json
+
+# Flyer-Skill: Schriften werden per npm install geladen
+.claude/skills/marcha-flyer/node_modules/
+.claude/skills/marcha-flyer/package-lock.json
