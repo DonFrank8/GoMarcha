@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marcha | La app – avísame</title>
+  <meta name="description" content="La app de Marcha llega pronto: música en directo, DJs y planes en la Costa del Sol. Déjanos tu e-mail y te avisamos.">
+  <link rel="canonical" href="https://www.gomarcha.com/app/">
+  <meta property="og:title" content="Marcha – la app llega pronto">
+  <meta property="og:description" content="Música en directo, DJs y planes en la Costa del Sol. Te avisamos cuando salga.">
+  <meta property="og:image" content="https://www.gomarcha.com/assets/social-preview-es.jpg">
+  <meta property="og:url" content="https://www.gomarcha.com/app/">
+  <link rel="icon" href="/assets/favicon-v5.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/veranstalter.css?v=2026.12.13-konto-loeschen">
+  <style>
+    .wl-check { display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:.92rem; color:var(--m-muted); }
+    .wl-check input { width:20px; height:20px; margin:2px 0 0; flex:0 0 auto; accent-color: var(--m-accent); }
+    .wl-points { margin:0 0 4px; padding-left:1.2rem; color:var(--m-muted); }
+    .wl-points li { margin:2px 0; }
+  </style>
+</head>
+<body>
+  <!-- Warteliste für die App (14.12.2026). Speichert in public.app_waitlist (SQL #40). -->
+  <header class="org-header">
+    <a href="/" class="org-header__brand" aria-label="Marcha">
+      <img src="/assets/logo-v5.svg" alt="Marcha" width="140" height="36">
+    </a>
+    <div class="org-lang" role="group" aria-label="Idioma">
+      <button type="button" data-lang="es">ES</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="de">DE</button>
+    </div>
+  </header>
+
+  <main class="org-main">
+    <h1 data-t="title"></h1>
+    <p class="org-lead" data-t="lead"></p>
+    <p id="wlMessage" class="org-message" role="status" aria-live="polite" hidden></p>
+
+    <section id="wlFormCard" class="org-card">
+      <ul class="wl-points">
+        <li data-t="p1"></li>
+        <li data-t="p2"></li>
+        <li data-t="p3"></li>
+      </ul>
+      <form id="wlForm" class="org-form">
+        <label for="wlEmail" data-t="email"></label>
+        <input id="wlEmail" type="email" autocomplete="email" inputmode="email" required maxlength="254">
+        <label class="wl-check">
+          <input id="wlConsent" type="checkbox" required>
+          <span><span data-t="consent"></span> <a href="/privacy.html" data-t="privacy_link"></a>.</span>
+        </label>
+        <div class="org-actions">
+          <button type="submit" class="org-button" data-t="button"></button>
+        </div>
+      </form>
+    </section>
+
+    <p><a href="/?source=app_waitlist" data-t="back"></a></p>
+  </main>
+
+  <footer class="org-footer">
+    <a href="/" data-t="home"></a>
+    <a href="/privacy.html" data-t="privacy"></a>
+    <a href="/legal.html" data-t="legal"></a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var SUPABASE_URL = "https://dwyhpirtbjfmohcnhdak.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable__H_WNdy1NIfoQbQfyNILKQ_Qb8wQfgn";
+    var LANGUAGE_STORAGE_KEY = "vibeon.language"; // wie app.js – nicht umbenennen
+    var T = {
+      es: {
+        title: "La app de Marcha llega pronto",
+        lead: "Música en directo, DJs y tardeo en la Costa del Sol, ahora también como app. Déjanos tu e-mail y te avisamos el día que salga.",
+        p1: "Todos los conciertos y planes de Málaga a Estepona",
+        p2: "Guarda tus favoritos y mira qué hay hoy y este finde",
+        p3: "Gratis. Solo un e-mail cuando salga, nada de spam",
+        email: "Tu e-mail",
+        consent: "Acepto que Marcha guarde mi e-mail para avisarme cuando salga la app. Puedo pedir que lo borren cuando quiera:",
+        privacy_link: "política de privacidad",
+        button: "Avísame",
+        sending: "Guardando…",
+        ok: "¡Listo! Te avisaremos cuando salga la app 🎶",
+        dup: "Este e-mail ya está en la lista. ¡Te avisaremos!",
+        invalid: "Revisa el e-mail, parece que no es válido.",
+        need_consent: "Marca la casilla para poder guardar tu e-mail.",
+        error: "Algo ha fallado. Inténtalo de nuevo en un momento.",
+        back: "Mientras tanto: ver los planes de hoy en gomarcha.com →",
+        home: "Volver a Marcha", privacy: "Privacidad", legal: "Aviso legal"
+      },
+      en: {
+        title: "The Marcha app is coming soon",
+        lead: "Live music, DJs and parties on the Costa del Sol, soon as an app. Leave your email and we'll let you know the day it's out.",
+        p1: "Every gig and plan from Málaga to Estepona",
+        p2: "Save your favourites and see what's on today and this weekend",
+        p3: "Free. Just one email when it launches, no spam",
+        email: "Your email",
+        consent: "I agree that Marcha stores my email to tell me when the app is out. I can ask for it to be deleted at any time:",
+        privacy_link: "privacy policy",
+        button: "Notify me",
+        sending: "Saving…",
+        ok: "Done! We'll let you know when the app is out 🎶",
+        dup: "This email is already on the list. We'll let you know!",
+        invalid: "Please check the email address, it doesn't look valid.",
+        need_consent: "Please tick the box so we can save your email.",
+        error: "Something went wrong. Please try again in a moment.",
+        back: "In the meantime: see today's plans on gomarcha.com →",
+        home: "Back to Marcha", privacy: "Privacy", legal: "Legal notice"
+      },
+      de: {
+        title: "Die Marcha-App kommt bald",
+        lead: "Livemusik, DJs und Partys an der Costa del Sol, bald auch als App. Hinterlass deine E-Mail und wir sagen dir Bescheid, sobald sie da ist.",
+        p1: "Alle Konzerte und Pläne von Málaga bis Estepona",
+        p2: "Favoriten speichern und sehen, was heute und am Wochenende los ist",
+        p3: "Kostenlos. Nur eine E-Mail zum Start, kein Spam",
+        email: "Deine E-Mail",
+        consent: "Ich bin einverstanden, dass Marcha meine E-Mail speichert, um mich beim Start der App zu benachrichtigen. Ich kann die Löschung jederzeit verlangen:",
+        privacy_link: "Datenschutzerklärung",
+        button: "Benachrichtige mich",
+        sending: "Wird gespeichert …",
+        ok: "Fertig! Wir sagen dir Bescheid, sobald die App da ist 🎶",
+        dup: "Diese E-Mail steht schon auf der Liste. Wir melden uns!",
+        invalid: "Bitte prüfe die E-Mail-Adresse, sie scheint nicht gültig zu sein.",
+        need_consent: "Bitte setze das Häkchen, damit wir deine E-Mail speichern dürfen.",
+        error: "Etwas ist schiefgelaufen. Bitte versuch es gleich noch einmal.",
+        back: "Bis dahin: die Pläne von heute auf gomarcha.com ansehen →",
+        home: "Zurück zu Marcha", privacy: "Datenschutz", legal: "Impressum"
+      }
+    };
+    var lang = "es";
+    var $ = function (id) { return document.getElementById(id); };
+    function t(k) { return (T[lang] && T[lang][k]) || T.es[k] || ""; }
+    function detect() {
+      var q = new URLSearchParams(location.search).get("lang");
+      if (q && T[q]) return q;
+      try { var s = localStorage.getItem(LANGUAGE_STORAGE_KEY); if (s && T[s]) return s; } catch (e) {}
+      var n = String(navigator.language || "es").slice(0, 2).toLowerCase();
+      return T[n] ? n : "es";
+    }
+    function apply() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+      document.querySelectorAll(".org-lang button").forEach(function (b) { b.classList.toggle("is-active", b.dataset.lang === lang); });
+      document.title = "Marcha | " + t("title");
+    }
+    function message(text, kind) {
+      var el = $("wlMessage");
+      if (!text) { el.hidden = true; return; }
+      el.textContent = text;
+      el.className = "org-message" + (kind ? " is-" + kind : "");
+      el.hidden = false;
+    }
+    document.querySelectorAll(".org-lang button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        lang = b.dataset.lang;
+        try { localStorage.setItem(LANGUAGE_STORAGE_KEY, lang); } catch (e) {}
+        apply();
+      });
+    });
+    var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+    var source = (new URLSearchParams(location.search).get("source") || "direct").replace(/[^A-Za-z0-9_\-]/g, "").slice(0, 64) || "direct";
+    $("wlForm").addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      var email = $("wlEmail").value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) { message(t("invalid"), "error"); return; }
+      if (!$("wlConsent").checked) { message(t("need_consent"), "error"); return; }
+      var btn = $("wlForm").querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.textContent = t("sending");
+      try {
+        var res = await client.from("app_waitlist").insert({ email: email, language: lang, source: source });
+        if (res.error && res.error.code !== "23505") throw res.error;
+        message(res.error ? t("dup") : t("ok"), "success");
+        $("wlFormCard").hidden = true;
+      } catch (err) {
+        console.error("Warteliste:", err);
+        message(t("error"), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("button");
+      }
+    });
+    lang = detect();
+    apply();
+  })();
+  </script>
+</body>
+</html>
