@@ -1,6 +1,6 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 14.12.2026.
+Merkliste für die nächsten Sessions. Stand: 16.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – LIVE
@@ -16,6 +16,9 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - ✅ 13.12. (Freigabe Frank): `delete-account` Version 1 deployt, getestet (Test-Konto derhilgersfrank+marchatest@gmail.com angelegt, Profil angelegt, gelöscht → Login + Profil weg, 2 echte Konten unberührt), live auf `organizadores.html`. Nicht mit echtem Event getestet (Events-Teil lief mit 0 Events).
 - ✅ 13.12. LIVE: **Anmeldung per Code** (bleibt in der iOS-App statt Link → Browser). Mail-Vorlagen Magic Link + Confirm signup mit `{{ .Token }}` (Frank hat sie in Supabase eingetragen; Claude darf Auth-Einstellungen nicht ändern – Supabase-Zugang nur lesend), Code-Feld auf `organizadores.html`, „Eliminar cuenta“ auch unter dem Profil-Formular. Live getestet: Code-Anmeldung → Profil-Ansicht → Konto löschen ok. Codelänge in Supabase noch 8 (optional auf 6: Authentication → Sign In / Providers → Email).
 - ✅ 13.12. abends: Frank hat das neue Video (Code-Anmeldung + Konto löschen, alles in der App, von Claude geprüft) und den englischen Antworttext an Apple geschickt; Text auch unter App-Review-Informationen → „Anmerkungen“ gespeichert. **NICHT** „Prüfung aktualisieren“ geklickt (nur Info-Anfrage).
+- 16.12. Apple-Ablehnung 2.1(a): Absturz auf iPad Air 11" (M3) bei „Take photo“. Ursache: `NSCameraUsageDescription` fehlte in Build 3. Build 1.0 (4) hat Kamera- + Foto-Texte (es/en/de) – im hochgeladenen Archiv geprüft, im iPad-Simulator Kamera + Mediathek ohne Absturz, Frank hat auf dem iPhone per TestFlight getestet.
+- ✅ 16.12. 21:26 (Freigabe Frank): Build 4 bei Version 1.0 eingetragen, englische Antwort an Apple geschickt, **erneut eingereicht** → Status „Warten auf Prüfung“. Apples Crash-Log (`crashlog-9252557F….ips`) wurde nicht geöffnet.
+- [ ] Optional späterer Build: `NSMicrophoneUsageDescription` ergänzen (Admin-Upload in `admin-social-week.js` nimmt auch Videos an → „Video aufnehmen“ bräuchte Mikrofon-Text; nur mit Admin-Login erreichbar).
 - [ ] Auf Apples Antwort warten (meist 1–2 Tage) und mit Claude durchgehen. China-Hinweise (Sicherheitsbewertung/AIGC) ignoriert – falls Apple fragt: China unter „Preise und Verfügbarkeit“ abwählen.
 - Video 13.12. von Frank geprüft: Ablauf gut, aber neu aufnehmen – Konto anlegen/löschen fehlt, SMS-Code + Kontakte/Gruppennamen im Teilen-Menü sichtbar („Nicht stören“ an, nur Marchas eigenes Teilen-Menü), Original statt WhatsApp-Version hochladen.
 - [ ] Frank: App per TestFlight aufs iPhone (Einladung 13.12.), Video aufnehmen (inkl. Veranstalter-Login + Konto löschen mit Test-Mail-Adresse), Antwort in App Store Connect + in „Notizen“ der App-Review-Infos.
