@@ -155,6 +155,45 @@ async function upsertCollectionStory(
   return { ok: r.ok, action: "created", queue_id: created?.id ?? null };
 }
 
+// ── Musik für Reels (17.12.2026, Freigabe Frank, SQL #42) ──────────────────────────────────────────
+// Aktive Tracks aus social_music (Bucket social-music). Rotierend: nächster Track nach dem zuletzt
+// benutzten (social_queue.music_track), nie zweimal hintereinander derselbe (bei ≥ 2 Tracks).
+// Fehlt die Tabelle oder gibt es keinen aktiven Track → keine Musik (Reel stumm wie bisher).
+type MusicTrack = { title: string; url: string };
+
+async function loadMusicPicker(
+  rest: (path: string, init?: RequestInit) => Promise<Response>,
+  base: string,
+): Promise<{ enabled: boolean; pick: (current?: string | null) => MusicTrack | null }> {
+  const none = { enabled: false, pick: () => null };
+  try {
+    const tRes = await rest("social_music?select=title,file_path&active=is.true&order=sort_order.asc,id.asc");
+    if (!tRes.ok) return none;
+    const tracks = ((await tRes.json()) as { title: string; file_path: string }[])
+      .filter((t) => String(t.title || "").trim() && String(t.file_path || "").trim())
+      .map((t) => ({
+        title: String(t.title).trim().slice(0, 200),
+        url: `${base}/storage/v1/object/public/social-music/${String(t.file_path).trim().replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}`,
+      }));
+    if (!tracks.length) return none;
+    const lRes = await rest("social_queue?select=music_track&music_track=not.is.null&order=media_rendered_at.desc.nullslast&limit=1");
+    let last = lRes.ok ? String((await lRes.json())?.[0]?.music_track || "") : "";
+    const pick = (current?: string | null) => {
+      // Neu-Rendern desselben Reels (z. B. Event-Auswahl geändert): gleichen Track behalten, falls noch aktiv
+      const keep = current ? tracks.find((t) => t.title === current) : undefined;
+      if (keep) return keep;
+      const i = tracks.findIndex((t) => t.title === last);
+      const next = tracks[(i + 1) % tracks.length];
+      last = next.title;
+      return next;
+    };
+    return { enabled: true, pick };
+  } catch (err) {
+    slog("music_pick_failed", { error: String((err as Error)?.message || err) });
+    return none;
+  }
+}
+
 // deno-lint-ignore no-explicit-any
 async function handleMediaAction(body: any, base: string, service: string): Promise<Response> {
   const headers = { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" };
@@ -205,6 +244,19 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
         total: media.total, media_refs: mediaKey(r), items,
       };
     });
+    // Musik nur fürs Reel (Bilderstrecke und ihr Story-Video bleiben ohne Musik)
+    const reelJobs = jobs.filter((j) => j.kind === "reel");
+    if (reelJobs.length) {
+      const music = await loadMusicPicker(rest, base);
+      if (music.enabled) {
+        const curRes = await rest(`social_queue?select=id,music_track&id=in.(${reelJobs.map((j) => j.queue_id).join(",")})`);
+        const cur = new Map<string, string>(
+          curRes.ok ? ((await curRes.json()) as { id: string; music_track: string | null }[]).map((x) => [String(x.id), String(x.music_track || "")]) : [],
+        );
+        // deno-lint-ignore no-explicit-any
+        for (const j of reelJobs as any[]) j.music = music.pick(cur.get(String(j.queue_id)) || null);
+      }
+    }
     return json({ jobs });
   }
 
@@ -236,6 +288,8 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
     };
     if (urls) patch.media_urls = urls;
     if (video) patch.video_url = video;
+    // Musik (SQL #42): nur mitschicken, wenn ein Track lief – sonst bleibt die Spalte unberührt
+    if (video && body?.music_track) patch.music_track = String(body.music_track).slice(0, 200);
     const res = await rest(`social_queue?id=eq.${queueId}&status=in.(pending,draft,ready_for_postiz)`, {
       method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(patch),
     });
