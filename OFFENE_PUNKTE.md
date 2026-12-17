@@ -12,6 +12,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] Claude nächste Sitzung: Log der GitHub Action „Social media render“ prüfen (Zeile „Musik: …“), `social_queue.music_track` beim Freitags-Reel gesetzt?
 - [ ] **Beobachten (2–3 Wochen):** Reichweite Reels mit Musik vs. vorher ohne (Metricool); schaltet Instagram ein Reel wegen der Musik stumm oder kommt ein Copyright-Hinweis → Track in `social_music` auf `active = false`.
 - [ ] Aktuelle Hits gehen nicht automatisch (Lizenz; Instagram-Musikbibliothek nur in der App). Idee: wichtige Reels (Freitag) ab und zu von Hand in der Instagram-App mit Trend-Song posten. Falls mehr/„aktueller“ Sound gewünscht: Abo wie Epidemic Sound (ca. 10–17 €/Monat) prüfen.
+- [ ] **Shiaoko** (befreundete Band, Iván Sáez/Okosax + Linet Varela/Shia, La Cala de Mijas, IG @shiaoko, Spotify-Artist 4ROdF5h3gEuMC6yIMsdjMd – BOMBEA, SEÑORITA, BUENA VIBRA, CUÉNTALE …): Frank fragt Iván per WhatsApp nach MP3s (nicht von Spotify/YouTube mitschneiden) und ob @go.marcha bei ihrem Vertrieb auf die Whitelist kommt (sonst kann Instagram stummschalten). Dateien in Downloads → Claude lädt sie hoch, Quelle „Shiaoko (mit Erlaubnis der Band)“, in Reels @shiaoko nennen. Bis dahin: Shiaoko-Songs von Hand über die Instagram-Musikauswahl nutzen.
 - Neue Tracks: MP3 in Storage → `social-music` hochladen + Zeile in `social_music` (title, file_path, source, license, sort_order). Bei Pixabay nur Tracks ohne „Content ID“ nehmen.
 
 ## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – LIVE
