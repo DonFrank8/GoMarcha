@@ -382,6 +382,7 @@
     };
     if (st.canApprove) btn("✅ Freigeben", "btn-pill--hero", () => approve(row));
     if (st.canEdit && kind !== "story") btn("✏️ Text ändern", "btn-pill--soft", () => editText(row, body));
+    if (st.canEdit && kind !== "story" && (isManual(row) || row.post_stage === "reel")) btn("🔍 Probelauf", "btn-pill--soft", () => dryRun(row));
     const canva = row.postiz_response?._marcha_story?.canva_url;
     if (canva) actions.append(el("a", { class: "btn-pill btn-pill--soft", href: canva, target: "_blank", rel: "noopener", text: "🎨 In Canva ansehen" }));
     // Story herunterladen (10.12.2026): zum Ansehen in groß oder zum Posten von Hand (Link-Sticker, Markierungen)
@@ -624,6 +625,15 @@
     if (r?.ok) return `✅ Freigegeben und in Postiz für ${timeLabel(row.scheduled_at)} Uhr eingeplant.`;
     if (r?.skipped || r?.error || r?.reason) throw new Error(`Freigegeben, aber Postiz-Übergabe hat nicht geklappt: ${r.reason || r.error || "unbekannt"}`);
     return "Freigegeben – wird beim nächsten Lauf eingeplant.";
+  }
+
+  // Probelauf (17.12.2026): zeigt, was an Postiz ginge (Mitautoren, Medien, Musik) – schickt nichts.
+  async function dryRun(row) {
+    const r = await callFn("social-queue-runner", { queue_id: row.id, admin_handoff: true, dry_run: true });
+    if (!r?.ok) throw new Error(`Probelauf fehlgeschlagen: ${r?.error || "unbekannt"}`);
+    const collab = r.ig_collaborators_switch === "off" ? "aus (Schalter)" : r.ig_collaborators?.length ? r.ig_collaborators.map((h) => `@${h}`).join(" ") : "keine";
+    const media = r.reel_video_waiting ? "Video wird noch erstellt" : `${(r.media || []).length} Datei(en)${(r.media || []).some((u) => /\.mp4(\?|$)/i.test(u)) ? " (Video)" : ""}`;
+    return `🔍 Probelauf (nichts gesendet) – Ziele: ${(r.platforms || []).join(" + ") || "keine"} · Instagram-Mitautoren: ${collab} · Medien: ${media} · Musik: ${r.music_track || "keine"}`;
   }
 
   function editText(row, body) {
