@@ -1469,12 +1469,14 @@ async function processManualRow(
   if (caption.replace(/\s+/g, " ").trim().length < 10) {
     return fail("caption_empty: Kein Text – nicht an Postiz geschickt. Bitte Text im Admin ergänzen.");
   }
-  const sources = (Array.isArray(row.media_urls) && row.media_urls.length ? row.media_urls : [row.video_url || row.image_url])
+  // Reel: immer das Video (bei einem Reel aus Bildern stehen in media_urls die Bilder, das fertige Video in video_url)
+  const isReel = String(row.post_stage || "") === "reel";
+  const sources = (isReel && row.video_url ? [row.video_url] : Array.isArray(row.media_urls) && row.media_urls.length ? row.media_urls : [row.video_url || row.image_url])
     .map((u) => String(u || "").trim())
     .filter((u) => /^https:\/\//i.test(u))
     .slice(0, 10);
   if (!sources.length) return fail("manual:media_missing", false);
-  if (String(row.post_stage || "") === "reel" && !isVideoUrl(sources[0])) return fail("manual:reel_needs_video", false);
+  if (isReel && !isVideoUrl(sources[0])) return fail("manual:reel_needs_video", false);
   const targets = integrationTargetsForRow(row, cfg.intIg, cfg.intFb);
   if (!targets.length) return fail("manual:missing_integration");
   const media: PostizMedia[] = [];
@@ -2070,7 +2072,8 @@ Deno.serve(async (req) => {
       continue;
     }
     // Reel (2.12.2026): ohne passendes Video nicht anfassen – das Video erzeugt scripts/social-media.
-    if (String(row.post_stage || "").trim() === "reel" && !isManualRow(row) && !(row.video_url && mediaMatches(row))) {
+    // Eigenes Reel aus Bildern (17.12.2026): ebenfalls warten, bis video_url gesetzt ist.
+    if (String(row.post_stage || "").trim() === "reel" && (isManualRow(row) ? !row.video_url : !(row.video_url && mediaMatches(row)))) {
       results.push({ queue_id: row.id, skipped: true, reason: "reel_video_missing" });
       continue;
     }

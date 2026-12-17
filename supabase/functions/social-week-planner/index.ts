@@ -205,7 +205,7 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
   if (body.action === "media_jobs") {
     const nowIso = new Date().toISOString();
     const res = await rest(
-      "social_queue?select=id,slot_key,status,event_id,occurrence_date,collection_event_ids,scheduled_at,media_refs,postiz_response" +
+      "social_queue?select=id,slot_key,status,event_id,occurrence_date,collection_event_ids,scheduled_at,media_refs,media_urls,postiz_response" +
         `&status=in.(pending,draft,ready_for_postiz)&post_stage=in.(collection,reel)&scheduled_at=gt.${nowIso}` +
         "&postiz_response->_marcha_media=not.is.null&order=scheduled_at.asc&limit=10",
     );
@@ -242,6 +242,10 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
       return {
         queue_id: r.id, slot_key: r.slot_key, kind: media.kind, scope: media.scope, title: media.title, range: media.range,
         total: media.total, media_refs: mediaKey(r), items,
+        // Eigenes Reel aus Bildern (17.12.2026): Diashow aus den hochgeladenen Bildern statt Event-Plakaten
+        ...(String(r.slot_key || "").startsWith("manual:") && media.mode === "slideshow"
+          ? { mode: "slideshow", images: (Array.isArray(r.media_urls) ? r.media_urls : []).map(String).filter((u: string) => /^https:\/\//i.test(u) && !/\.mp4(\?|$)/i.test(u)).slice(0, 10) }
+          : {}),
       };
     });
     // Musik nur fürs Reel (Bilderstrecke und ihr Story-Video bleiben ohne Musik)
@@ -299,7 +303,9 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
     let story: Record<string, unknown> | null = null;
     // Reel (Fr): das fertige Video wird zusätzlich als Story-Entwurf angelegt (10.12.2026, Freigabe Frank)
     const storyUrl = body?.story_url ? String(body.story_url) : (video && String(rows?.[0]?.post_stage || "") === "reel" ? video : "");
-    if (res.ok && rows.length === 1 && storyUrl && publicPrefixes.some((p) => storyUrl.startsWith(p))) {
+    // Eigenes Reel (manual:…): kein automatischer Story-Entwurf
+    const isManual = String(rows?.[0]?.slot_key || "").startsWith("manual:");
+    if (res.ok && rows.length === 1 && !isManual && storyUrl && publicPrefixes.some((p) => storyUrl.startsWith(p))) {
       story = await upsertCollectionStory(rest, rows[0], storyUrl);
     }
     return json({ ok: res.ok && rows.length === 1, updated: rows.length, story }, res.ok ? 200 : 502);
