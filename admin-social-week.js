@@ -114,6 +114,7 @@
         <div class="sw-actions">
           <button type="button" class="btn-pill btn-pill--hero" id="adminSocialWeekNew">➕ Eigener Post</button>
           <label class="sw-kill" id="adminSocialWeekKillLabel"><input type="checkbox" id="adminSocialWeekKill"> 🛑 Not-Aus</label>
+          <label class="sw-kill" id="adminSocialWeekRemindLabel" title="WhatsApp-Erinnerung, wenn du etwas selbst posten oder freigeben musst"><input type="checkbox" id="adminSocialWeekRemind"> 🔔 Erinnerungen</label>
         </div>
       </div>
       <div id="adminSocialWeekNewBox"></div>
@@ -122,6 +123,7 @@
       <div id="adminSocialWeekUncovered" class="sw-uncovered"></div>`;
     view.prepend(box);
     $("adminSocialWeekKill").addEventListener("change", (e) => setKill(e.target.checked));
+    $("adminSocialWeekRemind").addEventListener("change", (e) => setReminders(e.target.checked));
     $("adminSocialWeekNew").addEventListener("click", () => toggleNewForm());
     return box;
   }
@@ -174,6 +176,11 @@
   function statusOf(row) {
     const s = String(row.status || "");
     const mode = row.postiz_response?._marcha_postiz_mode;
+    // Nur manuell (17.12.2026): Frank postet selbst – geht nie an Postiz
+    if (s === "manual") {
+      const due = Date.parse(row.scheduled_at) <= Date.now();
+      return { text: due ? "📲 Jetzt fällig – bitte selbst in Instagram posten" : "📲 Selbst posten (geht NICHT automatisch raus)", cls: "wait", canEdit: true, manual: true };
+    }
     if ((s === "pending" || s === "draft") && row.post_stage === "reel" && (isManual(row) ? !row.video_url : !(row.video_url && mediaOk(row)))) {
       return { text: "🎬 Video wird erstellt (stündlich) – danach freigeben", cls: "wait", canEdit: true };
     }
@@ -243,7 +250,7 @@
       to.setUTCDate(to.getUTCDate() + 15);
 
       const [settingsRes, rowsRes] = await Promise.all([
-        getClient().from("social_planner_settings").select("paused,require_approval").eq("id", 1).maybeSingle(),
+        getClient().from("social_planner_settings").select("*").eq("id", 1).maybeSingle(),
         getClient()
           .from("social_queue")
           .select("id,slot_key,status,post_stage,event_id,occurrence_date,collection_event_ids,scheduled_at,title,caption,hashtags,image_url,resolved_image_url,caption_template_id,admin_confirmed_at,last_error,postiz_response,media_urls,video_url,media_refs,media_error,music_track")
@@ -257,8 +264,14 @@
       const paused = settingsRes.data?.paused === true;
       $("adminSocialWeekKill").checked = paused;
       $("adminSocialWeekKillLabel").classList.toggle("is-on", paused);
+      const remind = $("adminSocialWeekRemind");
+      if (remind) {
+        const hasCol = settingsRes.data && "reminders_enabled" in settingsRes.data;
+        remind.checked = hasCol && settingsRes.data.reminders_enabled !== false;
+        remind.disabled = !hasCol;
+      }
 
-      const rows = (rowsRes.data || []).filter((r) => Date.parse(r.scheduled_at) > Date.now() - 6 * 3600 * 1000);
+      const rows = (rowsRes.data || []).filter((r) => r.status === "manual" || Date.parse(r.scheduled_at) > Date.now() - 6 * 3600 * 1000);
       const ids = new Set();
       rows.forEach((r) => { if (r.event_id) ids.add(String(r.event_id)); memberIds(r).forEach((m) => ids.add(m)); });
       let names = {};
@@ -268,6 +281,7 @@
       }
       render(rows, names, paused);
       loadedOnce = true;
+      focusFromHash();
       void loadUncovered();
     } catch (err) {
       feedback(`Konnte „Diese Woche“ nicht laden: ${err?.message || err}`, "error");
@@ -362,7 +376,7 @@
     const eventNames = [row.event_id ? names[String(row.event_id)] : null, ...memberIds(row).map((id) => names[id])]
       .filter(Boolean);
     const body = el("div", {}, [
-      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${isManual(row) ? MANUAL_LABEL[manualKind(row)] : isCollectionStory(row) ? `Story „${String(row.title || "Planes de finde").replace(/^Story:\s*/, "")}“ (zum Post)` : SLOT_LABEL[kind] || row.title || "Post"}` }),
+      el("p", { class: "sw-card__title", text: `${timeLabel(row.scheduled_at)} · ${row.status === "manual" && row.title ? `📲 ${row.title}` : isManual(row) ? MANUAL_LABEL[manualKind(row)] : isCollectionStory(row) ? `Story „${String(row.title || "Planes de finde").replace(/^Story:\s*/, "")}“ (zum Post)` : SLOT_LABEL[kind] || row.title || "Post"}` }),
       el("span", { class: `sw-status sw-status--${st.cls}`, text: st.text }),
       eventNames.length
         ? el("p", { class: "sw-card__events", text: `${eventNames.length === 1 ? "Event" : `${eventNames.length} Events`}: ${eventNames.join(" · ")}` })
@@ -381,8 +395,19 @@
       actions.append(b);
     };
     if (st.canApprove) btn("✅ Freigeben", "btn-pill--hero", () => approve(row));
+    if (st.manual) {
+      btn("📋 Caption kopieren", "btn-pill--hero", () => copyCaption(row));
+      const media = String(row.video_url || row.image_url || "").trim();
+      if (/^https:\/\//i.test(media)) {
+        const ext = /\.mp4(\?|$)/i.test(media) ? "mp4" : /\.png(\?|$)/i.test(media) ? "png" : "jpg";
+        actions.append(el("a", { class: "btn-pill btn-pill--soft", href: `${media.split("?")[0]}?download=marcha-${String(row.scheduled_at || "").slice(0, 10)}.${ext}`, text: "⬇️ Herunterladen" }));
+      }
+      btn("✔️ Als gepostet markieren", "btn-pill--soft", () => markPosted(row));
+    }
+    // Eigener Post, noch nicht freigegeben: kann auf „selbst posten“ umgestellt werden
+    if (isManual(row) && ["pending", "draft"].includes(row.status)) btn("📲 Selbst posten statt Postiz", "btn-pill--soft", () => setManual(row));
     if (st.canEdit && kind !== "story") btn("✏️ Text ändern", "btn-pill--soft", () => editText(row, body));
-    if (st.canEdit && kind !== "story" && (isManual(row) || row.post_stage === "reel")) btn("🔍 Probelauf", "btn-pill--soft", () => dryRun(row));
+    if (st.canEdit && !st.manual && kind !== "story" && (isManual(row) || row.post_stage === "reel")) btn("🔍 Probelauf", "btn-pill--soft", () => dryRun(row));
     const canva = row.postiz_response?._marcha_story?.canva_url;
     if (canva) actions.append(el("a", { class: "btn-pill btn-pill--soft", href: canva, target: "_blank", rel: "noopener", text: "🎨 In Canva ansehen" }));
     // Story herunterladen (10.12.2026): zum Ansehen in groß oder zum Posten von Hand (Link-Sticker, Markierungen)
@@ -649,7 +674,7 @@
           .from("social_queue")
           .update({ caption, caption_template_id: "manual" })
           .eq("id", row.id)
-          .in("status", ["pending", "draft"]);
+          .in("status", ["pending", "draft", "manual"]);
         if (error) throw error;
         return "Text gespeichert. Der Planer ändert diesen Post jetzt nicht mehr automatisch.";
       })
@@ -675,6 +700,86 @@
     await callFn("social-postiz-admin", { action: "withdraw", queue_id: row.id, reason: "Admin: Diese Woche" });
     return "Zurückgezogen.";
   }
+
+  // ── Nur manuell (17.12.2026) ───────────────────────────────────────────────
+  async function copyCaption(row) {
+    const text = `${String(row.caption || "").trim()}${row.hashtags ? `\n\n${row.hashtags}` : ""}`;
+    if (!text.trim()) throw new Error("Dieser Eintrag hat keinen Text.");
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      window.prompt("Kopieren nicht erlaubt – bitte hier markieren und kopieren:", text);
+      return "";
+    }
+    feedback("📋 Caption kopiert – jetzt in Instagram einfügen.", "success");
+    return "";
+  }
+
+  async function markPosted(row) {
+    if (!window.confirm("Hast du diesen Eintrag in Instagram gepostet?\nEr wird als veröffentlicht markiert, die Erinnerungen hören auf.")) return "";
+    const now = new Date().toISOString();
+    const { error } = await getClient()
+      .from("social_queue")
+      .update({ status: "posted", posted_at: now, updated_at: now, last_error: null })
+      .eq("id", row.id)
+      .eq("status", "manual");
+    if (error) throw error;
+    return "✔️ Als gepostet markiert.";
+  }
+
+  async function setManual(row) {
+    if (!window.confirm("Diesen Eintrag selbst posten?\nEr geht dann NICHT an Postiz. Du bekommst zur Uhrzeit eine Erinnerung und postest ihn in Instagram.")) return "";
+    const { error } = await getClient()
+      .from("social_queue")
+      .update({ status: "manual", updated_at: new Date().toISOString() })
+      .eq("id", row.id)
+      .in("status", ["pending", "draft"]);
+    if (error) throw error;
+    return "📲 Umgestellt auf „selbst posten“.";
+  }
+
+  async function setReminders(on) {
+    const box = $("adminSocialWeekRemind");
+    try {
+      const { data: s } = await getClient().auth.getSession();
+      const { error } = await getClient()
+        .from("social_planner_settings")
+        .update({ reminders_enabled: on, updated_at: new Date().toISOString(), updated_by: s?.session?.user?.email || "admin" })
+        .eq("id", 1);
+      if (error) throw error;
+      feedback(on ? "🔔 Erinnerungen sind AN." : "🔕 Erinnerungen sind aus.", "success");
+    } catch (err) {
+      box.checked = !on;
+      feedback(`Erinnerungen konnten nicht umgestellt werden: ${err?.message || err}`, "error");
+    }
+  }
+
+  // Direktlink aus der Erinnerung: admin.html#social-<queue_id> → Social öffnen, Karte zeigen
+  const HASH_RE = /^#social-([0-9a-f-]{36})$/i;
+  function focusFromHash() {
+    const m = HASH_RE.exec(window.location.hash || "");
+    if (!m) return;
+    const card = document.querySelector(`.sw-card[data-queue-id="${CSS.escape(m[1].toLowerCase())}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.style.outline = "3px solid #f5b301";
+    card.style.outlineOffset = "4px";
+  }
+  function openSocialFromHash() {
+    if (!HASH_RE.test(window.location.hash || "")) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      const view = $("adminViewSocial");
+      if (view && !view.hidden) { clearInterval(timer); if (loadedOnce) focusFromHash(); return; }
+      // Erst klicken, wenn der Admin angemeldet ist (Navigation sichtbar)
+      const nav = [...document.querySelectorAll('[data-admin-nav="social"]')].find((b) => b.offsetParent !== null);
+      if (nav) nav.click();
+      if (tries > 60) clearInterval(timer);
+    }, 1000);
+  }
+  window.addEventListener("hashchange", openSocialFromHash);
+  openSocialFromHash();
 
   async function setKill(on) {
     const box = $("adminSocialWeekKill");
