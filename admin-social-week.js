@@ -731,7 +731,7 @@
     if (!window.confirm("Diesen Eintrag selbst posten?\nEr geht dann NICHT an Postiz. Du bekommst zur Uhrzeit eine Erinnerung und postest ihn in Instagram.")) return "";
     const { error } = await getClient()
       .from("social_queue")
-      .update({ status: "manual", updated_at: new Date().toISOString() })
+      .update({ status: "manual", reminded_at: null, prereminded_at: null, updated_at: new Date().toISOString() })
       .eq("id", row.id)
       .in("status", ["pending", "draft"]);
     if (error) throw error;
