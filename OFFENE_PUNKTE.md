@@ -15,6 +15,13 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] **Shiaoko** (befreundete Band, Iván Sáez/Okosax + Linet Varela/Shia, La Cala de Mijas, IG @shiaoko, Spotify-Artist 4ROdF5h3gEuMC6yIMsdjMd – BOMBEA, SEÑORITA, BUENA VIBRA, CUÉNTALE …): Frank fragt Iván per WhatsApp nach MP3s (nicht von Spotify/YouTube mitschneiden) und ob @go.marcha bei ihrem Vertrieb auf die Whitelist kommt (sonst kann Instagram stummschalten). Dateien in Downloads → Claude lädt sie hoch, Quelle „Shiaoko (mit Erlaubnis der Band)“, in Reels @shiaoko nennen. Bis dahin: Shiaoko-Songs von Hand über die Instagram-Musikauswahl nutzen.
 - Neue Tracks: MP3 in Storage → `social-music` hochladen + Zeile in `social_music` (title, file_path, source, license, sort_order). Bei Pixabay nur Tracks ohne „Content ID“ nehmen.
 
+## 📲 17.12.2026: „Nur manuell posten“ + Push-Erinnerungen (Auftrag Frank A+B) – LIVE
+- ✅ SQL #43 ausgeführt (Status `manual`, Spalten `reminded_at`/`prereminded_at`, Schalter `reminders_enabled`). Admin live (`admin-social-week.js?v=2026.12.17-manuell-1`): Karte „📲 Selbst posten“ mit Video, ⬇️, „📋 Caption kopieren“, „✔️ Als gepostet markieren“; Knopf „📲 Selbst posten statt Postiz“ bei eigenen Posts; Direktlink `admin.html#social-<id>`; Schalter „🔔 Erinnerungen“.
+- ✅ Weihnachts-Reel 20.12.–1.1. als Eintrag `57e0ef14…` (manual, heute 16:00, nur Instagram) angelegt, Video in `social-media/social-media/57e0ef14…/…navidad-reel.mp4` (Bucket `event-images` nimmt keine Videos). Geht NICHT an Postiz – Frank postet selbst mit Musik.
+- ✅ Edge Function `social-reminder` Version 1 deployt (Push über ntfy, optional CallMeBot/Telegram), Probelauf ok.
+- [ ] Frank: ntfy-App + Secret `NTFY_TOPIC` in Supabase eintragen → Claude: Testnachricht + SQL #44 (Cron alle 5 Min.) ausführen. Erst danach kommen Erinnerungen.
+- [ ] Frank: nach dem Posten im Admin „✔️ Als gepostet markieren“.
+
 ## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – LIVE
 - **Live seit 10.12. (Freigabe Frank):** `veranstalter.html` → **`organizadores.html`**; alte Adresse leitet weiter (inkl. `?source=…` und Login-Link) – auf gomarcha.com geprüft. Geändert: WhatsApp-Texte im Admin, Fußzeile, Formular-Hinweis, Login-Mail-Rücksprung, Sitemap. Supabase-Login braucht keine Änderung (alle gomarcha.com-Adressen erlaubt).
 - ✅ `notify-new-event` Version 13 deployt (Mails an Veranstalter verlinken `organizadores.html`).
