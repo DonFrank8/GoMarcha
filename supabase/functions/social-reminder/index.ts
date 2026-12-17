@@ -21,7 +21,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  *                  { dry_run?: true }   → zeigt, was verschickt würde; schickt und ändert nichts
  *
  * Secrets: MARCHA_SOCIAL_RUNNER_SECRET, NTFY_TOPIC (geheimer Kanalname, den Frank in der ntfy-App abonniert).
- * Optional: NTFY_SERVER (https://ntfy.sh), REMINDER_CHANNEL (ntfy|callmebot|telegram, kommagetrennt),
+ * Optional: NTFY_TOKEN (Zugangsschlüssel eines ntfy-Kontos, tk_…; nötig, weil ntfy.sh ohne Konto pro
+ *           Absender-IP zählt und die geteilten Supabase-IPs das Tageslimit oft schon erreicht haben),
+ *           NTFY_SERVER (https://ntfy.sh), REMINDER_CHANNEL (ntfy|callmebot|telegram, kommagetrennt),
  *           CALLMEBOT_PHONE, CALLMEBOT_APIKEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
  *           MARCHA_REMINDER_PRE_MINUTES (15), MARCHA_REMINDER_APPROVAL_HOURS (3),
  *           MARCHA_ADMIN_URL (https://www.gomarcha.com/admin.html), MARCHA_EVENT_TIMEZONE (Europe/Madrid).
@@ -90,9 +92,10 @@ async function sendVia(channel: string, m: Msg): Promise<{ ok: boolean; detail: 
       const topic = Deno.env.get("NTFY_TOPIC") || "";
       if (!topic) return { ok: false, detail: "ntfy_not_configured" };
       const server = (Deno.env.get("NTFY_SERVER") || "https://ntfy.sh").replace(/\/+$/, "");
+      const token = Deno.env.get("NTFY_TOKEN") || "";
       const res = await fetch(server, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ topic, title: m.title, message: m.body, click: m.url, priority: 4, tags: ["calendar"] }),
       });
       const body = (await res.text()).slice(0, 160);
