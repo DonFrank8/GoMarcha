@@ -11,15 +11,18 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  *               Zeitpunkt in den nächsten 3 Std. (danach verfällt er sonst)     → „✅ wartet auf deine Freigabe“
  * Inhalt: Titel, Uhrzeit (Madrid), Typ (Reel/Post/Story), Direktlink admin.html#social-<id>.
  *
- * Kanal: WhatsApp über CallMeBot (Standard) oder Telegram (REMINDER_CHANNEL=telegram).
+ * Kanal: Push über ntfy (Standard, Entscheidung Frank 17.12.), optional zusätzlich WhatsApp über CallMeBot
+ * oder Telegram: REMINDER_CHANNEL = kommagetrennt, z. B. "ntfy" oder "ntfy,callmebot".
+ * Eine Erinnerung gilt als verschickt, wenn mindestens ein Kanal geklappt hat.
  * Ein/Aus: social_planner_settings.reminders_enabled (Admin → Social → „🔔 Erinnerungen“).
  *
  * Zugriff nur mit Header x-marcha-social-secret (= MARCHA_SOCIAL_RUNNER_SECRET), wie Planer/Versender.
  * Body (optional): { test?: true }      → schickt nur eine Testnachricht (auch wenn ausgeschaltet)
  *                  { dry_run?: true }   → zeigt, was verschickt würde; schickt und ändert nichts
  *
- * Secrets: MARCHA_SOCIAL_RUNNER_SECRET, CALLMEBOT_PHONE (z. B. +34…), CALLMEBOT_APIKEY.
- * Optional: REMINDER_CHANNEL (callmebot|telegram), TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
+ * Secrets: MARCHA_SOCIAL_RUNNER_SECRET, NTFY_TOPIC (geheimer Kanalname, den Frank in der ntfy-App abonniert).
+ * Optional: NTFY_SERVER (https://ntfy.sh), REMINDER_CHANNEL (ntfy|callmebot|telegram, kommagetrennt),
+ *           CALLMEBOT_PHONE, CALLMEBOT_APIKEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
  *           MARCHA_REMINDER_PRE_MINUTES (15), MARCHA_REMINDER_APPROVAL_HOURS (3),
  *           MARCHA_ADMIN_URL (https://www.gomarcha.com/admin.html), MARCHA_EVENT_TIMEZONE (Europe/Madrid).
  * Standard: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
@@ -58,7 +61,9 @@ function whenLabel(iso: string, tz: string): string {
   }).format(new Date(iso));
 }
 
-function message(kind: Kind, r: Row, tz: string, adminUrl: string): string {
+type Msg = { title: string; body: string; url: string };
+
+function message(kind: Kind, r: Row, tz: string, adminUrl: string): Msg {
   const head = kind === "pre"
     ? "⏰ Marcha: in Kürze selbst posten"
     : kind === "due"
@@ -66,12 +71,33 @@ function message(kind: Kind, r: Row, tz: string, adminUrl: string): string {
     : "✅ Marcha: wartet auf deine Freigabe";
   const title = String(r.title || "").trim() || "(ohne Titel)";
   const tail = kind === "approval" ? "\nOhne Freigabe geht er nicht raus." : "";
-  return `${head}\n${title}\n🕓 ${whenLabel(r.scheduled_at, tz)} · ${typeLabel(r)}${tail}\n👉 ${adminUrl}#social-${r.id}`;
+  const url = `${adminUrl}#social-${r.id}`;
+  return { title: head, body: `${title}\n🕓 ${whenLabel(r.scheduled_at, tz)} · ${typeLabel(r)}${tail}`, url };
 }
 
-async function send(text: string): Promise<{ ok: boolean; detail: string }> {
-  const channel = (Deno.env.get("REMINDER_CHANNEL") || "callmebot").trim().toLowerCase();
+const asText = (m: Msg) => `${m.title}\n${m.body}\n👉 ${m.url}`;
+
+async function send(m: Msg): Promise<{ ok: boolean; detail: string }> {
+  const channels = (Deno.env.get("REMINDER_CHANNEL") || "ntfy").split(",").map((c) => c.trim().toLowerCase()).filter(Boolean);
+  const out = await Promise.all(channels.map((c) => sendVia(c, m)));
+  return { ok: out.some((o) => o.ok), detail: out.map((o) => o.detail).join(" | ") };
+}
+
+async function sendVia(channel: string, m: Msg): Promise<{ ok: boolean; detail: string }> {
+  const text = asText(m);
   try {
+    if (channel === "ntfy") {
+      const topic = Deno.env.get("NTFY_TOPIC") || "";
+      if (!topic) return { ok: false, detail: "ntfy_not_configured" };
+      const server = (Deno.env.get("NTFY_SERVER") || "https://ntfy.sh").replace(/\/+$/, "");
+      const res = await fetch(server, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, title: m.title, message: m.body, click: m.url, priority: 4, tags: ["calendar"] }),
+      });
+      const body = (await res.text()).slice(0, 160);
+      return { ok: res.ok, detail: `ntfy_${res.status}${res.ok ? "" : `:${body}`}` };
+    }
     if (channel === "telegram") {
       const token = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
       const chat = Deno.env.get("TELEGRAM_CHAT_ID") || "";
@@ -115,7 +141,7 @@ Deno.serve(async (req: Request) => {
   const approvalH = Number.parseFloat(Deno.env.get("MARCHA_REMINDER_APPROVAL_HOURS") || "3") || 3;
 
   if (body?.test === true) {
-    const r = await send(`🔔 Marcha: Testnachricht\nSo sehen deine Erinnerungen aus. Ein-/Ausschalten: Admin → Social → „🔔 Erinnerungen“.\n👉 ${adminUrl}`);
+    const r = await send({ title: "🔔 Marcha: Testnachricht", body: "So sehen deine Erinnerungen aus. Antippen öffnet den Admin. Ein-/Ausschalten: Admin → Social → „🔔 Erinnerungen“.", url: adminUrl });
     slog("test", r);
     return json({ test: true, ...r }, r.ok ? 200 : 502);
   }
@@ -146,7 +172,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if (body?.dry_run) {
-    return json({ dry_run: true, enabled, would_send: todo.map((t) => ({ kind: t.kind, id: t.row.id, text: message(t.kind, t.row, tz, adminUrl) })) });
+    return json({ dry_run: true, enabled, would_send: todo.map((t) => ({ kind: t.kind, id: t.row.id, ...message(t.kind, t.row, tz, adminUrl) })) });
   }
 
   const results: Record<string, unknown>[] = [];
@@ -171,7 +197,7 @@ Deno.serve(async (req: Request) => {
     results.push({ id: row.id, kind, ...r });
     slog("reminder", { queue_id: row.id, kind, ok: r.ok, detail: r.detail });
     // CallMeBot mag keine schnellen Serien
-    await new Promise((ok) => setTimeout(ok, 3000));
+    await new Promise((ok) => setTimeout(ok, 1500));
   }
   return json({ enabled, found: todo.length, sent: results.filter((r) => r.ok).length, results });
 });
