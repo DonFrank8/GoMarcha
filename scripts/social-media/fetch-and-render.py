@@ -14,7 +14,7 @@ Ablauf (alles über die Edge Function social-week-planner, nur mit Secret):
                           Story-Video (story_url) → Story-Entwurf im Admin (30 Min. nach dem Post);
                           beim Reel wird das Video selbst als Story-Entwurf angelegt (im Wochenplaner)
 Veröffentlicht nichts. Freigabe und Übergabe an Postiz bleiben im Admin.
-Musik: liegt eine Datei in scripts/social-media/music/ (mp3/m4a, lizenzfrei), wird sie unter das Video gelegt.
+Musik: Track aus social_music (Bucket social-music, rotierend, vom Wochenplaner gewählt); ersatzweise eine Datei\nin scripts/social-media/music/ (mp3/m4a, lizenzfrei). Ohne Track: stumme Tonspur wie bisher.
 Hinweis: Das Repo ist öffentlich → keine Secrets oder signierten Adressen ausgeben.
 """
 from __future__ import annotations
@@ -60,6 +60,26 @@ def pick_music() -> str | None:
     return random.choice(files) if files else None
 
 
+def fetch_music(job: dict, tmp: str) -> tuple[str | None, str]:
+    """Musik aus dem Auftrag (Wochenplaner wählt rotierend aus social_music, 17.12.2026) → (Datei, Titel).
+    Fehlt sie oder klappt der Download nicht: lokaler Ordner music/ (falls belegt), sonst ohne Ton."""
+    music = job.get("music") or {}
+    url, title = str(music.get("url") or ""), str(music.get("title") or "")
+    if url.startswith("https://"):
+        try:
+            ext = ".m4a" if url.lower().split("?")[0].endswith(".m4a") else ".mp3"
+            path = os.path.join(tmp, "music" + ext)
+            req = urllib.request.Request(url, headers={"User-Agent": "Marcha social renderer"})
+            with urllib.request.urlopen(req, timeout=60) as r, open(path, "wb") as f:
+                f.write(r.read())
+            if os.path.getsize(path) > 1000:
+                return path, title
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! Musik nicht ladbar ({title}): {e}", file=sys.stderr)
+    local = pick_music()
+    return local, (os.path.splitext(os.path.basename(local))[0] if local else "")
+
+
 def main() -> int:
     if not SECRET:
         print("MARCHA_SOCIAL_RUNNER_SECRET fehlt.", file=sys.stderr)
@@ -73,10 +93,14 @@ def main() -> int:
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 is_reel = kind == "reel"
-                res = render(job, tmp, music=pick_music() if is_reel else None, video=is_reel, carousel=not is_reel)
+                music, music_title = fetch_music(job, tmp) if is_reel else (None, "")
+                res = render(job, tmp, music=music, video=is_reel, carousel=not is_reel)
                 done = {"action": "media_done", "queue_id": qid, "media_refs": job["media_refs"]}
                 if is_reel:
                     done["video_url"] = upload(qid, res["reel"])
+                    if music and music_title:
+                        done["music_track"] = music_title
+                        print(f"  Musik: {music_title}")
                 else:
                     done["media_urls"] = [upload(qid, p) for p in res["carousel"]]
                     # Story zur Bilderstrecke (10.12.2026) → Entwurf im Admin: bevorzugt als Video, sonst als Bild

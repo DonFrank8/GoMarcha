@@ -394,9 +394,14 @@ def make_video(frames: list[tuple[Image.Image, float]], out_path: str, music: st
             filters.append(f"[{last}][v{i}]xfade=transition=fade:duration={fade}:offset={offset:.2f}[x{i}]")
             last = f"x{i}"
         total = sum(d for _, d in frames) + fade
-        audio_in = ["-i", music] if music else ["-f", "lavfi", "-t", f"{total:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
+        # Musik (17.12.2026, Freigabe Frank): Track in Schleife (falls kürzer als das Video), auf Reel-Länge
+        # gekürzt, Lautstärke angeglichen (−14 LUFS, Instagram-Empfehlung), 0,5 s ein- / 1 s ausblenden.
+        audio_in = ["-stream_loop", "-1", "-i", music] if music else ["-f", "lavfi", "-t", f"{total:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
         a_idx = len(frames)
-        afilter = f"[{a_idx}:a]atrim=0:{total:.2f},afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[aout]" if music else f"[{a_idx}:a]anull[aout]"
+        afilter = (
+            f"[{a_idx}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,"
+            f"afade=t=in:st=0:d=0.5,afade=t=out:st={max(0, total - 1.0):.2f}:d=1.0[aout]"
+        ) if music else f"[{a_idx}:a]anull[aout]"
         cmd = ["ffmpeg", "-y", "-loglevel", "error", *inputs, *audio_in,
                "-filter_complex", ";".join(filters + [afilter]), "-map", f"[{last}]", "-map", "[aout]",
                "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(fps), "-b:v", "4M",
