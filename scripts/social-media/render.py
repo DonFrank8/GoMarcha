@@ -394,9 +394,14 @@ def make_video(frames: list[tuple[Image.Image, float]], out_path: str, music: st
             filters.append(f"[{last}][v{i}]xfade=transition=fade:duration={fade}:offset={offset:.2f}[x{i}]")
             last = f"x{i}"
         total = sum(d for _, d in frames) + fade
-        audio_in = ["-i", music] if music else ["-f", "lavfi", "-t", f"{total:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
+        # Musik (17.12.2026, Freigabe Frank): Track in Schleife (falls kürzer als das Video), auf Reel-Länge
+        # gekürzt, Lautstärke angeglichen (−14 LUFS, Instagram-Empfehlung), 0,5 s ein- / 1 s ausblenden.
+        audio_in = ["-stream_loop", "-1", "-i", music] if music else ["-f", "lavfi", "-t", f"{total:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
         a_idx = len(frames)
-        afilter = f"[{a_idx}:a]atrim=0:{total:.2f},afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[aout]" if music else f"[{a_idx}:a]anull[aout]"
+        afilter = (
+            f"[{a_idx}:a]atrim=0:{total:.2f},asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,aformat=channel_layouts=stereo,"
+            f"afade=t=in:st=0:d=0.5,afade=t=out:st={max(0, total - 1.0):.2f}:d=1.0[aout]"
+        ) if music else f"[{a_idx}:a]anull[aout]"
         cmd = ["ffmpeg", "-y", "-loglevel", "error", *inputs, *audio_in,
                "-filter_complex", ";".join(filters + [afilter]), "-map", f"[{last}]", "-map", "[aout]",
                "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(fps), "-b:v", "4M",
@@ -404,8 +409,31 @@ def make_video(frames: list[tuple[Image.Image, float]], out_path: str, music: st
         subprocess.run(cmd, check=True)
 
 
+def photo_slide(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Eigenes Reel aus Bildern (17.12.2026): Bild vollständig sichtbar auf unscharfem Hintergrund, ohne Text."""
+    W, H = size
+    canvas = blurred_bg(im, size).convert("RGBA")
+    pic = ImageOps.contain(im, (W - 80, H - 200), Image.LANCZOS)
+    paste_with_shadow(canvas, pic, ((W - pic.size[0]) // 2, (H - pic.size[1]) // 2))
+    return canvas.convert("RGB")
+
+
+def render_slideshow(data: dict, out: str, music: str | None = None) -> dict:
+    """Eigenes Reel (slot_key manual:…) aus 2–10 hochgeladenen Bildern: je Bild 2,5 s, Abschluss gomarcha.com."""
+    os.makedirs(out, exist_ok=True)
+    images = [im for im in (load_image(u) for u in (data.get("images") or [])[:10]) if im is not None]
+    if not images:
+        raise SystemExit("Keine ladbaren Bilder – kein Reel erzeugt.")
+    tall = (1080, 1920)
+    frames = [(photo_slide(im, tall), 2.5) for im in images] + [(outro_slide({"total": 0}, tall, 0), 2.0)]
+    make_video(frames, p := os.path.join(out, "reel.mp4"), music)
+    return {"carousel": [], "reel": p, "events_shown": []}
+
+
 # ── Hauptprogramm ───────────────────────────────────────────────────────────────
 def render(data: dict, out: str, music: str | None = None, max_slides: int = 10, video: bool = True, carousel: bool = True) -> dict:
+    if data.get("mode") == "slideshow":
+        return render_slideshow(data, out, music)
     os.makedirs(out, exist_ok=True)
     loaded: list[tuple[dict, Image.Image]] = []
     for it in data.get("items", []):

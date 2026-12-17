@@ -1419,6 +1419,31 @@ function isManualRow(row: QueueRow): boolean {
   return String((row as { slot_key?: string | null }).slot_key || "").startsWith("manual:");
 }
 
+/** Eigenes Konto – nie als Mitautor einladen. */
+const OWN_IG_HANDLES = new Set(["go.marcha", "gomarcha"]);
+
+/**
+ * Mitautoren für eigene Posts (17.12.2026, Freigabe Frank): nur @-Namen aus der Markierungszeile
+ * (Zeile mit „📍“ oder „🎤“), nicht aus Hashtags oder Fließtext. Geprüft, ohne Duplikate,
+ * ohne eigenes Konto, höchstens MAX_COLLABORATORS.
+ */
+function collaboratorsFromMarkerLine(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const line of String(text || "").split(/\r?\n/)) {
+    if (!line.includes("📍") && !line.includes("🎤")) continue;
+    for (const m of line.matchAll(/@([A-Za-z0-9._]+)/g)) {
+      const h = cleanHandle(m[1].replace(/\.+$/, ""));
+      const k = h.toLowerCase();
+      if (!h || seen.has(k) || OWN_IG_HANDLES.has(k)) continue;
+      seen.add(k);
+      out.push(h);
+      if (out.length >= MAX_COLLABORATORS) return out;
+    }
+  }
+  return out;
+}
+
 async function processManualRow(
   supabase: SupabaseClient,
   row: QueueRow,
@@ -1444,12 +1469,14 @@ async function processManualRow(
   if (caption.replace(/\s+/g, " ").trim().length < 10) {
     return fail("caption_empty: Kein Text – nicht an Postiz geschickt. Bitte Text im Admin ergänzen.");
   }
-  const sources = (Array.isArray(row.media_urls) && row.media_urls.length ? row.media_urls : [row.video_url || row.image_url])
+  // Reel: immer das Video (bei einem Reel aus Bildern stehen in media_urls die Bilder, das fertige Video in video_url)
+  const isReel = String(row.post_stage || "") === "reel";
+  const sources = (isReel && row.video_url ? [row.video_url] : Array.isArray(row.media_urls) && row.media_urls.length ? row.media_urls : [row.video_url || row.image_url])
     .map((u) => String(u || "").trim())
     .filter((u) => /^https:\/\//i.test(u))
     .slice(0, 10);
   if (!sources.length) return fail("manual:media_missing", false);
-  if (String(row.post_stage || "") === "reel" && !isVideoUrl(sources[0])) return fail("manual:reel_needs_video", false);
+  if (isReel && !isVideoUrl(sources[0])) return fail("manual:reel_needs_video", false);
   const targets = integrationTargetsForRow(row, cfg.intIg, cfg.intFb);
   if (!targets.length) return fail("manual:missing_integration");
   const media: PostizMedia[] = [];
@@ -1459,6 +1486,8 @@ async function processManualRow(
     media.push(up.media);
   }
   const postType: PostizRootType = cfg.requireApproval && row.admin_confirmed_at ? "schedule" : "draft";
+  // Mitautoren nur aus dem Text (nicht aus den Hashtags); postizSettings gibt sie nur an Instagram weiter.
+  const igCollaborators = igCollaboratorsEnabled() ? collaboratorsFromMarkerLine(String(row.caption || "")) : [];
   const common = {
     base: cfg.postizBase,
     apiKey: cfg.postizKey,
@@ -1467,16 +1496,30 @@ async function processManualRow(
     caption,
     image: media[0],
     images: media,
-    queueId: row.id
+    queueId: row.id,
+    collaborators: igCollaborators
   };
-  const res = targets.length === 1
-    ? await createPostizPost({ ...common, integrationId: targets[0].integrationId, platform: targets[0].platform })
-    : await createPostizPostMulti({ ...common, targets });
+  const send = (collaborators: string[]) => targets.length === 1
+    ? createPostizPost({ ...common, collaborators, integrationId: targets[0].integrationId, platform: targets[0].platform })
+    : createPostizPostMulti({ ...common, collaborators, targets });
+  let res = await send(igCollaborators);
+  // Ersatzweg: Postiz lehnt sofort ab (4xx) und es waren Mitautoren dabei → einmal ohne Mitautoren.
+  let collaboratorsDropped: null | { status: number; error: string } = null;
+  if (!res.ok && igCollaborators.length && res.status >= 400 && res.status < 500) {
+    const errText = typeof res.body === "string" ? res.body : JSON.stringify(res.body);
+    collaboratorsDropped = { status: res.status, error: String(errText).slice(0, 200) };
+    slog("manual_retry_without_collaborators", { queue_id: row.id, ig_collaborators: igCollaborators, ...collaboratorsDropped });
+    res = await send([]);
+  }
   const ids = res.ok ? extractPostIdsFromCreateResponse(res.body) : [];
   if (!res.ok || !ids.length) {
     const errText = typeof res.body === "string" ? res.body : JSON.stringify(res.body);
-    return fail(`manual:postiz_${res.status}:${String(errText).slice(0, 300)}`);
+    const note = collaboratorsDropped ? " (auch ohne Mitautoren erneut versucht)" : "";
+    return fail(`manual:postiz_${res.status}${note}:${String(errText).slice(0, 300)}`);
   }
+  const droppedNote = collaboratorsDropped
+    ? `Hinweis: ohne Mitautoren gesendet – Postiz lehnte mit ${igCollaborators.map((h) => "@" + h).join(" ")} ab (${collaboratorsDropped.status}): ${collaboratorsDropped.error}`
+    : null;
   const prev = row.postiz_response && typeof row.postiz_response === "object" ? row.postiz_response : {};
   await supabase
     .from("social_queue")
@@ -1490,15 +1533,56 @@ async function processManualRow(
         _marcha_postiz_post_ids: ids,
         _marcha_platforms: targets.map((t) => t.platform),
         _marcha_postiz_mode: postType,
+        ig_collaborators: collaboratorsDropped ? [] : igCollaborators,
+        ...(collaboratorsDropped
+          ? { _marcha_ig_collaborators_dropped: { requested: igCollaborators, ...collaboratorsDropped } }
+          : {}),
         _marcha_handoff_message: postType === "schedule" ? "Eigener Post im Admin freigegeben – in Postiz fest eingeplant." : "Eigener Post als Entwurf an Postiz."
       },
-      last_error: null,
+      last_error: droppedNote ? droppedNote.slice(0, 400) : null,
       posted_at: now(),
       updated_at: now()
     })
     .eq("id", row.id);
-  slog("manual_ok", { queue_id: row.id, postiz_post_ids: ids, post_type: postType, media: media.length });
+  slog("manual_ok", { queue_id: row.id, postiz_post_ids: ids, post_type: postType, media: media.length, ig_collaborators: collaboratorsDropped ? [] : igCollaborators, collaborators_dropped: Boolean(collaboratorsDropped) });
   return { queue_id: row.id, ok: true, manual: true, postiz_post_ids: ids, post_type: postType };
+}
+
+/** Probelauf: nur lesen. Gleiche Regeln wie processManualRow / Event-Post für Mitautoren, Medien, Ziele. */
+async function dryRunPreview(supabase: SupabaseClient, queueId: string, intIg: string, intFb: string): Promise<Record<string, unknown>> {
+  const { data, error } = await supabase.from("social_queue").select("*").eq("id", queueId).maybeSingle();
+  if (error || !data) return { dry_run: true, ok: false, error: error?.message || "Zeile nicht gefunden" };
+  const row = data as QueueRow;
+  const manual = isManualRow(row);
+  const isReel = String(row.post_stage || "") === "reel";
+  const r = row as QueueRow & { music_track?: string | null };
+  let collaborators: string[] = [];
+  if (igCollaboratorsEnabled()) {
+    if (manual) collaborators = collaboratorsFromMarkerLine(String(row.caption || ""));
+    else if (row.event_id) {
+      collaborators = (await buildMentionLine(supabase, [String(row.event_id), ...readCollectionEventIds(row).map(String)])).collaborators;
+    }
+  }
+  const media = manual
+    ? (isReel && row.video_url ? [row.video_url] : Array.isArray(row.media_urls) && row.media_urls.length ? row.media_urls : [row.video_url || row.image_url])
+    : isReel ? [row.video_url] : Array.isArray(row.media_urls) && row.media_urls.length ? row.media_urls : [row.image_url];
+  const waiting = isReel && (manual ? !row.video_url : !(row.video_url && mediaMatches(row)));
+  return {
+    dry_run: true,
+    ok: true,
+    queue_id: row.id,
+    kind: manual ? "manual" : "event",
+    post_stage: row.post_stage ?? null,
+    status: row.status,
+    approved: Boolean(row.admin_confirmed_at),
+    platforms: integrationTargetsForRow(row, intIg, intFb).map((t) => t.platform),
+    ig_collaborators: collaborators,
+    ig_collaborators_switch: igCollaboratorsEnabled() ? "on" : "off",
+    media: media.map((u) => String(u || "")).filter(Boolean).slice(0, 10),
+    reel_video_waiting: waiting,
+    music_track: r.music_track ?? null,
+    caption_preview: manual ? [String(row.caption || "").trim(), String(row.hashtags || "").trim()].filter(Boolean).join("\n\n").slice(0, 500) : null
+  };
 }
 
 async function claimRow(supabase: SupabaseClient, rowId: string): Promise<QueueRow | null> {
@@ -1858,7 +1942,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-  let body: { queue_id?: string; limit?: number; admin_handoff?: boolean } = {};
+  let body: { queue_id?: string; limit?: number; admin_handoff?: boolean; dry_run?: boolean } = {};
   try {
     if (req.method === "POST" && req.headers.get("content-type")?.includes("application/json")) {
       body = await req.json();
@@ -1900,6 +1984,15 @@ Deno.serve(async (req) => {
   }
 
   const supabase = createClient(supabaseUrl, serviceKey);
+
+  // Probelauf (17.12.2026, Freigabe Frank): zeigt für EINE Zeile, was an Postiz ginge – schickt nichts,
+  // lädt nichts hoch, ändert nichts in der Datenbank.
+  if (body.dry_run && body.queue_id) {
+    return new Response(JSON.stringify(await dryRunPreview(supabase, String(body.queue_id), intIg, intFb)), {
+      status: 200,
+      headers: { ...CORS, "Content-Type": "application/json" }
+    });
+  }
 
   // Social-Planer-Einstellungen (SQL #29, 16.11.2026): Not-Aus + Freigabe nur im Admin.
   let requireApproval = false;
@@ -2025,7 +2118,8 @@ Deno.serve(async (req) => {
       continue;
     }
     // Reel (2.12.2026): ohne passendes Video nicht anfassen – das Video erzeugt scripts/social-media.
-    if (String(row.post_stage || "").trim() === "reel" && !isManualRow(row) && !(row.video_url && mediaMatches(row))) {
+    // Eigenes Reel aus Bildern (17.12.2026): ebenfalls warten, bis video_url gesetzt ist.
+    if (String(row.post_stage || "").trim() === "reel" && (isManualRow(row) ? !row.video_url : !(row.video_url && mediaMatches(row)))) {
       results.push({ queue_id: row.id, skipped: true, reason: "reel_video_missing" });
       continue;
     }

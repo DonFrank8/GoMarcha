@@ -174,7 +174,7 @@
   function statusOf(row) {
     const s = String(row.status || "");
     const mode = row.postiz_response?._marcha_postiz_mode;
-    if ((s === "pending" || s === "draft") && row.post_stage === "reel" && !isManual(row) && !(row.video_url && mediaOk(row))) {
+    if ((s === "pending" || s === "draft") && row.post_stage === "reel" && (isManual(row) ? !row.video_url : !(row.video_url && mediaOk(row)))) {
       return { text: "🎬 Video wird erstellt (stündlich) – danach freigeben", cls: "wait", canEdit: true };
     }
     if (s === "pending" || s === "draft") return { text: "⏳ wartet auf deine Freigabe", cls: "wait", canApprove: true, canEdit: true };
@@ -246,7 +246,7 @@
         getClient().from("social_planner_settings").select("paused,require_approval").eq("id", 1).maybeSingle(),
         getClient()
           .from("social_queue")
-          .select("id,slot_key,status,post_stage,event_id,occurrence_date,collection_event_ids,scheduled_at,title,caption,hashtags,image_url,resolved_image_url,caption_template_id,admin_confirmed_at,last_error,postiz_response,media_urls,video_url,media_refs,media_error")
+          .select("id,slot_key,status,post_stage,event_id,occurrence_date,collection_event_ids,scheduled_at,title,caption,hashtags,image_url,resolved_image_url,caption_template_id,admin_confirmed_at,last_error,postiz_response,media_urls,video_url,media_refs,media_error,music_track")
           .not("slot_key", "is", null)
           .neq("status", "skipped")
           .gte("scheduled_at", from.toISOString())
@@ -382,6 +382,7 @@
     };
     if (st.canApprove) btn("✅ Freigeben", "btn-pill--hero", () => approve(row));
     if (st.canEdit && kind !== "story") btn("✏️ Text ändern", "btn-pill--soft", () => editText(row, body));
+    if (st.canEdit && kind !== "story" && (isManual(row) || row.post_stage === "reel")) btn("🔍 Probelauf", "btn-pill--soft", () => dryRun(row));
     const canva = row.postiz_response?._marcha_story?.canva_url;
     if (canva) actions.append(el("a", { class: "btn-pill btn-pill--soft", href: canva, target: "_blank", rel: "noopener", text: "🎨 In Canva ansehen" }));
     // Story herunterladen (10.12.2026): zum Ansehen in groß oder zum Posten von Hand (Link-Sticker, Markierungen)
@@ -404,6 +405,9 @@
 
   function manualMediaLabel(row) {
     const urls = Array.isArray(row.media_urls) ? row.media_urls : [];
+    if (row.post_stage === "reel" && urls.length && !urls.some((u) => /\.mp4(\?|$)/i.test(String(u)))) {
+      return `🖼️ ${urls.length} eigene Bilder → Reel mit Musik${row.video_url ? "" : " (Video wird erstellt)"}`;
+    }
     if (row.video_url || urls.some((u) => /\.mp4(\?|$)/i.test(String(u)))) return "🎬 Eigenes Video";
     return urls.length > 1 ? `🖼️ ${urls.length} eigene Bilder (Bilderstrecke)` : "🖼️ Eigenes Bild";
   }
@@ -412,8 +416,8 @@
     const box = el("div");
     const ok = mediaOk(row);
     if (row.post_stage === "reel") {
-      if (row.video_url && ok) {
-        box.append(el("p", { class: "sw-media-note", text: "🎬 Video ist fertig (ohne Musik – Musik kannst du beim Posten in der Instagram-App wählen)." }));
+      if (row.video_url && (ok || isManual(row))) {
+        box.append(el("p", { class: "sw-media-note", text: row.music_track ? `🎬 Video ist fertig – Musik: 🎵 ${row.music_track}` : "🎬 Video ist fertig (ohne Musik – Musik kannst du beim Posten in der Instagram-App wählen)." }));
         const links = el("div", { class: "sw-actions" });
         links.append(el("a", { class: "btn-pill btn-pill--soft", href: row.video_url, target: "_blank", rel: "noopener", text: "▶️ Video ansehen" }));
         links.append(el("a", { class: "btn-pill btn-pill--soft", href: `${row.video_url}?download=marcha-reel.mp4`, text: "⬇️ Video herunterladen" }));
@@ -465,7 +469,7 @@
       <div class="sw-new__row">
         <label>Art
           <select id="swNewKind">
-            <option value="reel">🎬 Reel (Video, beste Reichweite)</option>
+            <option value="reel">🎬 Reel (Video oder 2–10 Bilder mit Musik, beste Reichweite)</option>
             <option value="post">🖼️ Post (Bild, Bilderstrecke oder Video)</option>
             <option value="story">📱 Story (Instagram, 1 Bild oder Video)</option>
           </select>
@@ -497,10 +501,10 @@
       $("swNewTextLabel").hidden = story;
       $("swNewFb").disabled = story;
       if (story) $("swNewFb").checked = false;
-      $("swNewFiles").multiple = kind === "post";
-      $("swNewFiles").accept = kind === "reel" ? "video/mp4" : "video/mp4,image/jpeg,image/png";
+      $("swNewFiles").multiple = kind === "post" || kind === "reel";
+      $("swNewFiles").accept = "video/mp4,image/jpeg,image/png";
       $("swNewHint").textContent = kind === "reel"
-        ? `Video als MP4, Hochformat 9:16, bis ${MAX_VIDEO_MB} MB. iPhone-Videos (.mov) bitte vorher als MP4 exportieren.`
+        ? `Ein Video als MP4 (Hochformat 9:16, bis ${MAX_VIDEO_MB} MB; iPhone .mov bitte als MP4 exportieren) – oder 2–10 Bilder (JPG/PNG): daraus wird automatisch ein Reel mit Musik (dauert bis zu 1 Std., daher mindestens 2 Std. im Voraus einplanen).`
         : kind === "story"
           ? `Ein Bild (JPG/PNG, bis ${MAX_IMAGE_MB} MB) oder ein Video (MP4, bis ${MAX_VIDEO_MB} MB), Hochformat 9:16. Stories gehen nur auf Instagram.`
           : `Ein Video (MP4) oder 1–10 Bilder (JPG/PNG, je bis ${MAX_IMAGE_MB} MB) – mehrere Bilder werden eine Bilderstrecke.`;
@@ -538,7 +542,11 @@
       if (f.size > maxMb * 1024 * 1024) throw new Error(`„${f.name}“ ist zu groß (${(f.size / 1048576).toFixed(1)} MB, höchstens ${maxMb} MB).`);
     }
     const videos = files.filter(isVideo);
-    if (kind === "reel" && (files.length !== 1 || videos.length !== 1)) throw new Error("Ein Reel braucht genau ein MP4-Video.");
+    // Reel aus Bildern (17.12.2026): 2–10 Bilder → Video mit Musik entsteht in der stündlichen GitHub Action
+    const imageReel = kind === "reel" && !videos.length;
+    if (kind === "reel" && videos.length && files.length !== 1) throw new Error("Ein Reel braucht genau ein MP4-Video – oder 2–10 Bilder ohne Video.");
+    if (imageReel && files.length < 2) throw new Error("Für ein Reel aus Bildern bitte 2–10 Bilder wählen (oder ein MP4-Video).");
+    if (imageReel && Date.parse(scheduledAt) < Date.now() + 2 * 60 * 60 * 1000) throw new Error("Ein Reel aus Bildern braucht mindestens 2 Stunden Vorlauf (das Video wird stündlich erstellt).");
     if (kind === "story" && files.length !== 1) throw new Error("Eine Story braucht genau eine Datei.");
     if (videos.length && files.length > 1) throw new Error("Ein Video bitte allein hochladen (nicht zusammen mit Bildern).");
     if (files.length > 10) throw new Error("Höchstens 10 Bilder.");
@@ -571,10 +579,14 @@
       image_url: urls[0],
       media_urls: urls,
       video_url: video,
-      postiz_response: { _marcha_manual: { kind, created_at: new Date().toISOString(), created_by: s?.session?.user?.email || "admin" } }
+      postiz_response: {
+        _marcha_manual: { kind, created_at: new Date().toISOString(), created_by: s?.session?.user?.email || "admin" },
+        ...(imageReel ? { _marcha_media: { kind: "reel", mode: "slideshow" } } : {})
+      }
     };
     const { error } = await sb.from("social_queue").insert(row);
     if (error) throw new Error(`Speichern fehlgeschlagen: ${error.message}`);
+    if (imageReel) return `Eingeplant für ${dayLabel(scheduledAt)}, ${hm} Uhr. Das Reel-Video mit Musik wird jetzt erstellt (bis zu 1 Std.) – danach beim Eintrag auf „✅ Freigeben“ klicken.`;
     return `Eingeplant für ${dayLabel(scheduledAt)}, ${hm} Uhr. Jetzt unten beim Eintrag auf „✅ Freigeben“ klicken, dann geht er an Postiz.`;
   }
 
@@ -613,6 +625,15 @@
     if (r?.ok) return `✅ Freigegeben und in Postiz für ${timeLabel(row.scheduled_at)} Uhr eingeplant.`;
     if (r?.skipped || r?.error || r?.reason) throw new Error(`Freigegeben, aber Postiz-Übergabe hat nicht geklappt: ${r.reason || r.error || "unbekannt"}`);
     return "Freigegeben – wird beim nächsten Lauf eingeplant.";
+  }
+
+  // Probelauf (17.12.2026): zeigt, was an Postiz ginge (Mitautoren, Medien, Musik) – schickt nichts.
+  async function dryRun(row) {
+    const r = await callFn("social-queue-runner", { queue_id: row.id, admin_handoff: true, dry_run: true });
+    if (!r?.ok) throw new Error(`Probelauf fehlgeschlagen: ${r?.error || "unbekannt"}`);
+    const collab = r.ig_collaborators_switch === "off" ? "aus (Schalter)" : r.ig_collaborators?.length ? r.ig_collaborators.map((h) => `@${h}`).join(" ") : "keine";
+    const media = r.reel_video_waiting ? "Video wird noch erstellt" : `${(r.media || []).length} Datei(en)${(r.media || []).some((u) => /\.mp4(\?|$)/i.test(u)) ? " (Video)" : ""}`;
+    return `🔍 Probelauf (nichts gesendet) – Ziele: ${(r.platforms || []).join(" + ") || "keine"} · Instagram-Mitautoren: ${collab} · Medien: ${media} · Musik: ${r.music_track || "keine"}`;
   }
 
   function editText(row, body) {
