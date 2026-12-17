@@ -1,7 +1,16 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 16.12.2026.
+Merkliste für die nächsten Sessions. Stand: 17.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
+
+## 🎵 17.12.2026: Musik in Reels + Mitautoren bei eigenen Posts (Auftrag Frank) – IM AUGE BEHALTEN
+- **Änderung 1 (Mitautoren):** Eigene Posts laden die @-Namen aus der Zeile mit 📍/🎤 als Instagram-Mitautoren ein (max. 3, ohne go.marcha, Schalter `MARCHA_IG_COLLABORATORS`); lehnt Postiz sofort ab → einmal ohne Mitautoren, Hinweis auf der Admin-Karte. Branch `feat/eigener-post-mitautoren` (7151d82, c6dfe37).
+- **Änderung 2 (Musik):** Reels bekommen automatisch Musik (rotierend, gekürzt, ein-/ausgeblendet, −14 LUFS); eigenes Reel aus 2–10 Bildern (Diashow mit Musik, mind. 2 Std. Vorlauf); Knopf „🔍 Probelauf“ im Admin (schickt nichts). Branch `feat/reel-musik` (baut auf Änderung 1 auf; 9efd3b5 … 7943ca0).
+- ✅ 17.12. (Freigabe Frank): SQL #42 `supabase-social-music.sql` ausgeführt und geprüft (Bucket `social-music`, Tabelle `social_music` mit RLS ohne Policies, Spalte `social_queue.music_track`). 8 Tracks in `social_music` eingetragen (Reihenfolge: One More Dance, Old School Salsa 04, Sports Rock, Funky Groovy, Karma, Salsa Estilo New York 03, Cat Walk, Hip-Hop Break Dance; Quellen Mixkit + Pixabay, nur Tracks ohne Content-ID).
+- [ ] **Noch NICHT live:** MP3s in Bucket `social-music` hochladen, `social-week-planner` + `social-queue-runner` deployen, danach Branch `feat/reel-musik` auf `main` (erst nach dem Deploy – sonst ruft der Probelauf-Knopf den alten Versender auf). Wartet auf Franks Supabase-CLI-Login (`npx supabase login`).
+- [ ] **Beobachten (2–3 Wochen):** Reichweite Reels mit Musik vs. vorher ohne (Metricool); schaltet Instagram ein Reel wegen der Musik stumm oder kommt ein Copyright-Hinweis → Track in `social_music` auf `active = false`.
+- [ ] Aktuelle Hits gehen nicht automatisch (Lizenz; Instagram-Musikbibliothek nur in der App). Idee: wichtige Reels (Freitag) ab und zu von Hand in der Instagram-App mit Trend-Song posten. Falls mehr/„aktueller“ Sound gewünscht: Abo wie Epidemic Sound (ca. 10–17 €/Monat) prüfen.
+- Neue Tracks: MP3 in Storage → `social-music` hochladen + Zeile in `social_music` (title, file_path, source, license, sort_order). Bei Pixabay nur Tracks ohne „Content ID“ nehmen.
 
 ## 🔗 10.12.2026: Veranstalter-Seite auf spanische Adresse (Yuri B1, Teil 1) – LIVE
 - **Live seit 10.12. (Freigabe Frank):** `veranstalter.html` → **`organizadores.html`**; alte Adresse leitet weiter (inkl. `?source=…` und Login-Link) – auf gomarcha.com geprüft. Geändert: WhatsApp-Texte im Admin, Fußzeile, Formular-Hinweis, Login-Mail-Rücksprung, Sitemap. Supabase-Login braucht keine Änderung (alle gomarcha.com-Adressen erlaubt).
@@ -37,7 +46,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] Gospel Marbella: optional offizielles Plakat (25 DIC 19h) im 4:5-Format statt Chorfoto.
 - [ ] Erster echter Test: Frank lädt das Weihnachtsvideo im Admin als Reel hoch und gibt frei → prüfen, dass es in Postiz eingeplant ist.
 - [ ] Danach 8 Metricool-Entwürfe als eigene Posts anlegen (16.12. Lola's Cuban Groove, 18.12. Zambomba Fuengirola, 19.12. Rincón Salsa, 23.12. Nochebuena Lola's, 24.12. Feliz Navidad, 25.12. Gospel Marbella, 26.12. Queen of Magic, 27.12. Nochevieja) + Marcha-Video „Semana navideña“ als Reel (Vorschlag 15.12. 19:00). 6 doppelte Metricool-Entwürfe weglassen. Frank löscht danach alle 14 Entwürfe in Metricool.
-- Info: automatische Freitags-Reels haben noch **keine Musik** (`scripts/social-media/music/` leer).
+- Info: automatische Freitags-Reels haben noch **keine Musik** (`scripts/social-media/music/` leer). → wird mit „Musik in Reels“ (17.12.) gelöst, siehe oben.
 
 ## 📣 14.12.2026: Reichweite Instagram (Auftrag Frank, A–D) – LIVE (Freigabe Frank 14.12.)
 Branch `claude/sweet-johnson-d2o34q` (Commits 9391fcf, 4501599, 4a77580). Schon vorher vorhanden: @-Zeile für Band+Lokal in jedem Feed-Post/Reel (auch Sammelposts), Collab-Einladung über Postiz (max. 3, an/aus per Secret `MARCHA_IG_COLLABORATORS`), Teil-Paket mit Story-Bild.
