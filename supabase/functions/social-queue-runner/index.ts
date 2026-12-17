@@ -1497,14 +1497,27 @@ async function processManualRow(
     queueId: row.id,
     collaborators: igCollaborators
   };
-  const res = targets.length === 1
-    ? await createPostizPost({ ...common, integrationId: targets[0].integrationId, platform: targets[0].platform })
-    : await createPostizPostMulti({ ...common, targets });
+  const send = (collaborators: string[]) => targets.length === 1
+    ? createPostizPost({ ...common, collaborators, integrationId: targets[0].integrationId, platform: targets[0].platform })
+    : createPostizPostMulti({ ...common, collaborators, targets });
+  let res = await send(igCollaborators);
+  // Ersatzweg: Postiz lehnt sofort ab (4xx) und es waren Mitautoren dabei → einmal ohne Mitautoren.
+  let collaboratorsDropped: null | { status: number; error: string } = null;
+  if (!res.ok && igCollaborators.length && res.status >= 400 && res.status < 500) {
+    const errText = typeof res.body === "string" ? res.body : JSON.stringify(res.body);
+    collaboratorsDropped = { status: res.status, error: String(errText).slice(0, 200) };
+    slog("manual_retry_without_collaborators", { queue_id: row.id, ig_collaborators: igCollaborators, ...collaboratorsDropped });
+    res = await send([]);
+  }
   const ids = res.ok ? extractPostIdsFromCreateResponse(res.body) : [];
   if (!res.ok || !ids.length) {
     const errText = typeof res.body === "string" ? res.body : JSON.stringify(res.body);
-    return fail(`manual:postiz_${res.status}:${String(errText).slice(0, 300)}`);
+    const note = collaboratorsDropped ? " (auch ohne Mitautoren erneut versucht)" : "";
+    return fail(`manual:postiz_${res.status}${note}:${String(errText).slice(0, 300)}`);
   }
+  const droppedNote = collaboratorsDropped
+    ? `Hinweis: ohne Mitautoren gesendet – Postiz lehnte mit ${igCollaborators.map((h) => "@" + h).join(" ")} ab (${collaboratorsDropped.status}): ${collaboratorsDropped.error}`
+    : null;
   const prev = row.postiz_response && typeof row.postiz_response === "object" ? row.postiz_response : {};
   await supabase
     .from("social_queue")
@@ -1518,15 +1531,18 @@ async function processManualRow(
         _marcha_postiz_post_ids: ids,
         _marcha_platforms: targets.map((t) => t.platform),
         _marcha_postiz_mode: postType,
-        ig_collaborators: igCollaborators,
+        ig_collaborators: collaboratorsDropped ? [] : igCollaborators,
+        ...(collaboratorsDropped
+          ? { _marcha_ig_collaborators_dropped: { requested: igCollaborators, ...collaboratorsDropped } }
+          : {}),
         _marcha_handoff_message: postType === "schedule" ? "Eigener Post im Admin freigegeben – in Postiz fest eingeplant." : "Eigener Post als Entwurf an Postiz."
       },
-      last_error: null,
+      last_error: droppedNote ? droppedNote.slice(0, 400) : null,
       posted_at: now(),
       updated_at: now()
     })
     .eq("id", row.id);
-  slog("manual_ok", { queue_id: row.id, postiz_post_ids: ids, post_type: postType, media: media.length, ig_collaborators: igCollaborators });
+  slog("manual_ok", { queue_id: row.id, postiz_post_ids: ids, post_type: postType, media: media.length, ig_collaborators: collaboratorsDropped ? [] : igCollaborators, collaborators_dropped: Boolean(collaboratorsDropped) });
   return { queue_id: row.id, ok: true, manual: true, postiz_post_ids: ids, post_type: postType };
 }
 
