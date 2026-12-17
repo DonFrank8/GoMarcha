@@ -1419,6 +1419,31 @@ function isManualRow(row: QueueRow): boolean {
   return String((row as { slot_key?: string | null }).slot_key || "").startsWith("manual:");
 }
 
+/** Eigenes Konto – nie als Mitautor einladen. */
+const OWN_IG_HANDLES = new Set(["go.marcha", "gomarcha"]);
+
+/**
+ * Mitautoren für eigene Posts (17.12.2026, Freigabe Frank): nur @-Namen aus der Markierungszeile
+ * (Zeile mit „📍“ oder „🎤“), nicht aus Hashtags oder Fließtext. Geprüft, ohne Duplikate,
+ * ohne eigenes Konto, höchstens MAX_COLLABORATORS.
+ */
+function collaboratorsFromMarkerLine(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const line of String(text || "").split(/\r?\n/)) {
+    if (!line.includes("📍") && !line.includes("🎤")) continue;
+    for (const m of line.matchAll(/@([A-Za-z0-9._]+)/g)) {
+      const h = cleanHandle(m[1].replace(/\.+$/, ""));
+      const k = h.toLowerCase();
+      if (!h || seen.has(k) || OWN_IG_HANDLES.has(k)) continue;
+      seen.add(k);
+      out.push(h);
+      if (out.length >= MAX_COLLABORATORS) return out;
+    }
+  }
+  return out;
+}
+
 async function processManualRow(
   supabase: SupabaseClient,
   row: QueueRow,
@@ -1459,6 +1484,8 @@ async function processManualRow(
     media.push(up.media);
   }
   const postType: PostizRootType = cfg.requireApproval && row.admin_confirmed_at ? "schedule" : "draft";
+  // Mitautoren nur aus dem Text (nicht aus den Hashtags); postizSettings gibt sie nur an Instagram weiter.
+  const igCollaborators = igCollaboratorsEnabled() ? collaboratorsFromMarkerLine(String(row.caption || "")) : [];
   const common = {
     base: cfg.postizBase,
     apiKey: cfg.postizKey,
@@ -1467,7 +1494,8 @@ async function processManualRow(
     caption,
     image: media[0],
     images: media,
-    queueId: row.id
+    queueId: row.id,
+    collaborators: igCollaborators
   };
   const res = targets.length === 1
     ? await createPostizPost({ ...common, integrationId: targets[0].integrationId, platform: targets[0].platform })
@@ -1490,6 +1518,7 @@ async function processManualRow(
         _marcha_postiz_post_ids: ids,
         _marcha_platforms: targets.map((t) => t.platform),
         _marcha_postiz_mode: postType,
+        ig_collaborators: igCollaborators,
         _marcha_handoff_message: postType === "schedule" ? "Eigener Post im Admin freigegeben – in Postiz fest eingeplant." : "Eigener Post als Entwurf an Postiz."
       },
       last_error: null,
@@ -1497,7 +1526,7 @@ async function processManualRow(
       updated_at: now()
     })
     .eq("id", row.id);
-  slog("manual_ok", { queue_id: row.id, postiz_post_ids: ids, post_type: postType, media: media.length });
+  slog("manual_ok", { queue_id: row.id, postiz_post_ids: ids, post_type: postType, media: media.length, ig_collaborators: igCollaborators });
   return { queue_id: row.id, ok: true, manual: true, postiz_post_ids: ids, post_type: postType };
 }
 
