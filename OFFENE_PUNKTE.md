@@ -111,7 +111,7 @@ Branch `claude/sweet-johnson-d2o34q` (Commits 9391fcf, 4501599, 4a77580). Schon 
 
 ## 🎄 10.12.2026: Lola's Flyer
 - Nochebuena (Kit 22, Event **379** „Nochebuena en Lola's con DJ Chaves“, 24.12. 13:00, freigegeben): Flyer schwarz-gold mit echtem Sektkübel-Foto (Produktfoto von Lola's – Bildrechte-Risiko trägt der Kunde lt. Frank) + neuem Foto DJ Chaves. Gläser-Foto Unsplash `ilxBTfnmzIg`.
-- DJ Chaves8 18.12. 22:00 (18.12.): Flyer „Weihnachtshütte“ (Foto weißes Shirt, freigestellt, ohne Mütze) von Alejandro gewählt → Kit **29** im Portal, Event **423** angelegt (22:00, Flyer als Bild). Altes Kit 5 auf nur Sa 19.12. 23:00 umgestellt (Bild nennt noch Fr+Sa). Offen: Meraki 19:00 (Event 422/Kit 23) abgesagt?
+- DJ Chaves8 18.12. 22:00 (18.12.): Flyer „Weihnachtshütte“ (Foto weißes Shirt, freigestellt, ohne Mütze) von Alejandro gewählt → Kit **29** im Portal, Event **423** angelegt (22:00, Flyer als Bild). Kit 5 = Sa 19.12. 23:00 mit neuem Samstags-Flyer (2026-12-19-lolas-dj-chaves8-*). Kein Marcha-Event für Sa angelegt; Uhrzeit 23:00 aus altem Paket. Offen: Meraki 19:00 (Event 422/Kit 23) abgesagt?
 - [ ] Offen: Petra-Passwort (welches Konto?), Event 217 umbenennen/Bild?, DJ Chaves am 24.12. bestätigt?
 
 ## 💶 9.12.2026: Rincón-Zahlung korrigiert + Kunden-Admin überarbeiten
