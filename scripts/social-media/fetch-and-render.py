@@ -93,7 +93,8 @@ def main() -> int:
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 is_reel = kind == "reel"
-                music, music_title = fetch_music(job, tmp) if is_reel else (None, "")
+                # Musik fürs Reel und (seit 19.12.2026) fürs Story-Video zur Bilderstrecke – die Bilder selbst bleiben ohne Ton
+                music, music_title = fetch_music(job, tmp)
                 res = render(job, tmp, music=music, video=is_reel, carousel=not is_reel)
                 done = {"action": "media_done", "queue_id": qid, "media_refs": job["media_refs"]}
                 if is_reel:
@@ -107,6 +108,9 @@ def main() -> int:
                     story_file = res.get("story_video") or res.get("story_grid")
                     if story_file:
                         done["story_url"] = upload(qid, story_file)
+                        if music and music_title and story_file == res.get("story_video"):
+                            done["music_track"] = music_title
+                            print(f"  Musik (Story-Video): {music_title}")
                 out = call(done)
                 print(f"  ok: {len(done.get('media_urls', [])) or 1} Datei(en), gespeichert={out.get('ok')}")
         except BaseException as e:  # noqa: BLE001 – auch SystemExit aus render()

@@ -248,8 +248,8 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
           : {}),
       };
     });
-    // Musik nur fürs Reel (Bilderstrecke und ihr Story-Video bleiben ohne Musik)
-    const reelJobs = jobs.filter((j) => j.kind === "reel");
+    // Musik fürs Reel und (seit 19.12.2026) fürs Story-Video zur Bilderstrecke; die Bilder selbst bleiben ohne Ton
+    const reelJobs = jobs.filter((j) => j.kind === "reel" || j.kind === "carousel");
     if (reelJobs.length) {
       const music = await loadMusicPicker(rest, base);
       if (music.enabled) {
@@ -293,7 +293,7 @@ async function handleMediaAction(body: any, base: string, service: string): Prom
     if (urls) patch.media_urls = urls;
     if (video) patch.video_url = video;
     // Musik (SQL #42): nur mitschicken, wenn ein Track lief – sonst bleibt die Spalte unberührt
-    if (video && body?.music_track) patch.music_track = String(body.music_track).slice(0, 200);
+    if ((video || body?.story_url) && body?.music_track) patch.music_track = String(body.music_track).slice(0, 200);
     const res = await rest(`social_queue?id=eq.${queueId}&status=in.(pending,draft,ready_for_postiz)`, {
       method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(patch),
     });
