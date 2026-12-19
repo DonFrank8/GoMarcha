@@ -23,7 +23,9 @@
   const DAYS_AHEAD = 8;
   const COLS = "id,name,artist_name,genre,event_date,event_time,location_name,city,image_url,price_text,status," +
     "is_recurring,recurrence_type,recurrence_weekday,recurrence_day_of_month,recurrence_start_date,recurrence_end_date," +
-    "artist_instagram,venue_instagram,contact_email";
+    "artist_instagram,venue_instagram";
+  // contact_email ist für angemeldete Nutzer gesperrt (Sicherheits-Härtung Teil 7) → über die Admin-Funktion
+  // marcha_admin_event_private nachladen (19.12.2026, vorher „permission denied for table events“).
 
   const ES_DAY = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   const EN_DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -143,7 +145,19 @@
     if (series.error) throw series.error;
     const seen = new Set();
     const all = [...(single.data || []), ...(series.data || [])].filter((e) => !seen.has(e.id) && seen.add(e.id));
+    await addContactEmails(c, all);
     return occurrences(all, from, to);
+  }
+
+  // Kontakt-E-Mail nur für den E-Mail-Knopf; fehlt sie (Funktion nicht erreichbar), lädt die Liste trotzdem.
+  async function addContactEmails(c, events) {
+    const ids = [...new Set(events.map((e) => Number(e.id)).filter(Number.isFinite))];
+    for (let i = 0; i < ids.length; i += 500) {
+      const { data, error } = await c.rpc("marcha_admin_event_private", { p_ids: ids.slice(i, i + 500) });
+      if (error) { console.warn("[Teil-Pakete] Kontakt-E-Mails nicht geladen", error.message); return; }
+      const byId = new Map((data || []).map((x) => [Number(x.id), x]));
+      for (const e of events) if (byId.has(Number(e.id))) e.contact_email = byId.get(Number(e.id)).contact_email || null;
+    }
   }
 
   // ── Texte ────────────────────────────────────────────────────────────────────
