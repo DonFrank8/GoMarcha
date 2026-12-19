@@ -220,6 +220,7 @@ Testlauf mit Live-Daten (nur lesend): W50 Mo 10 von 38 (1.274 Zeichen statt 3.60
     - Cloudflare ist Gratis-Tarif → Domain liegt vermutlich bei Namecheap.
     - ✅ Domain eingetragen: Namecheap 11.04.2026, 11,48 $ ≈ 9,87 € (Order 242730760), gültig bis 12.04.2027, Auto-Renew an. [ ] Beleg aus Namecheap → Billing History → Details hochladen.
     - ✅ Claude-Abo eingetragen: 27.05., 01.06. (24,20 €), 27.06., 16.10., 16.11. – je 21,78 € inkl. 21 % IVA (laut claude.ai → Abrechnung). Juli–Sept. keine Rechnung (Abo pausiert?). Nächste ca. 16.12. → dann im Admin ergänzen. [ ] Belege dort als PDF laden.
+    - ✅ 19.12. Dezember-Mails geprüft (Freigabe Frank), eingetragen: #12 Anthropic Extra-Guthaben 14.12. (25,00 € + 5,25 € IVA = 30,25 €) und #13 Claude-Abo 16.12. (18,00 € + 3,78 € IVA = 21,78 €). PDFs (Rechnung + Beleg je Posten) liegen im Drive unter `GoMarcha/Buchhaltung/2026-12/`. [ ] Rechnungs-PDF im Admin als „📎 Beleg“ anhängen (Claude kann das, sobald Frank im Browser-Fenster im Admin angemeldet ist). Sonst im Dezember keine Marcha-Kosten per Mail (Postiz: keine Rechnung → Kontoauszug prüfen).
     - Stand 10.12.: 11 Ausgaben, 193,89 € netto + 22,94 € IVA = 216,83 €.
     Privat (nicht eintragen): DIGI (Internet zuhause), Threema, Google One, Grok (Test).
   - [x] Musik: Videos automatisch mit eingebauter lizenzfreier Musik – erledigt 17.12. (siehe „Musik in Reels“).
