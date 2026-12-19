@@ -16,6 +16,12 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] **Shiaoko** (befreundete Band, Iván Sáez/Okosax + Linet Varela/Shia, La Cala de Mijas, IG @shiaoko, Spotify-Artist 4ROdF5h3gEuMC6yIMsdjMd – BOMBEA, SEÑORITA, BUENA VIBRA, CUÉNTALE …): Frank fragt Iván per WhatsApp nach MP3s (nicht von Spotify/YouTube mitschneiden) und ob @go.marcha bei ihrem Vertrieb auf die Whitelist kommt (sonst kann Instagram stummschalten). Dateien in Downloads → Claude lädt sie hoch, Quelle „Shiaoko (mit Erlaubnis der Band)“, in Reels @shiaoko nennen. Bis dahin: Shiaoko-Songs von Hand über die Instagram-Musikauswahl nutzen.
 - Neue Tracks: MP3 in Storage → `social-music` hochladen + Zeile in `social_music` (title, file_path, source, license, sort_order). Bei Pixabay nur Tracks ohne „Content ID“ nehmen.
 
+## 🛠 19.12.2026: Teil-Pakete im Admin repariert – LIVE (Freigabe Frank)
+- Fehler „Teil-Pakete konnten nicht geladen werden: permission denied for table events“ seit 14.12. (4501599 fragte `contact_email` direkt ab; Spalte ist für authenticated gesperrt, Härtung Teil 7). Fix 00c6a63: E-Mail über `marcha_admin_event_private`, Admin `admin-share-kit.js?v=2026.12.19-teilpakete-fix-1`. Datenbank unverändert.
+- Merke: neue Admin-Abfragen auf `events` nie mit `contact_email`/`submitted_by`/`verification_notes` – immer über die Admin-Funktion.
+- [ ] Frank: Admin neu laden → Social → „📤 Bands & Lokale – Teil-Pakete“ lädt ohne rote Meldung.
+- Apple 19.12.: weiter „Warten auf Prüfung“ (Build 4, eingereicht 16.12.).
+
 ## 🎬 19.12.2026: Mehr Reels statt Bilderstrecken (Variante B, Freigabe Frank) – LIVE
 - Mo 13:30 „La semana en la Costa“ und Do 20:00 „Planes de finde“ sind jetzt **Reels mit Musik** (vorher Sammelpost bzw. Bilderstrecke); Fr-Reel bleibt → 3 Reels/Woche, keine automatische Bilderstrecke mehr. Slot-IDs unverändert (`mon_collection`, `thu_collection`). Wechselt die Art eines offenen Eintrags, verwirft der Planer alte Medien → neu gerendert.
 - Story-Video zur Bilderstrecke bekommt ebenfalls Musik (greift nur noch, falls es wieder Bilderstrecken gibt).
