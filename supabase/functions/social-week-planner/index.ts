@@ -416,6 +416,12 @@ Deno.serve(async (req: Request) => {
           const patch: Record<string, unknown> = { ...rowFromPlan(a.plan), updated_at: new Date().toISOString() };
           delete patch.status;
           delete patch.retry_count;
+          // Art gewechselt (z. B. Bilderstrecke → Reel, 19.12.2026): alte Medien verwerfen, damit neu gerendert wird
+          if (String(a.row?.post_stage || "") !== String(patch.post_stage || "")) {
+            patch.media_refs = null;
+            patch.media_urls = null;
+            patch.video_url = null;
+          }
           if (a.plan.type === "single" && !a.mainChanged) {
             // gleiches Highlight: KI-Text behalten, nur Bild/Daten auffrischen
             delete patch.caption;

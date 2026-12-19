@@ -22,10 +22,10 @@
   const SUPABASE_ANON_KEY = "sb_publishable__H_WNdy1NIfoQbQfyNILKQ_Qb8wQfgn";
   const TZ = "Europe/Madrid";
   const SLOT_LABEL = {
-    mon_collection: "Sammelpost „La semana en la Costa“",
+    mon_collection: "🎬 Reel „La semana en la Costa“",
     tue_highlight: "Highlight (Dienstag)",
     wed_highlight: "Highlight (Mittwoch)",
-    thu_collection: "Bilderstrecke „Planes de finde“",
+    thu_collection: "🎬 Reel „Planes de finde“",
     fri_reel: "🎬 Reel „Este finde en la Costa“",
     sat_highlight: "Highlight (Samstag)",
     sun_collection: "Sammelpost „Domingo en la Costa“",

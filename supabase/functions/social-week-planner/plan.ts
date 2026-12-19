@@ -42,11 +42,13 @@ export interface SlotDef {
 // 9.12.2026 (Frank): Uhrzeiten nach Metricool „beste Zeit“ (Follower am aktivsten ~20:00, Sa auch 16:00).
 //   Mo bleibt 13:30 (sonst fielen Montags-Events vor dem Abend raus), So 13:00 statt 11:00 (Sonntags-Events
 //   zählen nur, wenn sie nach dem Post beginnen), Di/Do 20:00, Sa 16:00.
+// 19.12.2026 (Frank, Variante B): mehr Reels statt Bilderstrecken – Mo („La semana“) und Do („Planes de finde“)
+//   sind jetzt Reels (Video mit Musik). Slot-IDs bleiben gleich, damit vorhandene Einträge weiter passen.
 export const WEEKLY_SLOTS: SlotDef[] = [
-  { id: "mon_collection", weekday: 1, time: "13:30", type: "collection", days: [1, 2, 3, 4], scope: "weekdays" },
+  { id: "mon_collection", weekday: 1, time: "13:30", type: "reel", days: [1, 2, 3, 4], scope: "weekdays" },
   { id: "tue_highlight", weekday: 2, time: "20:00", type: "single", days: [3, 4] },
   { id: "wed_highlight", weekday: 3, time: "20:30", type: "single", days: [4, 5, 6, 0] },
-  { id: "thu_collection", weekday: 4, time: "20:00", type: "collection", days: [5, 6, 0], scope: "weekend", media: "carousel" },
+  { id: "thu_collection", weekday: 4, time: "20:00", type: "reel", days: [5, 6, 0], scope: "weekend" },
   { id: "fri_reel", weekday: 5, time: "17:00", type: "reel", days: [5, 6, 0], scope: "reel" },
   { id: "sat_highlight", weekday: 6, time: "16:00", type: "single", days: [6, 0] },
   { id: "sun_collection", weekday: 7, time: "13:00", type: "collection", days: [0], scope: "sunday" },
