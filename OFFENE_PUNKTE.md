@@ -1,6 +1,6 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 17.12.2026.
+Merkliste für die nächsten Sessions. Stand: 19.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🎵 17.12.2026: Musik in Reels + Mitautoren bei eigenen Posts (Auftrag Frank) – IM AUGE BEHALTEN
@@ -15,6 +15,14 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] Aktuelle Hits gehen nicht automatisch (Lizenz; Instagram-Musikbibliothek nur in der App). Idee: wichtige Reels (Freitag) ab und zu von Hand in der Instagram-App mit Trend-Song posten. Falls mehr/„aktueller“ Sound gewünscht: Abo wie Epidemic Sound (ca. 10–17 €/Monat) prüfen.
 - [ ] **Shiaoko** (befreundete Band, Iván Sáez/Okosax + Linet Varela/Shia, La Cala de Mijas, IG @shiaoko, Spotify-Artist 4ROdF5h3gEuMC6yIMsdjMd – BOMBEA, SEÑORITA, BUENA VIBRA, CUÉNTALE …): Frank fragt Iván per WhatsApp nach MP3s (nicht von Spotify/YouTube mitschneiden) und ob @go.marcha bei ihrem Vertrieb auf die Whitelist kommt (sonst kann Instagram stummschalten). Dateien in Downloads → Claude lädt sie hoch, Quelle „Shiaoko (mit Erlaubnis der Band)“, in Reels @shiaoko nennen. Bis dahin: Shiaoko-Songs von Hand über die Instagram-Musikauswahl nutzen.
 - Neue Tracks: MP3 in Storage → `social-music` hochladen + Zeile in `social_music` (title, file_path, source, license, sort_order). Bei Pixabay nur Tracks ohne „Content ID“ nehmen.
+
+## 🎬 19.12.2026: Mehr Reels statt Bilderstrecken (Variante B, Freigabe Frank) – LIVE
+- Mo 13:30 „La semana en la Costa“ und Do 20:00 „Planes de finde“ sind jetzt **Reels mit Musik** (vorher Sammelpost bzw. Bilderstrecke); Fr-Reel bleibt → 3 Reels/Woche, keine automatische Bilderstrecke mehr. Slot-IDs unverändert (`mon_collection`, `thu_collection`). Wechselt die Art eines offenen Eintrags, verwirft der Planer alte Medien → neu gerendert.
+- Story-Video zur Bilderstrecke bekommt ebenfalls Musik (greift nur noch, falls es wieder Bilderstrecken gibt).
+- Bilderstrecken mit Musik nur von Hand in der Instagram-App (Entscheidung Frank: bleibt so).
+- ✅ LIVE: `social-week-planner` v12 deployt, `feat/story-musik` auf main (cade4ff), Admin `admin-social-week.js?v=2026.12.19-mehr-reels-1`. Planerlauf 11:07 hat Mo 21.12. + Do 24.12. auf Reel umgestellt, Videos gerendert und geprüft: Mo „Old School Salsa 04“ (10 s), Do „Sports Rock“ (20 s), Fr 25.12. „One More Dance“.
+- [ ] Frank: im Admin die Reels Mo 21.12. 13:30, Do 24.12. 20:00, Fr 25.12. 17:00 ansehen/anhören und freigeben.
+- [ ] Beobachten (2–3 Wochen, Metricool): Reichweite der neuen Mo/Do-Reels vs. frühere Sammelposts/Bilderstrecken.
 
 ## 📲 17.12.2026: „Nur manuell posten“ + Push-Erinnerungen (Auftrag Frank A+B) – LIVE
 - ✅ SQL #43 ausgeführt (Status `manual`, Spalten `reminded_at`/`prereminded_at`, Schalter `reminders_enabled`). Admin live (`admin-social-week.js?v=2026.12.17-manuell-1`): Karte „📲 Selbst posten“ mit Video, ⬇️, „📋 Caption kopieren“, „✔️ Als gepostet markieren“; Knopf „📲 Selbst posten statt Postiz“ bei eigenen Posts; Direktlink `admin.html#social-<id>`; Schalter „🔔 Erinnerungen“.
