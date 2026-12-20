@@ -1,7 +1,14 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 19.12.2026.
+Merkliste für die nächsten Sessions. Stand: 20.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
+
+## 🇨🇺 20.12.2026: Rincón – neue Flyer Sonntag Alain + Wochenende – LIVE (Freigabe Frank)
+- **Sonntag Alain Guerra:** neues Foto (grauer Anzug, Drive „Lolas Bar/Flyer/Alain y El Papi/Alain solo 01“), nur Alain (ohne El Papi), freigestellt vor weichgezeichnetem Havanna-Wandbild, Vintage-Farben. `assets/flyers/2026-12-20-rincon-domingo-alain-guerra-anzug-post.jpg` / `-story.jpg` → Hauptbild **Event 118**.
+- **Wochenende „¡Fin de semana cubano!“ neu:** Neon-Nachtparty (Violett/Pink/Türkis, Neon-Palmen, Lichterkette, Konfetti) statt orangem Sonnenuntergang. Fr Yoel Barz 21:30 · **Sa Yailo & El Chepe 21:30** (Frank 20.12.: 21:30 stimmt, alter Flyer hatte 21:00) · So Alain 20:00 (auch 27.12.). `assets/flyers/2026-12-25-rincon-fin-de-semana-fiesta-post.jpg` / `-story.jpg` → **Pakete #8 (18.–20.) und #9 (25.–27.)** umgestellt, Texte ES/EN Samstag auf 21:30 korrigiert. Paket #7 (11.–13., vorbei) unverändert.
+- Freistellen geht jetzt mit macOS Vision (Swift-Skript, nur Scratchpad). `render.mjs` fand Playwright nicht → im Scratchpad installiert und mit `NODE_PATH` gestartet.
+- [ ] Frank: im Rincón-Portal Paket 25.–27.12. öffnen und Bild prüfen; Kundin ggf. Bescheid geben (📤 Senden).
+- Hinweis: `flyer/duo-infernal/` (El Dúo Infernal 27.12.) war laut Frank nur ein Scherz – nicht veröffentlichen.
 
 ## 🎵 17.12.2026: Musik in Reels + Mitautoren bei eigenen Posts (Auftrag Frank) – IM AUGE BEHALTEN
 - **Änderung 1 (Mitautoren):** Eigene Posts laden die @-Namen aus der Zeile mit 📍/🎤 als Instagram-Mitautoren ein (max. 3, ohne go.marcha, Schalter `MARCHA_IG_COLLABORATORS`); lehnt Postiz sofort ab → einmal ohne Mitautoren, Hinweis auf der Admin-Karte. Branch `feat/eigener-post-mitautoren` (7151d82, c6dfe37).
