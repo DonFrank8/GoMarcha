@@ -1,7 +1,13 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 21.12.2026.
+Merkliste für die nächsten Sessions. Stand: 22.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
+
+## 🎬 22.12.2026: Lola's – Weihnachts-Reel ohne Musik (Frank postet selbst)
+- Fertig, 2 Fassungen (1080×1920, ohne Tonspur) im Drive „Lolas Bar/Flyer/23.-26.12.26 Woche/“ + lokal `marcha-video/lolas-navidad-2026/` (mit Quelle und `posting-text.txt`): **bis Sa 26.12.** (28 s) und **mit So 27.12. Alain y El Papi** (32 s, ohne Uhrzeit).
+- [ ] **So 27.12. Alain y El Papi bei Lola's unbestätigt:** nichts gefunden in Marcha, Drive, WhatsApp-Suche, Lola's Instagram (Raster der letzten 12 Beiträge). Alain steht am 27.12. um 20:00 im Rincón (Event 118). Frank klärt mit Alejandro; danach Uhrzeit ins Video, Event anlegen.
+- [ ] **Cuban Groove 23.12.:** Lola's eigenes Instagram-Reel (20.12.) sagt **22:30**, Marcha/Flyer/Video sagen 23:00 → Alejandro fragen.
+- [ ] Beim Posten @lolasbarfuengirola als Mitautor einladen; Alejandro muss annehmen.
 
 ## 🍏 21.12.2026: iOS-App Marcha 1.0 von Apple FREIGEGEBEN – EU noch nicht sichtbar
 - Mails App Store Connect 21.12. 10:56 (an GMX-Adresse): „Welcome to the App Store“ + „Review … complete“ (Build 4, eingereicht 16.12.).
