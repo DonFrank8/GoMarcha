@@ -3,6 +3,14 @@
 Merkliste für die nächsten Sessions. Stand: 21.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
+## 🍏 21.12.2026: iOS-App Marcha 1.0 von Apple FREIGEGEBEN – EU noch nicht sichtbar
+- Mails App Store Connect 21.12. 10:56 (an GMX-Adresse): „Welcome to the App Store“ + „Review … complete“ (Build 4, eingereicht 16.12.).
+- App Store Connect geprüft (Claude, Frank angemeldet mit GMX-Apple-ID): **iOS 1.0 „Bereit für Vertrieb“**. App-ID `6846711159`. Vertrag kostenlose Apps **aktiv** bis 11.06.2027 (Entwickler-Mitgliedschaft rechtzeitig verlängern).
+- Sichtbar im **US-Store** (apps.apple.com/us/app/marcha/id6846711159). **Spanien + Deutschland: „Seite nicht gefunden“.** Vermutete Ursache: Geschäftliches → Compliance → **„Gesetz über digitale Dienste“ (27 Länder) = „In Prüfung“** (EU-Händlerprüfung, eingereicht 13.12.). Kann auch nur Verzögerung sein (Apple: bis 24 h).
+- [ ] 22.12. prüfen: `apps.apple.com/es/app/id6846711159` erreichbar? Wenn nicht → EU-Prüfung (DSA) abwarten; Mails von Apple an GMX-Adresse beachten (evtl. Unterlagen nachreichen).
+- [ ] Wenn in Spanien sichtbar: App-Store-Link auf gomarcha.com / Instagram bekannt machen (eigener Auftrag).
+- Hinweis Anmeldung: Apple-Entwicklerkonto = GMX-Adresse (nicht Gmail). Im Claude-Browserfenster kein Passwortmanager → Passwort von Hand kopieren.
+
 ## 🎄 21.12.2026: Lola's – Flyer Woche 23.–26.12. (bei Alejandro zur Freigabe)
 - Programm laut Alejandro (WhatsApp 20./21.12.): **Mi 23.12. Cuban Groove 23:00** (bisher 22:30 in Serie 212 + Paket 24!) · **Do 24.12. Lumbre 17:00** (vorhandener Flyer/Paket 28; Uhrzeit bei Alejandro nachgefragt) · **Fr 25.12. La Banda del Tapi 20:00** · **Sa 26.12. Son del Terral 20:00** (Gruppe neu, Instagram unbekannt).
 - Neu gebaut (noch nicht im Repo; Kopie aller 8 Bilder + Generator `gen.mjs` im Drive „Lolas Bar/Flyer/23.-26.12.26 Woche“): Mi = Serien-Look mit **neuem Foto** (Lola's-Logo im Foto überdeckt; Namen v. l.: Yailo Beltrán, Mariano Pollet, Leyanis Valdés, Jessie Valdés), Fr = Weihnachts-Bogenfenster Weinrot/Gold (Farbfoto Tapi aus Drive, nur oberer Teil ohne alten Plakattext), Sa = Sonnenuntergang-Foto vollflächig. 21.12. 14:18 alle 8 Bilder (Mi–Sa, Post + Story) per WhatsApp an Alejandro geschickt; 14:23 korrigierte Tapi-Version nachgeschickt (Logo frei über dem Bogen, Text unter dem Bild) – nur diese gilt.
@@ -69,9 +77,10 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - 16.12. Apple-Ablehnung 2.1(a): Absturz auf iPad Air 11" (M3) bei „Take photo“. Ursache: `NSCameraUsageDescription` fehlte in Build 3. Build 1.0 (4) hat Kamera- + Foto-Texte (es/en/de) – im hochgeladenen Archiv geprüft, im iPad-Simulator Kamera + Mediathek ohne Absturz, Frank hat auf dem iPhone per TestFlight getestet.
 - ✅ 16.12. 21:26 (Freigabe Frank): Build 4 bei Version 1.0 eingetragen, englische Antwort an Apple geschickt, **erneut eingereicht** → Status „Warten auf Prüfung“. Apples Crash-Log (`crashlog-9252557F….ips`) wurde nicht geöffnet.
 - [ ] Optional späterer Build: `NSMicrophoneUsageDescription` ergänzen (Admin-Upload in `admin-social-week.js` nimmt auch Videos an → „Video aufnehmen“ bräuchte Mikrofon-Text; nur mit Admin-Login erreichbar).
-- [ ] Auf Apples Antwort warten (meist 1–2 Tage) und mit Claude durchgehen. China-Hinweise (Sicherheitsbewertung/AIGC) ignoriert – falls Apple fragt: China unter „Preise und Verfügbarkeit“ abwählen.
+- ✅ 21.12.: Apple hat freigegeben (siehe Abschnitt 21.12. oben).
+- [x] Auf Apples Antwort warten (meist 1–2 Tage) und mit Claude durchgehen. China-Hinweise (Sicherheitsbewertung/AIGC) ignoriert – falls Apple fragt: China unter „Preise und Verfügbarkeit“ abwählen.
 - Video 13.12. von Frank geprüft: Ablauf gut, aber neu aufnehmen – Konto anlegen/löschen fehlt, SMS-Code + Kontakte/Gruppennamen im Teilen-Menü sichtbar („Nicht stören“ an, nur Marchas eigenes Teilen-Menü), Original statt WhatsApp-Version hochladen.
-- [ ] Frank: App per TestFlight aufs iPhone (Einladung 13.12.), Video aufnehmen (inkl. Veranstalter-Login + Konto löschen mit Test-Mail-Adresse), Antwort in App Store Connect + in „Notizen“ der App-Review-Infos.
+- [x] Frank: App per TestFlight aufs iPhone (Einladung 13.12.), Video aufnehmen (inkl. Veranstalter-Login + Konto löschen mit Test-Mail-Adresse), Antwort in App Store Connect + in „Notizen“ der App-Review-Infos.
 
 ## 🎬 14.12.2026: Eigene Posts/Videos im Admin + Umzug Metricool → Postiz (Auftrag Frank)
 - Entscheidung Frank: **Posten nur noch über Postiz, Metricool nur zum Auswerten.**
