@@ -4,12 +4,12 @@ Merkliste für die nächsten Sessions. Stand: 22.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🎬 22.12.2026: Rincón – Weihnachts-Reel ohne Musik (Frank postet selbst)
-- Fertig (25 s, 1080×1920, ohne Tonspur, Retro-Kuba-Stil): Drive „Rincon de Cuba/Bilder und Flyer/rincon-navidad-24-27-dic.mp4“ + lokal `marcha-video/rincon-navidad-2026/` (Quelle, `posting-text.txt`). Inhalt nach Marcha: Menüs 24./25. (59 €), Fr 25. Yoel Barz 21:30, Sa 26. Yailo & El Chepe 21:30, So 27. Alain Guerra 20:00.
+- **Neue Fassung mit Türchen** (Wunsch Frank 22.12.; 26 s, 1080×1920, ohne Tonspur): Straße in Havanna, je Tag gehen die Fensterläden auf und der Künstler kommt auf den Balkon. Drive „Rincon de Cuba/Bilder und Flyer/rincon-navidad-24-27-dic.mp4“ + lokal `marcha-video/rincon-navidad-2026/` (Quelle, `posting-text.txt`); erste Retro-Fassung in `alt/`. Inhalt nach Marcha: Menüs 24./25. (59 €), Fr 25. Yoel Barz 21:30, Sa 26. Yailo & El Chepe 21:30, So 27. Alain Guerra 20:00.
 - [ ] **VOR dem Posten Programm klären:** Riulka (Rincón) schrieb am 18.12. per WhatsApp: **24.12. Yoel · 25.12. Papi y Alain · 26.12. Chepe y Rey · 27.12. „yo jajaja“** (Scherz?). Marcha, Paket #9 und Video sagen etwas anderes. Wenn die Liste stimmt: Video, Paket #9, Events 136/117/118 anpassen.
 
 ## 🎬 22.12.2026: Lola's – Weihnachts-Reel ohne Musik (Frank postet selbst)
-- Fertig, 2 Fassungen (1080×1920, ohne Tonspur) im Drive „Lolas Bar/Flyer/23.-26.12.26 Woche/“ + lokal `marcha-video/lolas-navidad-2026/` (mit Quelle und `posting-text.txt`): **bis Sa 26.12.** (28 s) und **mit So 27.12. Alain y El Papi** (32 s, ohne Uhrzeit).
-- [ ] **So 27.12. Alain y El Papi bei Lola's unbestätigt:** nichts gefunden in Marcha, Drive, WhatsApp-Suche, Lola's Instagram (Raster der letzten 12 Beiträge). Alain steht am 27.12. um 20:00 im Rincón (Event 118). Frank klärt mit Alejandro; danach Uhrzeit ins Video, Event anlegen.
+- Fertig, **nur noch eine gültige Fassung: 23.–27.12.** (32 s, 1080×1920, ohne Tonspur): `lolas-navidad-23-27-dic.mp4` im Drive „Lolas Bar/Flyer/23.-26.12.26 Woche/“ + lokal `marcha-video/lolas-navidad-2026/` (mit Quelle und `posting-text.txt`). Die zwei alten Fassungen liegen in `alt/` – nicht mehr posten.
+- ✅ **So 27.12. geklärt:** Frank hat Event 464 „El Solar Rumbero“ (17:00–23:00, Eintritt frei) angelegt; ist im Video und im Posting-Text. Alain y El Papi ist raus.
 - [ ] **Cuban Groove 23.12.:** Lola's eigenes Instagram-Reel (20.12.) sagt **22:30**, Marcha/Flyer/Video sagen 23:00 → Alejandro fragen.
 - [ ] Beim Posten @lolasbarfuengirola als Mitautor einladen; Alejandro muss annehmen.
 
