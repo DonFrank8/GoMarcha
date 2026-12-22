@@ -4,8 +4,9 @@ Merkliste für die nächsten Sessions. Stand: 22.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🎬 22.12.2026: Rincón – Weihnachts-Reel ohne Musik (Frank postet selbst)
-- **Neue Fassung mit Türchen** (Wunsch Frank 22.12.; 26 s, 1080×1920, ohne Tonspur): Straße in Havanna, je Tag gehen die Fensterläden auf und der Künstler kommt auf den Balkon. Drive „Rincon de Cuba/Bilder und Flyer/rincon-navidad-24-27-dic.mp4“ + lokal `marcha-video/rincon-navidad-2026/` (Quelle, `posting-text.txt`); erste Retro-Fassung in `alt/`. Inhalt nach Marcha: Menüs 24./25. (59 €), Fr 25. Yoel Barz 21:30, Sa 26. Yailo & El Chepe 21:30, So 27. Alain Guerra 20:00.
-- [ ] **VOR dem Posten Programm klären:** Riulka (Rincón) schrieb am 18.12. per WhatsApp: **24.12. Yoel · 25.12. Papi y Alain · 26.12. Chepe y Rey · 27.12. „yo jajaja“** (Scherz?). Marcha, Paket #9 und Video sagen etwas anderes. Wenn die Liste stimmt: Video, Paket #9, Events 136/117/118 anpassen.
+- **Fassung mit Türchen, Programm nach Riulka** (Frank 22.12.: Riulkas Liste gilt; 26 s, 1080×1920, ohne Tonspur): Menüs 24./25. (59 €), **Do 24. Yoel Barz · Fr 25. Alain y El Papi · Sa 26. El Chepe y Rey**, ohne Uhrzeiten, So 27. weggelassen. Drive „Rincon de Cuba/Bilder und Flyer/rincon-navidad-24-26-dic.mp4“ + lokal `marcha-video/rincon-navidad-2026/` (Quelle, `posting-text.txt`); ältere Fassungen in `alt/` – nicht posten.
+- [ ] **Bei Riulka klären:** Uhrzeiten 24./25./26.12.; So 27.12. Alain wie jeden Sonntag 20:00 (ihr „yo jajaja“ war der Dúo-Infernal-Scherz)?; wer ist „Rey“ (Foto, voller Name)?
+- [ ] **Marcha + Portal sind noch auf dem ALTEN Programm** (Änderung nach Freigabe Frank): Serien 136 (Fr Yoel Barz 21:30) und 117 (Sa Yailo & Chepe 21:30) zeigen am 25./26.12. die falschen Künstler, Paket #9 (25.–27.12., Bild + Text) ebenso; für Do 24.12. gibt es noch kein Event. Nur die Einzeltermine ändern, nicht die ganzen Serien.
 
 ## 🎬 22.12.2026: Lola's – Weihnachts-Reel ohne Musik (Frank postet selbst)
 - Fertig, **nur noch eine gültige Fassung: 23.–27.12.** (32 s, 1080×1920, ohne Tonspur): `lolas-navidad-23-27-dic.mp4` im Drive „Lolas Bar/Flyer/23.-26.12.26 Woche/“ + lokal `marcha-video/lolas-navidad-2026/` (mit Quelle und `posting-text.txt`). Die zwei alten Fassungen liegen in `alt/` – nicht mehr posten.
