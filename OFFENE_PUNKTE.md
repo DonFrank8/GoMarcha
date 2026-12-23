@@ -5,8 +5,11 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🕯 23.12.2026: Marcha-Weihnachtsvideo + Weihnachtsgruß Rincón
 - **Marcha-Video „Gracias“ fertig, von Frank abgenommen („So lassen“):** 21 s, 1080×1920, ohne Ton, Dank an alle, die an Weihnachten arbeiten (Gastro, Bühne, Krankenhaus, Feuerwehr, Polizei). Lokal `marcha-video/marcha-gracias-navidad-2026/`: `…-kerze.mp4`, `…-kerze-titelbild.jpg`, `…-text.txt`. Die Fassung ohne „kerze“ im Namen ist die alte gezeichnete – nicht posten.
-- [ ] **Frank postet am 24.12. gegen 17 Uhr:** in Instagram ruhige Musik dazu, KI-Kennzeichnung einschalten (Bilder sind mit KI erzeugt).
-- [ ] **Weihnachtsgruß Rincón „Feliz Navidad“:** 2 Varianten (1 = Lichterpalme, 2 = Palme am Strand), je Post + Story + Text, in `flyer/rincon-feliz-navidad/` und im Drive „Rincon de Cuba/Bilder und Flyer/“. Am 23.12. 19:23 beide per WhatsApp an Riulka geschickt, sie sucht aus. Sobald sie gewählt hat und Frank Bescheid gibt: gewählte Variante ins Rincón-Portal (Bilder nach `assets/flyers/`, neues Paket, client_id 2).
+- [ ] **Video ist im Admin (Frank hochgeladen 23.12.), geplant Do 24.12. 17:00, Status noch „wartet auf Freigabe“:** Frank klickt „📲 Selbst posten statt Postiz“ (dann ruhige Musik + KI-Kennzeichnung in Instagram) – oder „✅ Freigeben“ (geht ohne Musik automatisch raus). Ohne Klick passiert nichts.
+- [ ] Älterer Post „Feliz Navidad (aus Metricool)“ Do 24.12. 11:00 wartet noch auf Freigabe – Vorschlag: nicht freigeben (doppelter Weihnachtsgruß).
+- ✅ **Weihnachtsgruß Rincón im Portal (23.12.):** Riulka hat Variante 1 (Lichterpalme, schwarz-gold) gewählt → Paket **35**. Variante 2 (Palme am Strand) bleibt ungenutzt in `flyer/rincon-feliz-navidad/`.
+- ✅ **Lola's im Portal (23.12., Alejandro einverstanden):** Weihnachtsgruß → Paket **33**, Domingo de Salsa So 27.12. → Paket **34** (Event 464). Bilder unter `assets/flyers/`, Links mit `?v=2` (bei `?v=1` hängt ein 404 im Cloudflare-Cache).
+- Hinweis: Portal zeigt die Weihnachtsgrüße als „atrasado“ (Post-Plan = 3 Tage vorher), deshalb steht „publicar el 24 dic“ im Titel.
 - Hinweis: Canva-Guthaben für KI-Bilder ist aufgebraucht (Stand 23.12.).
 
 ## 🎬 22.12.2026: Rincón – Weihnachts-Reel ohne Musik (Frank postet selbst)
@@ -16,8 +19,8 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🎬 22.12.2026: Lola's – Weihnachts-Reel ohne Musik (Frank postet selbst)
 - Fertig, **nur noch eine gültige Fassung: 23.–27.12.** (32 s, 1080×1920, ohne Tonspur, seit 22.12. abends mit Weihnachtsdeko): `lolas-navidad-23-27-dic.mp4` im Drive „Lolas Bar/Flyer/23.-26.12.26 Woche/“ + lokal `marcha-video/lolas-navidad-2026/` (mit Quelle und `posting-text.txt`). Alte Fassungen in `alt/` – nicht mehr posten.
-- [ ] **Weihnachtsgruß Lola's „Feliz Navidad“ (Lichterbaum, „Cada luz sois vosotros“):** Post + Story + Text fertig in `flyer/lolas-feliz-navidad/` und im Drive-Wochenordner. Am 23.12. 19:11 per WhatsApp an Alejandro geschickt („¿Te gusta así?“), Antwort offen. Gedacht zum Posten am 24.12.
-- [ ] **Textbild „Domingo de Salsa“ (So 27.12., El Solar Rumbero, Wunsch Alejandro, ohne Musiker):** Post + Story + Text fertig in `flyer/lolas-domingo-de-salsa/` und im Drive-Wochenordner von Lola's. Am 23.12. 18:48 mit der Frage „¿Es así como lo querías?“ per WhatsApp an Alejandro geschickt. Offen: seine Antwort, danach nach Freigabe Frank Portal-Paket anlegen (Event 464 hat noch keins).
+- ✅ Weihnachtsgruß Lola's „Feliz Navidad“: Alejandro einverstanden, im Portal (Paket 33, siehe 23.12.).
+- ✅ Textbild „Domingo de Salsa“ (So 27.12.): im Portal (Paket 34, siehe 23.12.).
 - ✅ 22.12. 17:21 Lola's-Video (HD, ohne Text) per WhatsApp an Alejandro geschickt, gelesen. Antwort abwarten.
 - ✅ **So 27.12. geklärt:** Frank hat Event 464 „El Solar Rumbero“ (17:00–23:00, Eintritt frei) angelegt; ist im Video und im Posting-Text. Alain y El Papi ist raus.
 - [ ] **Cuban Groove 23.12.:** Lola's eigenes Instagram-Reel (20.12.) sagt **22:30**, Marcha/Flyer/Video sagen 23:00 → Alejandro fragen.
