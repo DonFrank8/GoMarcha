@@ -1,7 +1,13 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 22.12.2026.
+Merkliste für die nächsten Sessions. Stand: 23.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
+
+## 🕯 23.12.2026: Marcha-Weihnachtsvideo + Weihnachtsgruß Rincón
+- **Marcha-Video „Gracias“ fertig, von Frank abgenommen („So lassen“):** 21 s, 1080×1920, ohne Ton, Dank an alle, die an Weihnachten arbeiten (Gastro, Bühne, Krankenhaus, Feuerwehr, Polizei). Lokal `marcha-video/marcha-gracias-navidad-2026/`: `…-kerze.mp4`, `…-kerze-titelbild.jpg`, `…-text.txt`. Die Fassung ohne „kerze“ im Namen ist die alte gezeichnete – nicht posten.
+- [ ] **Frank postet am 24.12. gegen 17 Uhr:** in Instagram ruhige Musik dazu, KI-Kennzeichnung einschalten (Bilder sind mit KI erzeugt).
+- [ ] **Weihnachtsgruß Rincón „Feliz Navidad“:** 2 Varianten (1 = Lichterpalme, 2 = Palme am Strand), je Post + Story + Text, in `flyer/rincon-feliz-navidad/` und im Drive „Rincon de Cuba/Bilder und Flyer/“. Am 23.12. 19:23 beide per WhatsApp an Riulka geschickt, sie sucht aus. Sobald sie gewählt hat und Frank Bescheid gibt: gewählte Variante ins Rincón-Portal (Bilder nach `assets/flyers/`, neues Paket, client_id 2).
+- Hinweis: Canva-Guthaben für KI-Bilder ist aufgebraucht (Stand 23.12.).
 
 ## 🎬 22.12.2026: Rincón – Weihnachts-Reel ohne Musik (Frank postet selbst)
 - **Fassung mit Türchen, Programm nach Riulka** (Frank 22.12.; 26 s, 1080×1920, ohne Tonspur, Look 22.12. abends komplett auf Weihnachten umgebaut: Rot/Grün, Schnee, Tannenbäume, Kränze): Menüs 24./25. (59 €), **Do 24. Yoel Barz · Fr 25. Alain y El Papi** (beide ohne Uhrzeit) **· Sa 26. Yailo & El Chepe 21:30** (Frank 22.12.: „glaube ich“, statt „Chepe y Rey“). So 27. weggelassen. Drive „Rincon de Cuba/Bilder und Flyer/rincon-navidad-24-26-dic.mp4“ + lokal `marcha-video/rincon-navidad-2026/` (Quelle, `posting-text.txt`); ältere Fassungen in `alt/` – nicht posten.
