@@ -3,6 +3,12 @@
 Merkliste für die nächsten Sessions. Stand: 23.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
+## 🎄 26.12.2026: Rincón – Dankes-Video Nochebuena im Portal – LIVE (Auftrag Frank)
+- Reel 40 s, 9:16, **stumm** (Musik beim Posten in der App wählen), aus echten Fotos/Videos vom 24.12.; am Ende Foto + „Riulka y Orlando“ + Rincón-Logo: `assets/flyers/2026-12-24-rincon-feliz-navidad-gracias-reel.mp4` + Poster (580d647).
+- **Paket #36** im Rincón-Portal (ohne Datum → „cuando quieras“, Post + Story = dasselbe Video, Text ES/EN).
+- Merke: Namen immer **„Riulka y Orlando“** (Dame zuerst, nicht „Landi“).
+- [ ] Riulka/Orlando schauen lassen, ob die erkennbaren Gäste im Video in Ordnung sind.
+
 ## 🕯 23.12.2026: Marcha-Weihnachtsvideo + Weihnachtsgruß Rincón
 - **Marcha-Video „Gracias“ fertig, von Frank abgenommen („So lassen“):** 21 s, 1080×1920, ohne Ton, Dank an alle, die an Weihnachten arbeiten (Gastro, Bühne, Krankenhaus, Feuerwehr, Polizei). Lokal `marcha-video/marcha-gracias-navidad-2026/`: `…-kerze.mp4`, `…-kerze-titelbild.jpg`, `…-text.txt`. Die Fassung ohne „kerze“ im Namen ist die alte gezeichnete – nicht posten.
 - [ ] **Video ist im Admin (Frank hochgeladen 23.12.), geplant Do 24.12. 17:00, Status noch „wartet auf Freigabe“:** Frank klickt „📲 Selbst posten statt Postiz“ (dann ruhige Musik + KI-Kennzeichnung in Instagram) – oder „✅ Freigeben“ (geht ohne Musik automatisch raus). Ohne Klick passiert nichts.
