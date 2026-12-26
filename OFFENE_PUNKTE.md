@@ -4,7 +4,7 @@ Merkliste für die nächsten Sessions. Stand: 23.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🎄 26.12.2026: Rincón – Dankes-Video Nochebuena im Portal – LIVE (Auftrag Frank)
-- Reel 40 s, 9:16, **stumm** (Musik beim Posten in der App wählen), aus echten Fotos/Videos vom 24.12.; am Ende Foto + „Riulka y Orlando“ + Rincón-Logo: `assets/flyers/2026-12-24-rincon-feliz-navidad-gracias-reel.mp4` + Poster (580d647).
+- Reel 40 s, 9:16, **stumm** (Musik beim Posten in der App wählen), aus echten Fotos/Videos vom 24.12.; am Ende Foto + „Riulka y Orlando“ + Rincón-Logo: `assets/flyers/2026-12-24-rincon-gracias-nochebuena-reel.mp4` + Poster (580d647).
 - **Paket #36** im Rincón-Portal (ohne Datum → „cuando quieras“, Post + Story = dasselbe Video, Text ES/EN).
 - Merke: Namen immer **„Riulka y Orlando“** (Dame zuerst, nicht „Landi“).
 - [ ] Riulka/Orlando schauen lassen, ob die erkennbaren Gäste im Video in Ordnung sind.
