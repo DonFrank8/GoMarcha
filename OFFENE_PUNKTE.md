@@ -3,6 +3,13 @@
 Merkliste für die nächsten Sessions. Stand: 23.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
+## ❤️ 26.12.2026: Lola's – Dankes-Video + Hinweis heute/morgen im Portal – LIVE (Auftrag Frank)
+- Reel 40 s, 9:16, **stumm** (Musik wählt Alejandro): 14 Fotos aus Lola's eigenen Instagram-Reels vom 26.12., dann „¡HOY!“ Son del Terral 20:00 und „¡MAÑANA!“ Domingo de Salsa 17:00–23:00. `assets/flyers/2026-12-26-lolas-gracias-navidad-reel.mp4` + Poster (5430c53).
+- **Paket #37** im Lola's-Portal (Datum 26.12., Post + Story = dasselbe Video, Text ES/EN).
+- 14:23 per WhatsApp an Alejandro geschickt (Link, Frage ob es gefällt, heute posten, @go.marcha als Collab einladen). Antwort abwarten.
+- [ ] Frank: Collab-Einladung in der Instagram-App von @go.marcha annehmen, sobald Alejandro gepostet hat.
+- DJ Cháves8 (Sa 23:00) nicht im Video, weil noch offen ist, ob er nach Son del Terral auflegt.
+
 ## 🎄 26.12.2026: Rincón – Dankes-Video Nochebuena im Portal – LIVE (Auftrag Frank)
 - Reel 40 s, 9:16, **stumm** (Musik beim Posten in der App wählen), aus echten Fotos/Videos vom 24.12.; am Ende Foto + „Riulka y Orlando“ + Rincón-Logo: `assets/flyers/2026-12-24-rincon-gracias-nochebuena-reel.mp4` + Poster (580d647).
 - **Paket #36** im Rincón-Portal (ohne Datum → „cuando quieras“, Post + Story = dasselbe Video, Text ES/EN).
