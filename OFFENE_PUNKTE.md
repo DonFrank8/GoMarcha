@@ -1,7 +1,16 @@
 # Offene Punkte — Marcha
 
-Merkliste für die nächsten Sessions. Stand: 23.12.2026.
+Merkliste für die nächsten Sessions. Stand: 29.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
+
+## 🎆 29.12.2026: Lola's – Money Makers, Nochevieja, Discoholics im Portal – LIVE (Auftrag Frank)
+- Bilder und Videos unter `assets/flyers/` (099f77a). Pakete ohne Marcha-Event (`event_id` leer):
+  **#38** Money Makers Mi 30.12. 22:30 · **#39** Nochevieja Do 31.12. (Tapi 17:00, DJ Chaves8 00:00) · **#40** Discoholics Fr 01.01. 20:00.
+- **#41–#44**: 4 Videos Nochevieja zur Auswahl (ohne Datum → „cuando quieras“).
+- [ ] Alejandro wählt ein Video → die anderen drei Pakete entfernen.
+- [ ] Alejandro bestätigt die Zeiten vom 31.12. (vom 24.12. übernommen).
+- [ ] **Cuban Groove Mi 30.12.** (Serie 212, 23:00) überschneidet sich mit Money Makers; Social-Post dafür geplant 30.12. 14:00. Frank entscheidet, ob Termin und Post raus sollen.
+- [ ] Marcha-Events für die drei Abende fehlen noch (Freigabe Frank), danach mit #38–#40 verknüpfen.
 
 ## ❤️ 26.12.2026: Lola's – Dankes-Video + Hinweis heute/morgen im Portal – LIVE (Auftrag Frank)
 - Reel 40 s, 9:16, **stumm** (Musik wählt Alejandro): 14 Fotos aus Lola's eigenen Instagram-Reels vom 26.12., dann „¡HOY!“ Son del Terral 20:00 und „¡MAÑANA!“ Domingo de Salsa 17:00–23:00. `assets/flyers/2026-12-26-lolas-gracias-navidad-reel.mp4` + Poster (5430c53).
