@@ -5,17 +5,18 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🇨🇺 29.12.2026: Alain am So 3.1. bei Lola's statt im Rincón (Auftrag Frank)
 - **Event 118** (Alain, Rincón, So 20:00): fällt am 3.1. aus. Weil es keine Ausnahmetage gibt, steht `recurrence_start_date` jetzt auf **2027-01-10** (vorher 2026-11-22); ab 10.1. läuft die Serie normal weiter.
-- Flyer Lola's „The Cuban Song“ (Alain y El Papi) So 3.1. 18:00 ist als Entwurf fertig, noch nicht im Repo/Portal.
+- ✅ „The Cuban Song“ (Alain y El Papi) So 3.1. 18:00: Frank hat die **Flaggen-Version** gewählt → Event **494**, Paket im Lola's-Portal, Bilder `2027-01-03-lolas-the-cuban-song-*.jpg` (9f52ec4).
 - [ ] Sammelpost „Domingo en la Costa“ 3.1. (Queue ad19b829) nennt noch Alain im Rincón um 20:00 → vor der Freigabe ändern.
 
 ## 🎆 29.12.2026: Lola's – Money Makers, Nochevieja, Discoholics im Portal – LIVE (Auftrag Frank)
-- Bilder und Videos unter `assets/flyers/` (099f77a). Pakete ohne Marcha-Event (`event_id` leer):
+- Bilder und Videos unter `assets/flyers/` (099f77a). Pakete:
   **#38** Money Makers Mi 30.12. 22:30 · **#39** Nochevieja Do 31.12. (Tapi 17:00, DJ Chaves8 00:00) · **#40** Discoholics Fr 01.01. 21:30.
 - **#41–#44**: 4 Videos Nochevieja zur Auswahl (ohne Datum → „cuando quieras“).
 - [ ] Alejandro wählt ein Video → die anderen drei Pakete entfernen.
 - [ ] Alejandro bestätigt die Zeiten vom 31.12. (vom 24.12. übernommen).
 - [ ] **Cuban Groove Mi 30.12.** (Serie 212, 23:00) überschneidet sich mit Money Makers; Social-Post dafür geplant 30.12. 14:00. Frank entscheidet, ob Termin und Post raus sollen.
-- [ ] Marcha-Events für die drei Abende fehlen noch (Freigabe Frank), danach mit #38–#40 verknüpfen.
+- ✅ 29.12. abends: Events angelegt und mit Paketen verknüpft: Money Makers **499**, Nochevieja/Tapi 17:00 **495**, DJ Chaves8 00:00 **497** (Datum 1.1., Nacht vom 31.), Discoholics **496**.
+- ✅ **Son del Terral** Sa 2.1. 20:00: neuer Flyer (Sonnenuntergang, bewusst anders als am 26.12.) → Event **498**, Paket im Portal.
 
 ## ❤️ 26.12.2026: Lola's – Dankes-Video + Hinweis heute/morgen im Portal – LIVE (Auftrag Frank)
 - Reel 40 s, 9:16, **stumm** (Musik wählt Alejandro): 14 Fotos aus Lola's eigenen Instagram-Reels vom 26.12., dann „¡HOY!“ Son del Terral 20:00 und „¡MAÑANA!“ Domingo de Salsa 17:00–23:00. `assets/flyers/2026-12-26-lolas-gracias-navidad-reel.mp4` + Poster (5430c53).
