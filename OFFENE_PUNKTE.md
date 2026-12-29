@@ -5,7 +5,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
 ## 🎆 29.12.2026: Lola's – Money Makers, Nochevieja, Discoholics im Portal – LIVE (Auftrag Frank)
 - Bilder und Videos unter `assets/flyers/` (099f77a). Pakete ohne Marcha-Event (`event_id` leer):
-  **#38** Money Makers Mi 30.12. 22:30 · **#39** Nochevieja Do 31.12. (Tapi 17:00, DJ Chaves8 00:00) · **#40** Discoholics Fr 01.01. 20:00.
+  **#38** Money Makers Mi 30.12. 22:30 · **#39** Nochevieja Do 31.12. (Tapi 17:00, DJ Chaves8 00:00) · **#40** Discoholics Fr 01.01. 21:30.
 - **#41–#44**: 4 Videos Nochevieja zur Auswahl (ohne Datum → „cuando quieras“).
 - [ ] Alejandro wählt ein Video → die anderen drei Pakete entfernen.
 - [ ] Alejandro bestätigt die Zeiten vom 31.12. (vom 24.12. übernommen).
