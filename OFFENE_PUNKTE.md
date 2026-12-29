@@ -16,7 +16,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] Alejandro bestätigt die Zeiten vom 31.12. (vom 24.12. übernommen).
 - [ ] **Cuban Groove Mi 30.12.** (Serie 212, 23:00) überschneidet sich mit Money Makers; Social-Post dafür geplant 30.12. 14:00. Frank entscheidet, ob Termin und Post raus sollen.
 - ✅ 29.12. abends: Events angelegt und mit Paketen verknüpft: Money Makers **499**, Nochevieja/Tapi 17:00 **495**, DJ Chaves8 00:00 **497** (Datum 1.1., Nacht vom 31.), Discoholics **496**.
-- ✅ **Son del Terral** Sa 2.1. 20:00: neuer Flyer (Sonnenuntergang, bewusst anders als am 26.12.) → Event **498**, Paket im Portal.
+- ✅ **Son del Terral** Di 5.1. 20:00 (am 29.12. abends vom 2.1. verschoben; Uhrzeit noch bestätigen lassen): neuer Flyer (Sonnenuntergang, bewusst anders als am 26.12.) → Event **498**, Paket im Portal.
 
 ## ❤️ 26.12.2026: Lola's – Dankes-Video + Hinweis heute/morgen im Portal – LIVE (Auftrag Frank)
 - Reel 40 s, 9:16, **stumm** (Musik wählt Alejandro): 14 Fotos aus Lola's eigenen Instagram-Reels vom 26.12., dann „¡HOY!“ Son del Terral 20:00 und „¡MAÑANA!“ Domingo de Salsa 17:00–23:00. `assets/flyers/2026-12-26-lolas-gracias-navidad-reel.mp4` + Poster (5430c53).
