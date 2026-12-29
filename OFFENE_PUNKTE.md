@@ -3,6 +3,11 @@
 Merkliste für die nächsten Sessions. Stand: 29.12.2026.
 Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 
+## 🇨🇺 29.12.2026: Alain am So 3.1. bei Lola's statt im Rincón (Auftrag Frank)
+- **Event 118** (Alain, Rincón, So 20:00): fällt am 3.1. aus. Weil es keine Ausnahmetage gibt, steht `recurrence_start_date` jetzt auf **2027-01-10** (vorher 2026-11-22); ab 10.1. läuft die Serie normal weiter.
+- Flyer Lola's „The Cuban Song“ (Alain y El Papi) So 3.1. 18:00 ist als Entwurf fertig, noch nicht im Repo/Portal.
+- [ ] Sammelpost „Domingo en la Costa“ 3.1. (Queue ad19b829) nennt noch Alain im Rincón um 20:00 → vor der Freigabe ändern.
+
 ## 🎆 29.12.2026: Lola's – Money Makers, Nochevieja, Discoholics im Portal – LIVE (Auftrag Frank)
 - Bilder und Videos unter `assets/flyers/` (099f77a). Pakete ohne Marcha-Event (`event_id` leer):
   **#38** Money Makers Mi 30.12. 22:30 · **#39** Nochevieja Do 31.12. (Tapi 17:00, DJ Chaves8 00:00) · **#40** Discoholics Fr 01.01. 21:30.
