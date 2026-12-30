@@ -17,7 +17,8 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - ✅ 30.12.: **Enddatum von Serien wirkt jetzt** (`normalizeDateWithFallbackYear` in `app.js`, Zeitstempel → Tag). DJ Cháves8 218/219 enden damit am 31.12.
 - [ ] Frank sagt, welche der 23 beendeten Serien im Januar weiterlaufen → `recurrence_end_date` verlängern.
 - [ ] Gleiche Datumsprüfung in `admin.js` (`parseAdminYmd`) versteht Zeitstempel auch nicht (nur Admin-Anzeige/Auto-Archiv) → gesondert prüfen.
-- [ ] Lola's: laut Frank ändert sich an den Abenden 1.1. und 2.1. noch etwas.
+- ✅ 30.12.: **Meraki** (Flamenkito) bei Lola's Sa 2.1. → Event **500**, Paket #48 und Sa 9.1. → Event **501**, Paket #49; zwei eigene Flyer `2027-01-0X-lolas-meraki-*.jpg`.
+- [ ] Uhrzeiten bestätigen lassen: Meraki 19:00 (vom 18.12. übernommen), Son del Terral 5.1. 20:00 (vom 26.12. übernommen).
 - [ ] Seite zeigt „Gratis“, wenn kein Preis eingetragen ist (z. B. Silvester Lola's) → klären.
 - ✅ 30.12.: **Cuban Groove (212)** ausgeblendet (`status=rejected`, weil `is_published=false` und `archived_at` die öffentliche Seite nicht beeinflussen; Ende 29.12.), heute nur Money Makers (499). Metricool-Post 14:00 vom Cuban-Groove-Reel auf Money-Makers-Flyer umgestellt (Bild-Post, Mitautor Lola's). Admin-Einträge d42db532 + 721047ba ebenfalls umgestellt, weiter **ohne Freigabe**; d42db532 nicht freigeben (doppelt mit Metricool).
 - ✅ 29.12. abends: Events angelegt und mit Paketen verknüpft: Money Makers **499**, Nochevieja/Tapi 17:00 **495**, DJ Chaves8 00:00 **497** (Datum 1.1., Nacht vom 31.), Discoholics **496**.
