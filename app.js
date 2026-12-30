@@ -2276,7 +2276,8 @@ function resolveEventCoordinates(event) {
 
 function normalizeDateWithFallbackYear(rawDate, fallbackYear = null) {
   const value = String(rawDate || "").trim();
-  const match = value.match(/^(\d{1,4})-(\d{2})-(\d{2})$/);
+  // recurrence_end_date kommt als Zeitstempel (2026-12-31T00:00:00+00:00) aus der DB: nur der Tag zählt.
+  const match = value.match(/^(\d{1,4})-(\d{2})-(\d{2})(?:[T ].*)?$/);
   if (!match) return value;
   const rawYear = Number(match[1]);
   if (!Number.isFinite(rawYear)) return value;
