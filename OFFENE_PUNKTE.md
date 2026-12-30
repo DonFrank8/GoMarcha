@@ -15,6 +15,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - [ ] Alejandro wählt ein Video → die anderen drei Pakete entfernen.
 - [ ] Alejandro bestätigt die Zeiten vom 31.12. (vom 24.12. übernommen).
 - ✅ 30.12.: **Enddatum von Serien wirkt jetzt** (`normalizeDateWithFallbackYear` in `app.js`, Zeitstempel → Tag). DJ Cháves8 218/219 enden damit am 31.12.
+- ✅ 30.12. Doppel-Prüfung (Freigabe Frank): Duo Choconilla/Lömbok **124** beendet (doppelt mit 119); Jueves Argentinos **222** und The Farm Donnerstag **258** enden am 30.12., weil am 31.12. dort Cerati Stereo (466) bzw. Silvester-Flamenco (259) ist. Laufen sie weiter: Start 7.1.2027 setzen.
 - [ ] Frank sagt, welche der 23 beendeten Serien im Januar weiterlaufen → `recurrence_end_date` verlängern.
 - [ ] Gleiche Datumsprüfung in `admin.js` (`parseAdminYmd`) versteht Zeitstempel auch nicht (nur Admin-Anzeige/Auto-Archiv) → gesondert prüfen.
 - ✅ 30.12.: **Meraki** (Flamenkito) bei Lola's Sa 2.1. → Event **500**, Paket #48 und Sa 9.1. → Event **501**, Paket #49; zwei eigene Flyer `2027-01-0X-lolas-meraki-*.jpg`.
