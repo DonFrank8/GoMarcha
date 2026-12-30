@@ -14,7 +14,7 @@ Erledigtes hier streichen bzw. nach „Erledigt“ verschieben.
 - **#41–#44**: 4 Videos Nochevieja zur Auswahl (ohne Datum → „cuando quieras“).
 - [ ] Alejandro wählt ein Video → die anderen drei Pakete entfernen.
 - [ ] Alejandro bestätigt die Zeiten vom 31.12. (vom 24.12. übernommen).
-- [ ] **Cuban Groove Mi 30.12.** (Serie 212, 23:00) überschneidet sich mit Money Makers; Social-Post dafür geplant 30.12. 14:00. Frank entscheidet, ob Termin und Post raus sollen.
+- ✅ 30.12.: **Cuban Groove (212)** endet jetzt am 29.12. (`recurrence_end_date`), heute nur Money Makers (499). Metricool-Post 14:00 vom Cuban-Groove-Reel auf Money-Makers-Flyer umgestellt (Bild-Post, Mitautor Lola's). Admin-Einträge d42db532 + 721047ba ebenfalls umgestellt, weiter **ohne Freigabe**; d42db532 nicht freigeben (doppelt mit Metricool).
 - ✅ 29.12. abends: Events angelegt und mit Paketen verknüpft: Money Makers **499**, Nochevieja/Tapi 17:00 **495**, DJ Chaves8 00:00 **497** (Datum 1.1., Nacht vom 31.), Discoholics **496**.
 - ✅ **Son del Terral** Di 5.1. 20:00 (am 29.12. abends vom 2.1. verschoben; Uhrzeit noch bestätigen lassen): neuer Flyer (Sonnenuntergang, bewusst anders als am 26.12.) → Event **498**, Paket im Portal.
 
